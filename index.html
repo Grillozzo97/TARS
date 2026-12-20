@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Hub personale</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#14213d">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -59,18 +60,51 @@ ul{padding-left:18px;margin:6px 0 0;font-size:.9rem;color:var(--muted)}
 .face.bounce{animation:bounce .45s}
 @keyframes bounce{30%{transform:scale(1.08) translateY(-4px)}60%{transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){.bg i,.ring,.ant,.seg,.seg.hit,.face.bounce{animation:none}}
+
+:root,:root:not([data-theme="light"]){--bg:#140a2e;--panel:#22103f;--ink:#f6ecff;--muted:#b9a6e0;--line:#4a2a7a;--accent:#ffd23f}
+h1{font-family:Orbitron,system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 0 14px #ff2e93}
+.seg text{stroke:#1a0836;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+button.main{color:#2a0a4a}
+select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+input[type=range]{accent-color:var(--accent);padding:0}
+.chk{display:inline-flex;align-items:center;gap:6px;margin:6px 12px 0 0;font-weight:600}
+.chk input{width:auto}
+#phil,#fin,#music{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px}
+#phil[hidden],#fin[hidden],#music[hidden]{display:none}
+#panel,#phil,#fin,#music{box-shadow:0 0 24px rgba(139,61,255,.35)}
+#qt{font-size:1.35rem;line-height:1.4;font-style:italic;margin:20px 0 8px;text-shadow:0 0 10px rgba(255,46,147,.5)}
+#qa{color:var(--muted);margin:0}
+.fade{animation:fadein .6s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+.top{gap:8px}
+.bg i:nth-child(1){background:#ff2e93}.bg i:nth-child(2){background:#8b3dff}.bg i:nth-child(3){background:#ffd23f}
+.bg i:nth-child(1),.bg i:nth-child(2),.bg i:nth-child(3){opacity:.3}
+.bg::before{content:"";position:absolute;left:50%;bottom:26vh;width:62vmin;height:62vmin;transform:translateX(-50%);border-radius:50%;background:linear-gradient(#ffd23f,#ff2e93);opacity:.3;-webkit-mask-image:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 19px);mask-image:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 19px)}
+.bg::after{content:"";position:absolute;left:-50%;right:-50%;bottom:0;height:46vh;transform:perspective(300px) rotateX(62deg);transform-origin:bottom;background:linear-gradient(transparent 40%,rgba(255,46,147,.3)),repeating-linear-gradient(90deg,rgba(255,46,147,.6) 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,rgba(255,46,147,.6) 0 2px,transparent 2px 44px);animation:grid 2.2s linear infinite}
+@keyframes grid{to{background-position:0 0,0 0,0 44px}}
+@media (prefers-reduced-motion:reduce){.bg::after,.fade{animation:none}}
 </style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
-<div class="top"><button id="mute" type="button"></button></div>
+<div class="top"><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
+<section id="music" hidden>
+<div class="row" style="margin:0"><button class="main" id="mplay" type="button"></button><button id="mclose" type="button">Chiudi</button></div>
+<label for="mvol">Volume</label><input type="range" id="mvol" min="0" max="100">
+<label for="mbpm">Velocità: <span id="mbv"></span> BPM</label><input type="range" id="mbpm" min="70" max="140">
+<label for="mkey">Tonalità</label><select id="mkey"></select>
+<label for="mmood">Atmosfera</label><select id="mmood"><option value="minor">Notte (minore)</option><option value="major">Alba (maggiore)</option></select>
+<label>Strumenti</label><div><label class="chk"><input type="checkbox" data-l="bass"> Basso</label><label class="chk"><input type="checkbox" data-l="arp"> Arpeggio</label><label class="chk"><input type="checkbox" data-l="pad"> Pad</label><label class="chk"><input type="checkbox" data-l="drum"> Batteria</label></div>
+<label for="mfile">Oppure un tuo brano</label><input type="file" id="mfile" accept="audio/*">
+<audio id="maud" controls loop style="width:100%;margin-top:8px"></audio>
+</section>
 <h1 id="title">Cosa vuoi fare oggi?</h1>
 <p class="sub" id="sub">Tocca un segmento del disco.</p>
 <div id="home"><svg id="disc" viewBox="-220 -220 440 440" role="group" aria-label="Disco delle categorie"></svg></div>
 
 <section id="panel" hidden>
-<button id="back" type="button">Torna al disco</button>
+<button class="back" type="button">Torna al disco</button>
 <label for="q">Cosa vuoi cercare?</label>
 <input id="q" placeholder="Es. terapia fibrillazione atriale" enterkeyhint="search">
 <div class="row"><button class="main" id="find" type="button">Cerca in Obsidian</button></div>
@@ -96,9 +130,18 @@ ul{padding-left:18px;margin:6px 0 0;font-size:.9rem;color:var(--muted)}
 </details>
 <details><summary>Ultimi invii</summary><ul id="recent"></ul></details>
 </section>
+<section id="phil" hidden><button class="back" type="button">Torna al disco</button>
+<blockquote id="qt" style="margin-left:0;margin-right:0"></blockquote><p id="qa"></p>
+<div class="row"><button class="main" id="qnext" type="button">Un’altra frase</button></div>
+<p style="color:var(--muted);font-size:.85rem">Frasi tradotte liberamente.</p></section>
+<section id="fin" hidden><button class="back" type="button">Torna al disco</button>
+<p>Qui apri il tuo foglio Google con le spese. Il resto lo costruiamo insieme.</p>
+<label for="furl">Link del tuo foglio Google</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/...">
+<div class="row"><button class="main" id="fopen" type="button">Apri il foglio</button></div>
+<p id="fmsg" role="status" style="color:var(--muted);font-size:.9rem"></p></section>
 </main>
 <script>
-var segs=[{n:"Domande cliniche",c:"#2a9d8f",on:1},{n:"Idee",c:"#c98a1b"},{n:"Attività fisica",c:"#c2546d"},{n:"Canto",c:"#7a6fbf"},{n:"Finanze",c:"#4f74ad"},{n:"Filosofia di vita",c:"#5f9a4c"}];
+var segs=[{id:"panel",n:"Domande cliniche",c:"#8b3dff",on:1},{n:"Idee",c:"#ff2e93"},{n:"Attività fisica",c:"#ff7a1a"},{n:"Canto",c:"#00b8d9"},{id:"fin",n:"Finanze",c:"#e6b800",on:1},{id:"phil",n:"Filosofia di vita",c:"#5b3df5",on:1}];
 var svg=document.getElementById("disc"),NS="http://www.w3.org/2000/svg";
 function pt(r,a){a=a*Math.PI/180;return [r*Math.cos(a),r*Math.sin(a)]}
 function mk(t,at,p){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e}
@@ -109,23 +152,28 @@ segs.forEach(function(s,i){
  mk("path",{d:"M"+p0+"A"+R+","+R+" 0 0 1 "+p1+"L"+p2+"A"+r+","+r+" 0 0 0 "+p3+"Z",fill:s.c,opacity:s.on?1:.55},g);
  var m=pt(150,-90+i*60+30);
  var t=mk("text",{x:m[0],y:m[1]+5,"text-anchor":"middle"},g);t.textContent=s.n;
- g.style.animationDelay=(i*70)+"ms";g.onclick=function(){tap(i,s)};
+ g.style.animationDelay=(i*70)+"ms";g.style.filter="drop-shadow(0 0 6px "+s.c+")";g.onclick=function(){tap(i,s)};
  g.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(i,s)}};
 });
+svg.insertAdjacentHTML("afterbegin",'<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c79bff"/><stop offset=".55" stop-color="#7b3fe4"/><stop offset="1" stop-color="#4a1d96"/></linearGradient><filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>');
 var face=mk("g",{"class":"face"});
-mk("circle",{r:86,fill:"var(--panel)",stroke:"var(--line)","stroke-width":2},face);
-mk("line",{x1:0,y1:-52,x2:0,y2:-68,stroke:"var(--ink)","stroke-width":3},face);
-mk("circle",{"class":"ant",cx:0,cy:-72,r:6,fill:"#2a9d8f"},face);
-mk("rect",{x:-52,y:-50,width:104,height:86,rx:24,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":3},face);
+mk("circle",{r:86,fill:"#1a0b36",stroke:"#ff2e93","stroke-width":2.5,filter:"url(#gl)"},face);
+mk("line",{x1:0,y1:-50,x2:0,y2:-65,stroke:"#ffd23f","stroke-width":3.5},face);
+mk("circle",{"class":"ant",cx:0,cy:-69,r:6,fill:"#ffd23f",filter:"url(#gl)"},face);
+mk("rect",{x:-62,y:-14,width:10,height:26,rx:4,fill:"#ffd23f"},face);
+mk("rect",{x:52,y:-14,width:10,height:26,rx:4,fill:"#ffd23f"},face);
+mk("rect",{x:-48,y:-44,width:108,height:88,rx:26,fill:"#2a0f55"},face);
+mk("rect",{x:-54,y:-50,width:108,height:88,rx:26,fill:"url(#hg)",stroke:"#e6caff","stroke-width":1.5,"stroke-opacity":.5},face);
+mk("ellipse",{cx:-26,cy:-41,rx:20,ry:5,fill:"#fff",opacity:.22},face);
+mk("rect",{x:-42,y:-35,width:84,height:34,rx:12,fill:"#12062a"},face);
 var eyes=mk("g",{},face);
-mk("ellipse",{"class":"eye",cx:-22,cy:-14,rx:9,ry:11,fill:"#2a9d8f"},eyes);
-mk("ellipse",{"class":"eye",cx:22,cy:-14,rx:9,ry:11,fill:"#2a9d8f"},eyes);
-var mouth=mk("path",{d:"M-18 14Q0 28 18 14",fill:"none",stroke:"var(--ink)","stroke-width":3,"stroke-linecap":"round"},face);
+[-21,21].forEach(function(cx){var e=mk("g",{"class":"eye",filter:"url(#gl)"},eyes);[0,1,2].forEach(function(k){mk("rect",{x:cx-13,y:-30+k*8,width:26,height:5,rx:2,fill:"#ffd23f"},e)})});
+var mouth=mk("path",{d:"M-16 19Q0 29 16 19",fill:"none",stroke:"#ffd23f","stroke-width":3.5,"stroke-linecap":"round",filter:"url(#gl)"},face);
 mk("circle",{"class":"ring",r:213,fill:"none",stroke:"var(--line)","stroke-width":2,"stroke-dasharray":"4 10"});
 var muted=false,AC=null,PEN=[392,440,523,587,659,784],OK=[[523,0,.1],[659,.1,.1],[784,.2,.2]];
 try{muted=localStorage.getItem("muted")==="1"}catch(e){}
 function seq(a){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();a.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+n[1];o.type="triangle";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+n[2]+.02)})}catch(e){}}
-function smile(){mouth.setAttribute("d","M-22 10Q0 36 22 10");setTimeout(function(){mouth.setAttribute("d","M-18 14Q0 28 18 14")},900)}
+function smile(){mouth.setAttribute("d","M-20 17Q0 35 20 17");setTimeout(function(){mouth.setAttribute("d","M-16 19Q0 29 16 19")},900)}
 function tap(i,s){var g=svg.querySelectorAll(".seg")[i];g.classList.remove("hit");void g.getBoundingClientRect();g.classList.add("hit");seq([[PEN[i],0,.18]]);smile();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}setTimeout(function(){open(s)},230)}
 function look(ev){var b=svg.getBoundingClientRect(),dx=ev.clientX-(b.left+b.width/2),dy=ev.clientY-(b.top+b.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(7,d/30);eyes.setAttribute("transform","translate("+dx/d*m+","+dy/d*m+")")}
 document.addEventListener("pointermove",look);document.addEventListener("pointerdown",look);
@@ -137,17 +185,46 @@ function mset(){mb.textContent=muted?"\uD83D\uDD07":"\uD83D\uDD0A";mb.setAttribu
 mb.onclick=function(){muted=!muted;try{localStorage.setItem("muted",muted?"1":"0")}catch(e){}mset();seq(OK)};mset();
 var home=document.getElementById("home"),panel=document.getElementById("panel"),msg=document.getElementById("msg");
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function $(i){return document.getElementById(i)}
+var VIEWS=["panel","phil","fin"],INFO={panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Il tuo foglio dei conti."]};
 function open(s){
- if(!s.on){document.getElementById("sub").textContent=s.n+" arriverà presto. Per ora lavoriamo su Domande cliniche.";return}
- home.hidden=true;panel.hidden=false;
- document.getElementById("title").textContent="Domande cliniche";
- document.getElementById("sub").textContent="Scrivi una domanda o una parola chiave.";
+ if(!s.on){$("sub").textContent=s.n+" arriverà presto.";return}
+ home.hidden=true;VIEWS.forEach(function(v){$(v).hidden=v!==s.id});
+ $("title").textContent=INFO[s.id][0];$("sub").textContent=INFO[s.id][1];
+ if(s.id==="phil")showQ();
 }
-document.getElementById("back").onclick=function(){seq([[330,0,.1]]);
- panel.hidden=true;home.hidden=false;
- document.getElementById("title").textContent=greet();
- document.getElementById("sub").textContent="Tocca un segmento del disco.";
-};
+document.querySelectorAll(".back").forEach(function(b){b.onclick=function(){seq([[330,0,.1]]);VIEWS.forEach(function(v){$(v).hidden=true});home.hidden=false;$("title").textContent=greet();$("sub").textContent="Tocca un segmento del disco."}});
+var Q=[["Conosci te stesso.","Iscrizione del tempio di Delfi"],["So di non sapere.","Socrate"],["Una vita senza ricerca non vale la pena di essere vissuta.","Socrate"],["Non sono le cose a turbarci, ma il giudizio che ne diamo.","Epitteto"],["Non pretendere che le cose accadano come vuoi: vuoi che accadano come accadono.","Epitteto"],["Non è che abbiamo poco tempo: ne perdiamo molto.","Seneca"],["Mentre rimandiamo, la vita scorre via.","Seneca"],["L’ostacolo sulla via diventa la via.","Marco Aurelio"],["Smetti di discutere su come dovrebbe essere un uomo buono: siilo.","Marco Aurelio"],["Nessuno si bagna due volte nello stesso fiume.","Eraclito"],["Chi ha un perché abbastanza forte sopporta quasi ogni come.","Nietzsche"],["Diventa ciò che sei.","Nietzsche"],["La vita si comprende all’indietro, ma si vive in avanti.","Kierkegaard"],["Un viaggio di mille miglia comincia con un passo.","Lao Tzu"],["A chi poco non basta, nulla è sufficiente.","Epicuro"],["Il mio mestiere e la mia arte è vivere.","Montaigne"],["Ogni infelicità nasce dal non saper restare soli in una stanza.","Pascal"]],qi=-1;
+function showQ(){var n;do{n=Math.floor(Math.random()*Q.length)}while(n===qi);qi=n;var t=$("qt");t.textContent="«"+Q[n][0]+"»";$("qa").textContent=Q[n][1];t.classList.remove("fade");void t.offsetWidth;t.classList.add("fade")}
+$("qnext").onclick=function(){showQ();seq([[440,0,.08],[660,.08,.12]])};
+$("furl").value=store("furl")||"";$("furl").oninput=function(){store("furl",this.value.trim())};
+$("fopen").onclick=function(){var u=$("furl").value.trim();if(!/^https:\/\/docs\.google\.com\//.test(u)){$("fmsg").textContent="Incolla il link del foglio Google, che inizia con https://docs.google.com/";return}window.open(u,"_blank","noopener");seq(OK)};
+var KEYS=[["Do",0],["Re",2],["Mi",4],["Fa",5],["Sol",7],["La",9],["Si",11]],M={on:false,vol:.5,bpm:100,key:9,mood:"minor",l:{bass:1,arp:1,pad:1,drum:1},step:0,next:0},aud=$("maud");
+try{var sv=JSON.parse(localStorage.getItem("music")||"null");if(sv){M.vol=sv.vol;M.bpm=sv.bpm;M.key=sv.key;M.mood=sv.mood;M.l=sv.l}}catch(e){}
+function msave(){try{localStorage.setItem("music",JSON.stringify({vol:M.vol,bpm:M.bpm,key:M.key,mood:M.mood,l:M.l}))}catch(e){}}
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function mhz(n){return 440*Math.pow(2,(n-69)/12)}
+function nt(t,f,d,ty,v,cut,dest,a){var o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();a=a||.01;o.type=ty;o.frequency.value=f;fl.type="lowpass";fl.frequency.value=cut;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl);fl.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05)}
+function ns(t,v,d,hp){if(!M.nb){M.nb=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);var x=M.nb.getChannelData(0);for(var i=0;i<x.length;i++)x[i]=Math.random()*2-1}var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=M.nb;f.type="highpass";f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(M.out);s.start(t);s.stop(t+d+.02)}
+function kick(t){var o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g);g.connect(M.out);o.start(t);o.stop(t+.3)}
+function sched(s,t){var b=Math.floor(s/16)%4,st=s%16,m=M.mood==="minor",R=m?[0,-4,3,-2]:[0,7,9,5],Q2=m?[3,4,4,4]:[4,4,3,4],base=36+M.key+R[b],ch=[0,Q2[b],7],sp=60/M.bpm/4;
+ if(M.l.bass&&st%2==0)nt(t,mhz(base),sp*1.8,"sawtooth",.3,500,M.out);
+ if(M.l.arp)nt(t,mhz(base+24+ch[[0,1,2,1][st%4]]+(st%8>=4?12:0)),sp*1.5,"square",.06,2600,M.ai);
+ if(M.l.pad&&st==0)ch.forEach(function(x){nt(t,mhz(base+12+x),sp*15,"sawtooth",.04,1100,M.out,.6);nt(t,mhz(base+12+x)*1.006,sp*15,"sawtooth",.04,1100,M.out,.6)});
+ if(M.l.drum){if(st%4==0)kick(t);if(st==4||st==12){ns(t,.3,.18,1500);nt(t,190,.1,"triangle",.2,900,M.out)}if(st%2==0)ns(t,st%4==2?.12:.06,.05,7000)}}
+function tick(){var sp=60/M.bpm/4;while(M.next<AC.currentTime+.15){sched(M.step,M.next);M.next+=sp;M.step++}}
+function mui(){$("mplay").textContent=M.on?"⏸ Ferma musica":"▶ Avvia musica";$("mbv").textContent=M.bpm}
+function mstart(){var c=ac();M.out=c.createGain();M.out.gain.value=M.vol;M.out.connect(c.destination);var d=c.createDelay(1),fb=c.createGain();d.delayTime.value=60/M.bpm*.75;fb.gain.value=.35;d.connect(fb);fb.connect(d);d.connect(M.out);M.dl=d;M.ai=c.createGain();M.ai.connect(M.out);M.ai.connect(d);M.step=0;M.next=c.currentTime+.1;M.timer=setInterval(tick,25);M.on=true;aud.pause();mui()}
+function mstop(){clearInterval(M.timer);if(M.out)M.out.gain.setTargetAtTime(0,AC.currentTime,.05);M.on=false;mui()}
+$("mplay").onclick=function(){M.on?mstop():mstart()};
+$("mvol").value=M.vol*100;$("mvol").oninput=function(){M.vol=this.value/100;aud.volume=M.vol;if(M.out&&M.on)M.out.gain.value=M.vol;msave()};
+$("mbpm").value=M.bpm;$("mbpm").oninput=function(){M.bpm=+this.value;if(M.dl)M.dl.delayTime.value=60/M.bpm*.75;mui();msave()};
+$("mkey").innerHTML=KEYS.map(function(k){return '<option value="'+k[1]+'">'+k[0]+'</option>'}).join("");$("mkey").value=M.key;$("mkey").onchange=function(){M.key=+this.value;msave()};
+$("mmood").value=M.mood;$("mmood").onchange=function(){M.mood=this.value;msave()};
+document.querySelectorAll("[data-l]").forEach(function(c){c.checked=!!M.l[c.dataset.l];c.onchange=function(){M.l[c.dataset.l]=c.checked?1:0;msave()}});
+$("mfile").onchange=function(){var f=this.files[0];if(!f)return;if(M.on)mstop();aud.src=URL.createObjectURL(f);aud.volume=M.vol;aud.play().catch(function(){})};
+$("mbtn").onclick=function(){$("music").hidden=!$("music").hidden};$("mclose").onclick=function(){$("music").hidden=true};
+mui();
 var vault=document.getElementById("vault");vault.value=store("vault")||"";
 vault.oninput=function(){store("vault",vault.value)};
 function recent(add){
