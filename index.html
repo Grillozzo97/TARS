@@ -48,6 +48,11 @@ ul{padding-left:18px;margin:6px 0 0;font-size:.9rem;color:var(--muted)}
 
 <section id="panel" hidden>
 <button id="back" type="button">Torna al disco</button>
+<label for="q">Cosa vuoi cercare?</label>
+<input id="q" placeholder="Es. terapia fibrillazione atriale" enterkeyhint="search">
+<div class="row"><button class="main" id="find" type="button">Cerca in Obsidian</button></div>
+<p id="smsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
+<details id="newnote"><summary>Aggiungi un nuovo appunto</summary>
 <label for="mat">Materia</label>
 <input id="mat" list="mats" placeholder="Es. Cardiologia">
 <datalist id="mats"><option value="Cardiologia"><option value="Farmacologia"><option value="Anatomia"><option value="Patologia"></datalist>
@@ -60,6 +65,7 @@ ul{padding-left:18px;margin:6px 0 0;font-size:.9rem;color:var(--muted)}
 <button id="copy" type="button">Copia testo</button>
 </div>
 <p id="msg" role="status"></p>
+</details>
 <details><summary>Impostazioni Obsidian</summary>
 <label for="vault">Nome del tuo vault</label>
 <input id="vault" placeholder="Es. Appunti">
@@ -69,7 +75,7 @@ ul{padding-left:18px;margin:6px 0 0;font-size:.9rem;color:var(--muted)}
 </section>
 </main>
 <script>
-var segs=[{n:"Studio",c:"#2a9d8f",on:1},{n:"Idee",c:"#c98a1b"},{n:"Attività fisica",c:"#c2546d"},{n:"Canto",c:"#7a6fbf"},{n:"Finanze",c:"#4f74ad"},{n:"Filosofia di vita",c:"#5f9a4c"}];
+var segs=[{n:"Domande cliniche",c:"#2a9d8f",on:1},{n:"Idee",c:"#c98a1b"},{n:"Attività fisica",c:"#c2546d"},{n:"Canto",c:"#7a6fbf"},{n:"Finanze",c:"#4f74ad"},{n:"Filosofia di vita",c:"#5f9a4c"}];
 var svg=document.getElementById("disc"),NS="http://www.w3.org/2000/svg";
 function pt(r,a){a=a*Math.PI/180;return [r*Math.cos(a),r*Math.sin(a)]}
 function mk(t,at,p){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e}
@@ -94,10 +100,10 @@ mk("path",{d:"M-18 14Q0 28 18 14",fill:"none",stroke:"var(--ink)","stroke-width"
 var home=document.getElementById("home"),panel=document.getElementById("panel"),msg=document.getElementById("msg");
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function open(s){
- if(!s.on){document.getElementById("sub").textContent=s.n+" arriverà presto. Per ora lavoriamo su Studio.";return}
+ if(!s.on){document.getElementById("sub").textContent=s.n+" arriverà presto. Per ora lavoriamo su Domande cliniche.";return}
  home.hidden=true;panel.hidden=false;
- document.getElementById("title").textContent="Appunti di studio";
- document.getElementById("sub").textContent="Scrivi, poi invia a Obsidian.";
+ document.getElementById("title").textContent="Domande cliniche";
+ document.getElementById("sub").textContent="Scrivi una domanda o una parola chiave.";
 }
 document.getElementById("back").onclick=function(){
  panel.hidden=true;home.hidden=false;
@@ -125,6 +131,16 @@ document.getElementById("send").onclick=function(){
  recent(e.mat+": "+e.arg);
  msg.textContent="Inviato a Obsidian. Se non si apre, controlla che sia installato e che il nome del vault sia giusto.";
 };
+function find(){
+ var q=document.getElementById("q").value.trim(),s=document.getElementById("smsg");
+ if(!q){s.textContent="Scrivi cosa cercare.";return}
+ var u="obsidian://search?"+(vault.value.trim()?"vault="+encodeURIComponent(vault.value.trim())+"&":"")+"query="+encodeURIComponent(q);
+ var a=document.createElement("a");a.href=u;a.target="_top";document.body.appendChild(a);a.click();a.remove();
+ recent("Ricerca: "+q);
+ s.textContent="Ricerca inviata a Obsidian. Se non si apre, controlla il nome del vault nelle impostazioni.";
+}
+document.getElementById("find").onclick=find;
+document.getElementById("q").onkeydown=function(e){if(e.key==="Enter")find()};
 document.getElementById("copy").onclick=function(){
  var e=entry();if(!e)return;
  try{navigator.clipboard.writeText(e.md).then(function(){msg.textContent="Testo copiato."},function(){msg.textContent="Copia non riuscita. Seleziona il testo a mano."})}catch(x){msg.textContent="Copia non riuscita. Seleziona il testo a mano."}
