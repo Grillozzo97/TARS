@@ -38,10 +38,33 @@ button.main{background:var(--accent);border-color:var(--accent);color:#fff}
 #msg{min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem}
 details{margin-top:14px;color:var(--muted);font-size:.9rem}
 ul{padding-left:18px;margin:6px 0 0;font-size:.9rem;color:var(--muted)}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:.35;animation:drift 24s ease-in-out infinite alternate}
+.bg i:nth-child(1){background:#2a9d8f;left:-20vmax;top:-20vmax}
+.bg i:nth-child(2){background:#7a6fbf;right:-25vmax;top:20vh;animation-duration:30s}
+.bg i:nth-child(3){background:#c98a1b;left:10vw;bottom:-32vmax;animation-duration:36s;opacity:.25}
+@media (prefers-color-scheme:dark){.bg i{opacity:.2}.bg i:nth-child(3){opacity:.14}}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.top{display:flex;justify-content:flex-end}
+#mute{padding:6px 10px;font-size:1.1rem;line-height:1}
+.seg{animation:pop .55s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.seg.hit{animation:hit .3s}
+@keyframes hit{50%{transform:scale(1.09)}}
+.ring{transform-box:fill-box;transform-origin:center;animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ant{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.3}}
+.face{cursor:pointer;transform-origin:center}
+.face.bounce{animation:bounce .45s}
+@keyframes bounce{30%{transform:scale(1.08) translateY(-4px)}60%{transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.bg i,.ring,.ant,.seg,.seg.hit,.face.bounce{animation:none}}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
+<div class="top"><button id="mute" type="button"></button></div>
 <h1 id="title">Cosa vuoi fare oggi?</h1>
 <p class="sub" id="sub">Tocca un segmento del disco.</p>
 <div id="home"><svg id="disc" viewBox="-220 -220 440 440" role="group" aria-label="Disco delle categorie"></svg></div>
@@ -86,17 +109,32 @@ segs.forEach(function(s,i){
  mk("path",{d:"M"+p0+"A"+R+","+R+" 0 0 1 "+p1+"L"+p2+"A"+r+","+r+" 0 0 0 "+p3+"Z",fill:s.c,opacity:s.on?1:.55},g);
  var m=pt(150,-90+i*60+30);
  var t=mk("text",{x:m[0],y:m[1]+5,"text-anchor":"middle"},g);t.textContent=s.n;
- g.onclick=function(){open(s)};
- g.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open(s)}};
+ g.style.animationDelay=(i*70)+"ms";g.onclick=function(){tap(i,s)};
+ g.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(i,s)}};
 });
-var face=mk("g",{});
+var face=mk("g",{"class":"face"});
 mk("circle",{r:86,fill:"var(--panel)",stroke:"var(--line)","stroke-width":2},face);
 mk("line",{x1:0,y1:-52,x2:0,y2:-68,stroke:"var(--ink)","stroke-width":3},face);
-mk("circle",{cx:0,cy:-72,r:6,fill:"#2a9d8f"},face);
+mk("circle",{"class":"ant",cx:0,cy:-72,r:6,fill:"#2a9d8f"},face);
 mk("rect",{x:-52,y:-50,width:104,height:86,rx:24,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":3},face);
-mk("ellipse",{"class":"eye",cx:-22,cy:-14,rx:9,ry:11,fill:"#2a9d8f"},face);
-mk("ellipse",{"class":"eye",cx:22,cy:-14,rx:9,ry:11,fill:"#2a9d8f"},face);
-mk("path",{d:"M-18 14Q0 28 18 14",fill:"none",stroke:"var(--ink)","stroke-width":3,"stroke-linecap":"round"},face);
+var eyes=mk("g",{},face);
+mk("ellipse",{"class":"eye",cx:-22,cy:-14,rx:9,ry:11,fill:"#2a9d8f"},eyes);
+mk("ellipse",{"class":"eye",cx:22,cy:-14,rx:9,ry:11,fill:"#2a9d8f"},eyes);
+var mouth=mk("path",{d:"M-18 14Q0 28 18 14",fill:"none",stroke:"var(--ink)","stroke-width":3,"stroke-linecap":"round"},face);
+mk("circle",{"class":"ring",r:213,fill:"none",stroke:"var(--line)","stroke-width":2,"stroke-dasharray":"4 10"});
+var muted=false,AC=null,PEN=[392,440,523,587,659,784],OK=[[523,0,.1],[659,.1,.1],[784,.2,.2]];
+try{muted=localStorage.getItem("muted")==="1"}catch(e){}
+function seq(a){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();a.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+n[1];o.type="triangle";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+n[2]+.02)})}catch(e){}}
+function smile(){mouth.setAttribute("d","M-22 10Q0 36 22 10");setTimeout(function(){mouth.setAttribute("d","M-18 14Q0 28 18 14")},900)}
+function tap(i,s){var g=svg.querySelectorAll(".seg")[i];g.classList.remove("hit");void g.getBoundingClientRect();g.classList.add("hit");seq([[PEN[i],0,.18]]);smile();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}setTimeout(function(){open(s)},230)}
+function look(ev){var b=svg.getBoundingClientRect(),dx=ev.clientX-(b.left+b.width/2),dy=ev.clientY-(b.top+b.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(7,d/30);eyes.setAttribute("transform","translate("+dx/d*m+","+dy/d*m+")")}
+document.addEventListener("pointermove",look);document.addEventListener("pointerdown",look);
+var PH=["Ciao! Sono pronto.","Beep boop. Che si fa?","Tocca un segmento, io ti aspetto.","Oggi studiamo o ci alleniamo?"];
+face.onclick=function(){face.classList.remove("bounce");void face.getBoundingClientRect();face.classList.add("bounce");seq([[600,0,.08],[900,.08,.14]]);smile();if(!home.hidden)document.getElementById("sub").textContent=PH[Math.floor(Math.random()*PH.length)]};
+function greet(){var o=new Date().getHours();return (o<12?"Buongiorno":o<18?"Buon pomeriggio":"Buonasera")+", Andrea"}
+var mb=document.getElementById("mute");
+function mset(){mb.textContent=muted?"\uD83D\uDD07":"\uD83D\uDD0A";mb.setAttribute("aria-label",muted?"Attiva i suoni":"Disattiva i suoni")}
+mb.onclick=function(){muted=!muted;try{localStorage.setItem("muted",muted?"1":"0")}catch(e){}mset();seq(OK)};mset();
 var home=document.getElementById("home"),panel=document.getElementById("panel"),msg=document.getElementById("msg");
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function open(s){
@@ -105,9 +143,9 @@ function open(s){
  document.getElementById("title").textContent="Domande cliniche";
  document.getElementById("sub").textContent="Scrivi una domanda o una parola chiave.";
 }
-document.getElementById("back").onclick=function(){
+document.getElementById("back").onclick=function(){seq([[330,0,.1]]);
  panel.hidden=true;home.hidden=false;
- document.getElementById("title").textContent="Cosa vuoi fare oggi?";
+ document.getElementById("title").textContent=greet();
  document.getElementById("sub").textContent="Tocca un segmento del disco.";
 };
 var vault=document.getElementById("vault");vault.value=store("vault")||"";
@@ -118,6 +156,7 @@ function recent(add){
  document.getElementById("recent").innerHTML=l.length?l.map(function(x){return "<li>"+x.replace(/</g,"&lt;")+"</li>"}).join(""):"<li>Ancora nessun invio.</li>";
 }
 recent();
+document.getElementById("title").textContent=greet();
 function entry(){
  var mat=document.getElementById("mat").value.trim(),arg=document.getElementById("arg").value.trim(),txt=document.getElementById("txt").value.trim();
  if(!mat||!arg||!txt){msg.textContent="Compila materia, argomento e appunti.";return null}
@@ -128,7 +167,7 @@ document.getElementById("send").onclick=function(){
  var e=entry();if(!e)return;
  var u="obsidian://new?"+(vault.value.trim()?"vault="+encodeURIComponent(vault.value.trim())+"&":"")+"file="+encodeURIComponent("Studio/"+e.mat)+"&append=true&content="+encodeURIComponent(e.md);
  var a=document.createElement("a");a.href=u;a.target="_top";document.body.appendChild(a);a.click();a.remove();
- recent(e.mat+": "+e.arg);
+ recent(e.mat+": "+e.arg);seq(OK);
  msg.textContent="Inviato a Obsidian. Se non si apre, controlla che sia installato e che il nome del vault sia giusto.";
 };
 function find(){
@@ -136,7 +175,7 @@ function find(){
  if(!q){s.textContent="Scrivi cosa cercare.";return}
  var u="obsidian://search?"+(vault.value.trim()?"vault="+encodeURIComponent(vault.value.trim())+"&":"")+"query="+encodeURIComponent(q);
  var a=document.createElement("a");a.href=u;a.target="_top";document.body.appendChild(a);a.click();a.remove();
- recent("Ricerca: "+q);
+ recent("Ricerca: "+q);seq(OK);
  s.textContent="Ricerca inviata a Obsidian. Se non si apre, controlla il nome del vault nelle impostazioni.";
 }
 document.getElementById("find").onclick=find;
