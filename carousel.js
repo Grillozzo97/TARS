@@ -7,7 +7,7 @@
  var box=$("car"),dots=$("cdots"),N=segs.length,cards=[],cur=0;
  var pos=0,vel=0,target=0,drag=null,last=0,raf=0;
  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
- var DESC={panel:"Cerca e annota in Obsidian",idee:"Catturale prima che scappino",sport:"Allenamenti e statistiche",musica:"Le tue canzoni da YouTube",fin:"Il tuo foglio dei conti",phil:"Un pensiero per oggi"};
+ var DESC={panel:"Cerca e annota in Obsidian",idee:"Catturale prima che scappino",sport:"Allenamenti e statistiche",musica:"Le tue canzoni da YouTube",fin:"Spese, entrate e budget",phil:"Un pensiero per oggi"};
  segs.forEach(function(s,i){
   var b=document.createElement("button");b.type="button";b.className="card";b.style.setProperty("--c",s.c);b.dataset.i=i;
   b.setAttribute("role","option");b.setAttribute("aria-label",s.n);
