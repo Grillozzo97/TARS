@@ -59,6 +59,8 @@
   var h={"content-type":"application/json","anthropic-version":"2023-06-01"};
   // Se un filtro di sicurezza rifiuta, l'API riprova da sola su un modello adatto (non disponibile su Haiku).
   if(!/haiku/.test(C.model)){body.fallbacks="default";h["anthropic-beta"]="server-side-fallback-2026-07-01"}
+  return cfetch(body,h)}
+ function cfetch(body,h){
   var url=API;
   if(C.mode==="proxy"){url=C.proxy;h["x-boto-pass"]=C.pass}
   else{h["x-api-key"]=C.key;h["anthropic-dangerous-direct-browser-access"]="true"}
@@ -89,7 +91,7 @@
   if(!ok.length)ok=list;var last;
   function go(i){if(i>=ok.length)return Promise.reject(last);var m=ok[i],b=JSON.parse(JSON.stringify(body));
    // pensiero breve = risposte più rapide e meno quota; i modelli 2.x non conoscono thinkingLevel
-   if(b.generationConfig&&b.tools&&!/gemini-[12]\.|gemma/.test(m)&&!noThink[m])b.generationConfig.thinkingConfig={thinkingLevel:"low"};
+   if(b.generationConfig&&(b.tools||b.generationConfig.responseMimeType)&&!/gemini-[12]\.|gemma/.test(m)&&!noThink[m])b.generationConfig.thinkingConfig={thinkingLevel:"low"};
    return gfetch("models/"+encodeURIComponent(m)+":generateContent",b).then(function(j){j._model=m;return j},function(e){
     if(e.status===400&&b.generationConfig&&b.generationConfig.thinkingConfig&&/think/i.test(e.message)){noThink[m]=1;return go(i)}
     if(!retryable(e))throw e;
@@ -148,6 +150,22 @@
      .then(function(results){turn.push({role:"user",content:results});return loop()})})}
   return loop()}
 
+ // Richiesta singola senza chat né strumenti, con risposta JSON conforme a schema. Usata dai moduli (es. flashcard.js).
+ function json(sys,text,schema){
+  var p;
+  if(gem())p=gtry({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:text}]}],generationConfig:{maxOutputTokens:4000,responseMimeType:"application/json",responseSchema:clean(schema)}},C.gmodel).then(function(j){
+   var c=(j.candidates||[])[0];if(!c||!c.content)throw new Error("Gemini non ha risposto a questa richiesta.");
+   if(c.finishReason==="MAX_TOKENS")throw new Error("Risposta troppo lunga: riprova con meno testo.");
+   return (c.content.parts||[]).filter(function(x){return x.text&&!x.thought}).map(function(x){return x.text}).join("")});
+  else{
+   var body={model:C.model,max_tokens:4000,system:sys,messages:[{role:"user",content:text}],output_config:{effort:"low",format:{type:"json_schema",schema:schema}}},h={"content-type":"application/json","anthropic-version":"2023-06-01"};
+   if(!/haiku/.test(C.model)){body.fallbacks="default";h["anthropic-beta"]="server-side-fallback-2026-07-01"}
+   p=cfetch(body,h).then(function(j){
+    if(j.stop_reason==="refusal")throw new Error("Claude ha rifiutato questa richiesta.");
+    if(j.stop_reason==="max_tokens")throw new Error("Risposta troppo lunga: riprova con meno testo.");
+    return texts(j.content)})}
+  return p.then(function(t){try{return JSON.parse(t)}catch(e){throw new Error("Risposta dell'IA non leggibile: riprova.")}})}
+
  function why(e){var s=e.status;
   if(gem()){
    if(s===400&&/API_KEY|api key/i.test(e.message))return C.mode==="gproxy"?"Chiave Gemini del Worker non valida.":"Chiave Gemini non valida: ricopiala da aistudio.google.com.";
@@ -188,6 +206,6 @@
   vis()}
  ui();
 
- window.BotoAI={on:on,ask:ask,why:why,addTool:addTool};
+ window.BotoAI={on:on,ask:ask,json:json,why:why,addTool:addTool};
  document.dispatchEvent(new Event("botoai:ready"));
 })();

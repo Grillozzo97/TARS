@@ -1,0 +1,14 @@
+/* Ripasso con flashcard (flashcard.js) */
+#panel .tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--neon) 22%,transparent);border-color:var(--neon);color:var(--ink)}
+#rstart{width:100%}
+button:disabled{opacity:.5;cursor:default}
+.fcard{margin-top:12px;padding:20px 16px;min-height:150px;border:1px solid var(--line);border-radius:16px;background:rgba(3,10,22,.7);overflow-wrap:anywhere}
+.fcard #rq{font-size:1.15rem;line-height:1.4;font-weight:700}
+.fcard #ra{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);line-height:1.45}
+.fcard small,.fdraft small{display:block;margin-top:10px;color:var(--muted);font-size:.82rem}
+.voti{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.voti[hidden]{display:none}
+.voti button{padding:10px 2px;font-size:.86rem}.voti small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.voti [data-g="1"]{border-color:#ff6b8a}.voti [data-g="2"]{border-color:#ffb43f}.voti [data-g="3"]{border-color:#4dffa8}.voti [data-g="4"]{border-color:#3ff0ff}
+.fdraft{list-style:none;padding:0;margin:0}.fdraft li{padding:14px 0;border-bottom:1px solid var(--line)}
+.fdraft textarea{min-height:64px;margin-top:6px}.fdraft small.fwarn{color:#ffb43f}
+#gtxt{min-height:130px}#fq,#fa{min-height:70px}
