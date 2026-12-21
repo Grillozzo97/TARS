@@ -49,7 +49,16 @@
 <div class="two"><div><label for="serio">Serietà <span id="sv"></span>%</label><input type="range" id="serio" min="0" max="100"></div><div><label for="umor">Umorismo <span id="uv"></span>%</label><input type="range" id="umor" min="0" max="100"></div></div>
 <ul class="clog" id="clog"></ul>
 <form id="cform" class="row" autocomplete="off"><input id="cin" placeholder="Scrivi qualcosa…" enterkeyhint="send" aria-label="Messaggio" style="flex:1;width:auto"><button class="main" type="submit">Invia</button></form>
-<p class="hint">Risposte generate sul telefono, senza internet. In futuro si può collegare un'intelligenza artificiale vera.</p>
+<details id="aiset"><summary>Intelligenza artificiale <span id="aistate" class="aistate"></span></summary>
+<label for="aimode">Chi risponde</label>
+<select id="aimode"><option value="off">Risposte locali (senza internet, gratis)</option><option value="proxy">Claude tramite il mio proxy (consigliato)</option><option value="key">Claude con chiave salvata su questo dispositivo</option></select>
+<div id="aiproxyrow"><label for="aiproxy">Indirizzo del proxy</label><input id="aiproxy" placeholder="https://boto-proxy.nome.workers.dev" inputmode="url"><label for="aipass">Password del proxy</label><input id="aipass" type="password" autocomplete="off"></div>
+<div id="aikeyrow"><label for="aikey">Chiave API Anthropic</label><input id="aikey" type="password" autocomplete="off" placeholder="sk-ant-..."><p class="hint">Resta solo in questo browser. Non condividere il dispositivo e imposta un limite di spesa su platform.claude.com.</p></div>
+<div id="aimodelrow"><label for="aimodel">Modello</label><select id="aimodel"></select></div>
+<div class="row"><button type="button" id="aitest">Prova</button><button type="button" id="aiclear">Cancella memoria</button></div>
+<p id="aimsg" class="hint" role="status"></p>
+</details>
+<p class="hint">Senza IA risponde il telefono, senza internet. Con Claude attivo BOTO capisce davvero, apre le sezioni e legge i tuoi dati.</p>
 </details>
 </div>
 
@@ -163,6 +172,7 @@
 <script src="bg.js"></script>
 <script src="disc.js"></script>
 <script src="chat.js"></script>
+<script src="boto-ai.js"></script>
 <script type="module" src="mascot.js"></script>
 </body>
 </html>

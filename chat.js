@@ -1,11 +1,10 @@
-// Chat e battute di BOTO, tutto locale (nessuna chiave API).
+// Chat e battute di BOTO. Risposte locali; se in boto-ai.js è attiva l'IA, risponde Claude.
 // Serietà e umorismo (0-100) decidono il tono: più serio = più asciutto e preciso,
 // più umorismo = più probabilità di una battuta in coda alla risposta.
-// Opzione futura: sostituire reply() con una chiamata a un LLM tramite un piccolo backend.
 (function(){
  var NAME="BOTO",P={serio:70,umor:60};
  try{Object.assign(P,JSON.parse(store("persona")||"{}"))}catch(e){}
- var M=function(){return window.Mascot},say=$("say"),log=$("clog"),typing=null;
+ var M=function(){return window.Mascot},say=$("say"),log=$("clog"),typing=null,busy=0;
  function pick(a){return a[Math.floor(Math.random()*a.length)]}
  function lvl(){return {s:P.serio/100,u:P.umor/100}}
  function tone(serious,playful){var l=lvl();return Math.random()<l.s*(1.2-l.u*.4)?pick(serious):pick(playful)}
@@ -64,9 +63,17 @@
   if(M())M().face(F,1800);
   return r}
  function setP(k,v){P[k]=Math.max(0,Math.min(100,v));$(k).value=P[k];sync()}
+ window.BotoChat={P:P,setP:function(k,v){setP(k,v)}};
  function sync(){$("sv").textContent=P.serio;$("uv").textContent=P.umor;store("persona",JSON.stringify(P));if(M())M().mood(P.serio/100,P.umor/100)}
  ["serio","umor"].forEach(function(k){$(k).value=P[k];$(k).oninput=function(){P[k]=+this.value;sync()}});
- $("cform").onsubmit=function(e){e.preventDefault();var v=$("cin").value.trim();if(!v)return;$("cin").value="";show(v,1);setTimeout(function(){show(reply(v))},350)};
+ $("cform").onsubmit=function(e){e.preventDefault();var v=$("cin").value.trim();if(!v)return;$("cin").value="";show(v,1);
+  var A=window.BotoAI,d=window.Diario&&Diario.chat;
+  // Con l'IA attiva risponde Claude; i comandi locali del diario (dettatura, «nota: …») restano immediati.
+  if(busy){show("Un attimo, sto ancora rispondendo.");return}
+  if(!A||!A.on()){setTimeout(function(){show(reply(v))},350);return}
+  if(d){var r=Diario.chat(v);if(r){show(r);return}}
+  busy=1;clearInterval(typing);say.innerHTML="<b>"+NAME+"</b><span>sto pensando…</span>";if(M())M().face("think",4000);
+  A.ask(v).then(function(r){show(r)},function(err){show(A.why(err)+" Rispondo in locale: "+reply(v))}).then(function(){busy=0})};
  try{JSON.parse(store("chatlog")||"[]").forEach(function(x){var li=document.createElement("li");li.className=x[0];li.textContent=x[1];log.appendChild(li)})}catch(e){}
  // reazioni al disco
  var SELL={panel:["Domande cliniche: la parte seria. Quasi sempre.","Studio? Ottimo. Io intanto ripasso l'alfabeto binario."],idee:["Idee: scrivile prima che scappino.","Idee! Il mio settore preferito, dopo quello delle batterie."],sport:["Attività fisica. Il mio cardio è una ventola, il tuo conta di più.","Allenamento? Io faccio il tifo, è il mio sport."],canto:["Canto: la voce è uno strumento, accordala.","Canto! Io sono stonato di fabbrica, tu no."],fin:["Finanze: i numeri non mentono, al massimo arrotondano.","Finanze. Ti avverto: non so fare la cresta, solo i conti."],phil:["Filosofia di vita: un pensiero, una pausa.","Filosofia. Penso, quindi... consumo corrente."]};

@@ -52,3 +52,7 @@ input,textarea,select{background:rgba(3,10,22,.7)}
 #chat label{font-size:.85rem}
 #pals button{background:rgba(3,10,22,.7)}
 @media (prefers-reduced-motion:reduce){.disc{transition:none}.spin,.sg.on .edge{animation:none}}
+#aiset{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#aiset summary{font-size:.8rem}
+.aistate{font-family:system-ui,sans-serif;font-weight:400;font-size:.72rem;color:var(--muted);margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:99px}
+.aistate.on{color:var(--neon2);border-color:var(--neon2)}
