@@ -58,6 +58,7 @@
 <h1 id="title">Cosa vuoi fare oggi?</h1>
 <p class="sub" id="sub">Scorri le schede e scegli un ambito.</p>
 <div id="home">
+<button class="main" id="achome" type="button" hidden>Accedi con Google</button>
 <section class="brief" id="gcard" aria-labelledby="gch" hidden><h2 id="gch">Collega il tuo Google</h2>
 <p>Si fa una volta sola su questo dispositivo. BOTO usa il tuo Google Calendar per turni e appuntamenti e, se vuoi, le tue playlist di YouTube. Chi apre il link senza il tuo account non vede nulla di tuo.</p>
 <label for="gcid">ID client di Google</label><input id="gcid" placeholder="…apps.googleusercontent.com" autocomplete="off">
@@ -277,6 +278,12 @@
 <details><summary>Tipi di turno e orari</summary><div id="tued"></div><div class="row"><button type="button" id="tuadd">Aggiungi tipo</button></div><p>Senza orari il turno vale tutto il giorno e non conta ore (es. Ferie). Le ore si contano nel mese in cui il turno inizia.</p></details>
 </div>
 <div id="tab-bk" hidden>
+<label>I tuoi dati su ogni dispositivo</label>
+<div id="acin"><p>Adesso i dati restano solo in questo browser. Con l'accesso Google li ritrovi ovunque.</p><div class="row"><button class="main" id="acopen" type="button">Accedi con Google</button></div></div>
+<div id="acsi" hidden><p>Accesso con <b id="acwho"></b>. <span id="acst" role="status"></span></p>
+<label class="chk"><input type="checkbox" id="ackeys"> Porta anche le chiavi segrete (Gemini, Claude, collegamento al Foglio)</label>
+<p style="color:var(--muted);font-size:.85rem">I dati stanno in una cartella nascosta del tuo Google Drive, leggibile solo da BOTO con il tuo account.</p>
+<div class="row"><button class="main" id="acnow" type="button">↻ Sincronizza i dati</button><button id="acout" type="button">Esci e svuota questo dispositivo</button></div></div>
 <div id="caloff"><label for="calcid">Google Calendar: ID client OAuth</label><input id="calcid" placeholder="…apps.googleusercontent.com" autocomplete="off">
 <p style="color:var(--muted);font-size:.88rem">Una volta collegato, turni e appuntamenti stanno sul tuo Google Calendar, che ti avvisa anche ad app chiusa. Lo stesso ID vale anche per la Musica: passaggi in <a style="color:var(--neon)" href="https://github.com/Grillozzo97/TARS/blob/main/google/CALENDARIO.md" target="_blank" rel="noopener">google/CALENDARIO.md</a>. <span id="calmig"></span></p>
 <div class="row"><button class="main" id="callink" type="button">Collega Google Calendar</button></div></div>
@@ -286,12 +293,6 @@
 <div class="row"><button class="main calsync" type="button">↻ Sincronizza</button><button id="calunlink" type="button">Scollega</button></div></div>
 <div class="f2"><div><label for="remT">Avviso turni</label><select id="remT"><option value="720,60">12 ore e 1 ora prima</option><option value="1440,60">Il giorno prima e 1 ora prima</option><option value="60">1 ora prima</option><option value="30">30 minuti prima</option><option value="default">Come impostato in Google Calendar</option><option value="">Nessuno</option></select></div><div><label for="remA">Avviso appuntamenti</label><select id="remA"><option value="720,60">12 ore e 1 ora prima</option><option value="1440,60">Il giorno prima e 1 ora prima</option><option value="60">1 ora prima</option><option value="30">30 minuti prima</option><option value="default">Come impostato in Google Calendar</option><option value="">Nessuno</option></select></div></div>
 <p style="color:var(--muted);font-size:.85rem">Gli avvisi li manda Google Calendar e valgono per gli eventi creati da qui in avanti.</p>
-<label>I tuoi dati su ogni dispositivo</label>
-<div id="acin"><p>Adesso i dati restano solo in questo browser. Con l'accesso Google li ritrovi ovunque.</p><div class="row"><button class="main" id="acopen" type="button">Accedi con Google</button></div></div>
-<div id="acsi" hidden><p>Accesso con <b id="acwho"></b>. <span id="acst" role="status"></span></p>
-<label class="chk"><input type="checkbox" id="ackeys"> Porta anche le chiavi segrete (Gemini, Claude, collegamento al Foglio)</label>
-<p style="color:var(--muted);font-size:.85rem">I dati stanno in una cartella nascosta del tuo Google Drive, leggibile solo da BOTO con il tuo account.</p>
-<div class="row"><button class="main" id="acnow" type="button">↻ Sincronizza i dati</button><button id="acout" type="button">Esci e svuota questo dispositivo</button></div></div>
 <label>Backup</label>
 <p>Una copia in un file, da conservare dove vuoi.</p>
 <div class="row"><button class="main" id="bkex" type="button">Esporta backup (JSON)</button><button id="bkim" type="button">Importa backup</button></div>

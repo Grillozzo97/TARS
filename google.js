@@ -24,18 +24,22 @@ window.GAuth=(function(){
   if(!ok(C.cid))return Promise.reject(fail("Manca l'ID client di Google: inseriscilo in 📅 → Dati."));
   if(navigator.userActivation&&!navigator.userActivation.isActive)return Promise.reject(fail("Tocca «Sincronizza» per rinnovare l'accesso a Google.",1));
   want=need.concat(extra||[],C.sc).filter(function(x,i,a){return a.indexOf(x)===i});
+  var back;
   busy=gis().then(function(){return new Promise(function(y,n){
+   // Se la finestra di Google resta aperta su un errore, Google non avvisa: al ritorno su BOTO si può riprovare subito
+   back=function(){if(!document.hidden)setTimeout(function(){n(Object.assign(fail("Accesso a Google non completato: riprova.",1),{stop:1}))},4000)};
+   setTimeout(function(){if(back){window.addEventListener("focus",back);document.addEventListener("visibilitychange",back)}},500);
    setTimeout(function(){n(fail("Google non ha risposto: riprova.",1))},12e4);
    google.accounts.oauth2.initTokenClient({client_id:C.cid,scope:want.join(" "),prompt:"",login_hint:C.mail||undefined,
     callback:function(r){if(r.error)return n(fail("Accesso a Google non riuscito: "+r.error));
      var sc=(r.scope||"").split(" ");tok={t:r.access_token,exp:Date.now()+(r.expires_in-60)*1000,sc:sc};store(TK,JSON.stringify(tok));
      C.sc=want.filter(function(x){return sc.indexOf(x)>=0});save();
      if(!has(need))return n(fail("Mancano dei permessi: riprova e lascia spuntate tutte le caselle.",1));y(tok.t)},
-    error_callback:function(e){n(fail(e.type==="popup_failed_to_open"?"Il browser ha bloccato la finestra di Google: riprova con un tocco.":e.type==="popup_closed"?"Finestra di Google chiusa prima della fine.":"Accesso a Google non riuscito.",1))}}).requestAccessToken()})});
-  var d=function(){busy=null};busy.then(d,d);return busy}
+    error_callback:function(e){n(Object.assign(fail(e.type==="popup_failed_to_open"?"Il browser ha bloccato la finestra di Google: riprova con un tocco.":e.type==="popup_closed"?"Finestra di Google chiusa prima della fine.":"Accesso a Google non riuscito.",1),{stop:e.type==="popup_closed"}))}}).requestAccessToken()})});
+  var d=function(){busy=null;window.removeEventListener("focus",back);document.removeEventListener("visibilitychange",back);back=null};busy.then(d,d);return busy}
  function forget(){tok=null;try{localStorage.removeItem(TK)}catch(e){}}
  if(ok(C.cid)&&C.sc.length)gis().catch(function(){}); // pronto in anticipo: il tocco non deve aspettare lo script
- return {get:get,valid:valid,forget:forget,tokenKey:TK,okId:ok,busy:function(){return !!busy},
+ return {get:get,warm:function(){gis().catch(function(){})},valid:valid,forget:forget,tokenKey:TK,okId:ok,busy:function(){return !!busy},
   cid:function(v){if(v!=null&&v!==C.cid){C.cid=v;C.sc=[];C.mail="";forget();save()}return C.cid},
   mail:function(v){if(v!=null){C.mail=v;save()}return C.mail},
   later:function(v){if(v!=null){C.later=v;save()}return C.later},

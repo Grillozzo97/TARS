@@ -154,7 +154,7 @@ window.Accesso=(function(){
  // --- interfaccia ---
  function ora(){return new Date(last).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
  function ui(){var g=!!me&&me.m==="g",p=$("acpill"),t="";
-  $("acin").hidden=g;$("acsi").hidden=!g;if(!g){p.hidden=true;return}
+  $("acin").hidden=g;$("acsi").hidden=!g;$("achome").hidden=g;if(!g){p.hidden=true;return}
   $("acwho").textContent=me.mail;$("ackeys").checked=secrets(snap());
   if(wait&&!busy)t="Ci sono dati nuovi da un altro dispositivo. Tocca per ricaricare e aggiornare.";
   else if(!GAuth.valid([DRIVE])&&!busy)t="Tocca per sincronizzare i dati";
@@ -164,8 +164,9 @@ window.Accesso=(function(){
  $("acpill").onclick=function(){if(wait)apply();else go(true)};
  $("acnow").onclick=function(){if(wait)apply();else go(true)};
  $("ackeys").onchange=function(){store(KS,JSON.stringify({chiavi:this.checked}));go()};
- $("acopen").onclick=function(){gate(true)};
- function gate(on){root.classList.toggle("chiuso",on);$("accesso").hidden=!on;$("accid").value=GAuth.cid();$("accfg").open=on&&!GAuth.okId(GAuth.cid());ui();if(on)$("acgo").focus()}
+ // chi è entrato senza accesso trova il login in cima alla home e in 📅 → Dati
+ $("acopen").onclick=$("achome").onclick=function(){say("");gate(true)};
+ function gate(on){root.classList.toggle("chiuso",on);$("accesso").hidden=!on;$("accid").value=GAuth.cid();$("accfg").open=on&&!GAuth.okId(GAuth.cid());ui();if(on){GAuth.warm();$("acgo").focus()}}
  function say(t){$("acmsg").textContent=t}
 
  $("acgo").onclick=function(){var b=this,id=$("accid").value.trim(),prev=me;
@@ -181,7 +182,7 @@ window.Accesso=(function(){
     gate(false);document.dispatchEvent(new Event("boto:accesso"));
     if(typeof greet==="function"&&!home.hidden)$("title").textContent=greet();
     if(window.BotoSay)BotoSay(e instanceof Error?"Dati sincronizzati. Il calendario invece non si è collegato: "+e.message:"Accesso fatto. I tuoi dati ora ti seguono su ogni dispositivo.")})
-  }).catch(function(e){me=prev;say(e.message)}).then(function(){b.disabled=false})};
+  }).catch(function(e){me=prev;say(e.message+(e.stop?" Se Google ha scritto «Accesso bloccato» o «403 access_denied», questo account non è tra gli utenti di test: va aggiunto nel progetto Google, oppure va pubblicata l'app.":""))}).then(function(){b.disabled=false})};
  $("acguest").onclick=function(){me={m:"o"};localStorage.setItem(KM,JSON.stringify(me));gate(false)};
 
  $("acout").onclick=function(){
