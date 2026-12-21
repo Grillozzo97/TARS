@@ -1,6 +1,7 @@
-// Proxy per BOTO: tiene la chiave API di Anthropic fuori dall'app.
+// Proxy per BOTO: tiene le chiavi API (Gemini e/o Anthropic) fuori dall'app.
 // Variabili del Worker (Settings > Variables and Secrets):
-//   ANTHROPIC_API_KEY  (Secret)  la chiave sk-ant-...
+//   GEMINI_API_KEY     (Secret)  la chiave gratuita AIza... di Google AI Studio (per Gemini)
+//   ANTHROPIC_API_KEY  (Secret)  la chiave sk-ant-... (per Claude, facoltativa)
 //   BOTO_PASS          (Secret)  una password lunga a tua scelta, da inserire anche nell'app
 //   ALLOWED_ORIGIN     (Text)    es. https://grillozzo97.github.io  (facoltativa, consigliata)
 const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
@@ -28,6 +29,22 @@ export default {
 
     let body;
     try { body = await req.json(); } catch { return out(400, "JSON non valido"); }
+
+    // Gemini: POST /gemini con {path, body}; sono ammessi solo l'elenco modelli e generateContent.
+    if (new URL(req.url).pathname.replace(/\/+$/, "").endsWith("/gemini")) {
+      if (!env.GEMINI_API_KEY) return out(500, "GEMINI_API_KEY mancante nel Worker");
+      const path = String(body.path || "");
+      const gen = /^models\/gemini-[\w.-]+:generateContent$/.test(path);
+      if (!gen && !/^models\?pageSize=\d+$/.test(path)) return out(400, "Richiesta Gemini non ammessa");
+      const g = gen && body.body ? body.body : null;
+      if (g) g.generationConfig = { ...(g.generationConfig || {}), maxOutputTokens: Math.min(Number(g.generationConfig?.maxOutputTokens) || 1000, 4000) };
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/" + path, {
+        method: g ? "POST" : "GET",
+        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: g ? JSON.stringify(g) : undefined,
+      });
+      return new Response(r.body, { status: r.status, headers: { ...cors, "content-type": "application/json" } });
+    }
     if (!MODELS.includes(body.model)) return out(400, "Modello non ammesso");
     body.max_tokens = Math.min(Number(body.max_tokens) || 1000, 4000);
 

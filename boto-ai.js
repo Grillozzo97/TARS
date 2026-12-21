@@ -1,16 +1,23 @@
-// BOTO con l'intelligenza artificiale di Claude (API Anthropic).
-// Due modi per la chiave:
-//  - "proxy": la chiave sta in un Cloudflare Worker (vedi proxy/), l'app manda solo una password. Consigliato.
-//  - "key": la chiave è salvata solo in questo browser (localStorage) e la chiamata parte dal telefono.
+// BOTO con l'intelligenza artificiale: Google Gemini (livello gratuito) oppure Claude (API Anthropic, a pagamento).
+// Modi (C.mode):
+//  - "gkey":   Gemini, chiave gratuita di Google AI Studio salvata solo in questo browser.
+//  - "gproxy": Gemini tramite il Cloudflare Worker (vedi proxy/), la chiave resta su Cloudflare.
+//  - "proxy":  Claude tramite il Worker, l'app manda solo una password.
+//  - "key":    Claude, chiave salvata solo in questo browser.
+// Lo storico è solo testo, quindi si può cambiare fornitore senza perdere la conversazione.
 // Se l'IA è spenta o non risponde, chat.js usa le risposte locali di sempre.
 // Altri moduli possono aggiungere strumenti: BotoAI.addTool({name, description, input_schema, run(input)}).
 (function(){
  var API="https://api.anthropic.com/v1/messages",CFG_K="boto-ai",LOG_K="boto-ai-log",MAX_LOG=24,MAX_STEPS=6;
  var MODELS=[["claude-opus-5-5","Claude Opus 5.5 (il più bravo)"],["claude-sonnet-5-5","Claude Sonnet 5.5 (equilibrato)"],["claude-haiku-5-5","Claude Haiku 5.5 (il più economico)"]];
- var C={mode:"off",key:"",proxy:"",pass:"",model:MODELS[0][0]};
+ var GAPI="https://generativelanguage.googleapis.com/v1beta/";
+ // Modelli Gemini con livello gratuito (dic 2026). Con «Prova» l'elenco si aggiorna da Google con quelli davvero disponibili.
+ var GMODELS=[["gemini-3.8-flash","Gemini 3.8 Flash (consigliato)"],["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite (più veloce, più richieste al giorno)"]];
+ var C={mode:"off",key:"",proxy:"",pass:"",model:MODELS[0][0],gkey:"",gmodel:GMODELS[0][0],gmodels:null};
  try{Object.assign(C,JSON.parse(store(CFG_K)||"{}"))}catch(e){}
  function save(){store(CFG_K,JSON.stringify(C))}
- function on(){return C.mode==="key"?!!C.key:C.mode==="proxy"?!!C.proxy:false}
+ function gem(){return C.mode==="gkey"||C.mode==="gproxy"}
+ function on(){return C.mode==="key"?!!C.key:C.mode==="gkey"?!!C.gkey:(C.mode==="proxy"||C.mode==="gproxy")?!!C.proxy:false}
 
  // --- strumenti che Claude può usare dentro l'app ---
  var TOOLS={};
@@ -45,7 +52,8 @@
  function hist(){try{return JSON.parse(store(LOG_K)||"[]")}catch(e){return []}}
  function keep(h){h=h.slice(-MAX_LOG);while(h.length&&h[0].role!=="user")h.shift();store(LOG_K,JSON.stringify(h))}
 
- function call(messages){
+ function call(messages){return gem()?gcall(messages):ccall(messages)}
+ function ccall(messages){
   var tools=Object.keys(TOOLS).map(function(k){var t=TOOLS[k];return {name:t.name,description:t.description,input_schema:t.input_schema}});
   var body={model:C.model,max_tokens:2000,system:system(),messages:messages,tools:tools,output_config:{effort:"low"}};
   var h={"content-type":"application/json","anthropic-version":"2023-06-01"};
@@ -59,10 +67,58 @@
     if(!r.ok){var m=(j&&j.error&&j.error.message)||t.slice(0,200);var e=new Error(m);e.status=r.status;throw e}
     return j})})}
 
+ // --- Gemini (generateContent) ---
+ // Gemini accetta per i parametri un sottoinsieme di JSON Schema: togliamo le parole chiave che non conosce.
+ function clean(o){if(Array.isArray(o))return o.map(clean);if(!o||typeof o!=="object")return o;var r={};
+  for(var k in o)if(k!=="additionalProperties"&&k!=="$schema")r[k]=clean(o[k]);return r}
+ function gfetch(path,body){
+  var url,h={"content-type":"application/json"};
+  if(C.mode==="gproxy"){url=C.proxy.replace(/\/+$/,"")+"/gemini";h["x-boto-pass"]=C.pass;body={path:path,body:body}}
+  else{url=GAPI+path;h["x-goog-api-key"]=C.gkey}
+  return fetch(url,{method:body||C.mode==="gproxy"?"POST":"GET",headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){
+   return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){j=null}
+    if(!r.ok){var er=(j&&j.error)||{};var e=new Error(er.message||t.slice(0,200));e.status=r.status;e.gstatus=er.status;throw e}
+    return j})})}
+ var noThink={};
+ function gcall(contents){
+  var decl=Object.keys(TOOLS).map(function(k){var t=TOOLS[k];return {name:t.name,description:t.description,parameters:clean(t.input_schema)}});
+  var body={systemInstruction:{parts:[{text:system()}]},contents:contents,tools:[{functionDeclarations:decl}],generationConfig:{maxOutputTokens:2000}};
+  // pensiero breve = risposte più rapide e meno quota; i modelli 2.x non conoscono thinkingLevel
+  if(!/gemini-[12]\.|gemma/.test(C.gmodel)&&!noThink[C.gmodel])body.generationConfig.thinkingConfig={thinkingLevel:"low"};
+  return gfetch("models/"+encodeURIComponent(C.gmodel)+":generateContent",body).catch(function(e){
+   if(e.status===400&&body.generationConfig.thinkingConfig&&/think/i.test(e.message)){noThink[C.gmodel]=1;return gcall(contents)}throw e})}
+ // elenco dei modelli Gemini che la chiave può usare davvero
+ function gmodels(){return gfetch("models?pageSize=200").then(function(j){
+  var l=(j.models||[]).filter(function(m){return /^models\/gemini-/.test(m.name)&&(m.supportedGenerationMethods||[]).indexOf("generateContent")>=0&&!/image|tts|audio|live|embed|robotics|computer|native/.test(m.name)})
+   .map(function(m){return [m.name.slice(7),m.displayName||m.name.slice(7)]});
+  if(l.length){C.gmodels=l;if(!l.some(function(m){return m[0]===C.gmodel})&&!GMODELS.some(function(m){return m[0]===C.gmodel}))C.gmodel=l[0][0];save()}return l})}
+ function gask(h,userText){
+  var turn=h.map(function(m){return {role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}});
+  turn.push({role:"user",parts:[{text:userText}]});
+  var said=[],step=0;
+  function loop(){
+   return gcall(turn).then(function(res){
+    var c=(res.candidates||[])[0];
+    if(!c||!c.content){var b=res.promptFeedback&&res.promptFeedback.blockReason;return said.join("\n")||(b||(c&&/SAFETY|PROHIBITED|BLOCK/.test(c.finishReason))?"Su questo non posso aiutarti. Proviamo a vederla da un'altra angolazione?":"…")}
+    var parts=c.content.parts||[];
+    var t=parts.filter(function(p){return p.text&&!p.thought}).map(function(p){return p.text}).join("").trim();if(t)said.push(t);
+    var uses=parts.filter(function(p){return p.functionCall});
+    if(!uses.length||++step>MAX_STEPS)return said.join("\n")||"…";
+    turn.push(c.content); // rimandato identico: contiene le firme del ragionamento richieste da Gemini
+    return Promise.all(uses.map(function(p){var f=p.functionCall,t=TOOLS[f.name];
+     return Promise.resolve().then(function(){if(!t)throw new Error("Strumento sconosciuto");return t.run(f.args||{})})
+      .then(function(out){return String(out==null?"Fatto.":out)},function(err){return "Errore: "+err.message})
+      .then(function(out){var r={name:f.name,response:{result:out}};if(f.id)r.id=f.id;return {functionResponse:r}})}))
+     .then(function(rs){turn.push({role:"user",parts:rs});return loop()})})}
+  return loop()}
+
  function texts(content){return content.filter(function(b){return b.type==="text"}).map(function(b){return b.text}).join("\n").trim()}
 
  function ask(userText){
-  var h=hist(),turn=h.map(function(m){return {role:m.role,content:m.content}});
+  var h=hist();
+  return (gem()?gask(h,userText):cask(h,userText)).then(function(answer){h.push({role:"user",content:userText},{role:"assistant",content:answer});keep(h);return answer})}
+ function cask(h,userText){
+  var turn=h.map(function(m){return {role:m.role,content:m.content}});
   turn.push({role:"user",content:userText});
   var said=[],step=0;
   function loop(){
@@ -77,28 +133,40 @@
       .then(function(out){return {type:"tool_result",tool_use_id:b.id,content:String(out==null?"Fatto.":out)}},
             function(err){return {type:"tool_result",tool_use_id:b.id,content:"Errore: "+err.message,is_error:true}})}))
      .then(function(results){turn.push({role:"user",content:results});return loop()})})}
-  return loop().then(function(answer){h.push({role:"user",content:userText},{role:"assistant",content:answer});keep(h);return answer})}
+  return loop()}
 
  function why(e){var s=e.status;
+  if(gem()){
+   if(s===400&&/API_KEY|api key/i.test(e.message))return C.mode==="gproxy"?"Chiave Gemini del Worker non valida.":"Chiave Gemini non valida: ricopiala da aistudio.google.com.";
+   if(s===401)return "Password del proxy errata.";
+   if(s===403)return "Accesso negato: controlla la chiave Gemini o che l'API sia attiva nel progetto.";
+   if(s===404)return "Modello Gemini non disponibile: premi «Prova» per aggiornare l'elenco e scegline un altro.";
+   if(s===429)return "Quota gratuita di Gemini esaurita per ora (al minuto o al giorno). Riprova più tardi o scegli Flash-Lite.";
+   if(s>=500)return "I server di Gemini sono sovraccarichi. Riprova tra poco.";
+  }
   if(s===401)return C.mode==="proxy"?"Password del proxy o chiave del Worker non valida.":"Chiave API non valida.";
   if(s===403)return "Accesso negato (controlla chiave o permessi).";
   if(s===400&&/credit|balance/i.test(e.message))return "Credito API esaurito: ricarica su platform.claude.com.";
   if(s===429)return "Troppe richieste o limite di spesa raggiunto. Riprova tra poco.";
   if(s===529||s>=500)return "I server di Claude sono sovraccarichi. Riprova tra poco.";
-  if(!s)return "Nessuna connessione con "+(C.mode==="proxy"?"il proxy":"l'API")+".";
+  if(!s)return "Nessuna connessione con "+(/proxy/.test(C.mode)?"il proxy":"l'API")+".";
   return "Errore "+s+": "+e.message}
 
  // --- pannello impostazioni dentro la chat ---
  function ui(){
   var box=$("aiset");if(!box)return;
-  $("aimode").value=C.mode;$("aikey").value=C.key;$("aiproxy").value=C.proxy;$("aipass").value=C.pass;
-  $("aimodel").innerHTML=MODELS.map(function(m){return '<option value="'+m[0]+'">'+m[1]+"</option>"}).join("");$("aimodel").value=C.model;
-  function vis(){var m=$("aimode").value;$("aikeyrow").hidden=m!=="key";$("aiproxyrow").hidden=m!=="proxy";$("aimodelrow").hidden=m==="off";badge()}
-  function badge(){$("aistate").textContent=on()?"IA attiva":"risposte locali";$("aistate").className="aistate"+(on()?" on":"")}
-  function read(){C.mode=$("aimode").value;C.key=$("aikey").value.trim();C.proxy=$("aiproxy").value.trim();C.pass=$("aipass").value;C.model=$("aimodel").value;save();vis()}
-  ["aimode","aikey","aiproxy","aipass","aimodel"].forEach(function(k){$(k).onchange=read});
+  $("aimode").value=C.mode;$("aikey").value=C.key;$("aigkey").value=C.gkey;$("aiproxy").value=C.proxy;$("aipass").value=C.pass;
+  function opts(l,cur){if(cur&&!l.some(function(m){return m[0]===cur}))l=l.concat([[cur,cur]]);return l.map(function(m){return '<option value="'+m[0]+'">'+m[1]+"</option>"}).join("")}
+  function fill(){var g=gem();$("aimodel").innerHTML=g?opts(C.gmodels&&C.gmodels.length?C.gmodels:GMODELS,C.gmodel):opts(MODELS);$("aimodel").value=g?C.gmodel:C.model}
+  function vis(){var m=$("aimode").value;$("aikeyrow").hidden=m!=="key";$("aigkeyrow").hidden=m!=="gkey";$("aiproxyrow").hidden=m!=="proxy"&&m!=="gproxy";$("aimodelrow").hidden=m==="off";fill();badge()}
+  function badge(){$("aistate").textContent=on()?(gem()?"Gemini attivo":"Claude attivo"):"risposte locali";$("aistate").className="aistate"+(on()?" on":"")}
+  function read(e){var was=gem();C.mode=$("aimode").value;C.key=$("aikey").value.trim();C.gkey=$("aigkey").value.trim();C.proxy=$("aiproxy").value.trim();C.pass=$("aipass").value;
+   if(!(e&&e.target&&e.target.id==="aimode")&&was===gem()){if(gem())C.gmodel=$("aimodel").value;else C.model=$("aimodel").value}save();vis()}
+  ["aimode","aikey","aigkey","aiproxy","aipass","aimodel"].forEach(function(k){$(k).onchange=read});
   $("aitest").onclick=function(){read();var m=$("aimsg");if(!on()){m.textContent="Scegli un modo e inserisci i dati.";return}m.textContent="Provo…";
-   call([{role:"user",content:"Rispondi solo: ok"}]).then(function(){m.textContent="Funziona. BOTO ora risponde con Claude."},function(e){m.textContent=why(e)})};
+   var g=gem(),p=g?gfetch("models/"+encodeURIComponent(C.gmodel)+":generateContent",{contents:[{role:"user",parts:[{text:"Rispondi solo: ok"}]}],generationConfig:{maxOutputTokens:200}}):call([{role:"user",content:"Rispondi solo: ok"}]);
+   p.then(function(){m.textContent="Funziona. BOTO ora risponde con "+(g?"Gemini (gratis).":"Claude.");if(g)gmodels().then(fill,function(){})},
+    function(e){m.textContent=why(e);if(g&&e.status===404)gmodels().then(fill,function(){})})};
   $("aiclear").onclick=function(){store(LOG_K,"[]");$("aimsg").textContent="Memoria della conversazione cancellata."};
   vis()}
  ui();
