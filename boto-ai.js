@@ -12,7 +12,7 @@
  var MODELS=[["claude-opus-5-5","Claude Opus 5.5 (il più bravo)"],["claude-sonnet-5-5","Claude Sonnet 5.5 (equilibrato)"],["claude-haiku-5-5","Claude Haiku 5.5 (il più economico)"]];
  var GAPI="https://generativelanguage.googleapis.com/v1beta/";
  // Modelli Gemini con livello gratuito (dic 2026). Con «Prova» l'elenco si aggiorna da Google con quelli davvero disponibili.
- var GMODELS=[["gemini-3.8-flash","Gemini 3.8 Flash (consigliato)"],["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite (più veloce, più richieste al giorno)"]];
+ var GMODELS=[["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite (consigliato, più disponibile)"],["gemini-3.8-flash","Gemini 3.8 Flash (più bravo, spesso occupato)"]];
  var C={mode:"off",key:"",proxy:"",pass:"",model:MODELS[0][0],gkey:"",gmodel:GMODELS[0][0],gmodels:null};
  try{Object.assign(C,JSON.parse(store(CFG_K)||"{}"))}catch(e){}
  function save(){store(CFG_K,JSON.stringify(C))}
@@ -79,14 +79,27 @@
    return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){j=null}
     if(!r.ok){var er=(j&&j.error)||{};var e=new Error(er.message||t.slice(0,200));e.status=r.status;e.gstatus=er.status;throw e}
     return j})})}
- var noThink={};
- function gcall(contents){
+ var noThink={},down={};
+ // Il livello gratuito risponde spesso 503 («high demand») sui modelli più nuovi, o 429 a quota finita:
+ // in quei casi si passa da solo al modello gratuito successivo. I modelli in difficoltà si saltano per 5 minuti.
+ var GFALL=["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.6-flash","gemini-3.8-flash","gemini-flash-lite-latest","gemini-flash-latest"];
+ function retryable(e){return e.status===503||e.status===500||e.status===429||e.status===404||e.status===504}
+ function gtry(body,first){
+  var now=Date.now(),list=[first].concat(GFALL.filter(function(m){return m!==first})),ok=list.filter(function(m){return !(down[m]>now)});
+  if(!ok.length)ok=list;var last;
+  function go(i){if(i>=ok.length)return Promise.reject(last);var m=ok[i],b=JSON.parse(JSON.stringify(body));
+   // pensiero breve = risposte più rapide e meno quota; i modelli 2.x non conoscono thinkingLevel
+   if(b.generationConfig&&b.tools&&!/gemini-[12]\.|gemma/.test(m)&&!noThink[m])b.generationConfig.thinkingConfig={thinkingLevel:"low"};
+   return gfetch("models/"+encodeURIComponent(m)+":generateContent",b).then(function(j){j._model=m;return j},function(e){
+    if(e.status===400&&b.generationConfig&&b.generationConfig.thinkingConfig&&/think/i.test(e.message)){noThink[m]=1;return go(i)}
+    if(!retryable(e))throw e;
+    // 401/403/400 (chiave, permessi) valgono per tutti i modelli: inutile insistere
+    down[m]=Date.now()+3e5;e.tried=(last&&last.tried||[]).concat(m);last=e;return go(i+1)})}
+  return go(0)}
+ function gcall(contents,pin){
   var decl=Object.keys(TOOLS).map(function(k){var t=TOOLS[k];return {name:t.name,description:t.description,parameters:clean(t.input_schema)}});
   var body={systemInstruction:{parts:[{text:system()}]},contents:contents,tools:[{functionDeclarations:decl}],generationConfig:{maxOutputTokens:2000}};
-  // pensiero breve = risposte più rapide e meno quota; i modelli 2.x non conoscono thinkingLevel
-  if(!/gemini-[12]\.|gemma/.test(C.gmodel)&&!noThink[C.gmodel])body.generationConfig.thinkingConfig={thinkingLevel:"low"};
-  return gfetch("models/"+encodeURIComponent(C.gmodel)+":generateContent",body).catch(function(e){
-   if(e.status===400&&body.generationConfig.thinkingConfig&&/think/i.test(e.message)){noThink[C.gmodel]=1;return gcall(contents)}throw e})}
+  return gtry(body,pin||C.gmodel)}
  // elenco dei modelli Gemini che la chiave può usare davvero
  function gmodels(){return gfetch("models?pageSize=200").then(function(j){
   var l=(j.models||[]).filter(function(m){return /^models\/gemini-/.test(m.name)&&(m.supportedGenerationMethods||[]).indexOf("generateContent")>=0&&!/image|tts|audio|live|embed|robotics|computer|native/.test(m.name)})
@@ -95,9 +108,9 @@
  function gask(h,userText){
   var turn=h.map(function(m){return {role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}});
   turn.push({role:"user",parts:[{text:userText}]});
-  var said=[],step=0;
+  var said=[],step=0,pin;
   function loop(){
-   return gcall(turn).then(function(res){
+   return gcall(turn,pin).then(function(res){pin=res._model;
     var c=(res.candidates||[])[0];
     if(!c||!c.content){var b=res.promptFeedback&&res.promptFeedback.blockReason;return said.join("\n")||(b||(c&&/SAFETY|PROHIBITED|BLOCK/.test(c.finishReason))?"Su questo non posso aiutarti. Proviamo a vederla da un'altra angolazione?":"…")}
     var parts=c.content.parts||[];
@@ -141,8 +154,10 @@
    if(s===401)return "Password del proxy errata.";
    if(s===403)return "Accesso negato: controlla la chiave Gemini o che l'API sia attiva nel progetto.";
    if(s===404)return "Modello Gemini non disponibile: premi «Prova» per aggiornare l'elenco e scegline un altro.";
-   if(s===429)return "Quota gratuita di Gemini esaurita per ora (al minuto o al giorno). Riprova più tardi o scegli Flash-Lite.";
-   if(s>=500)return "I server di Gemini sono sovraccarichi. Riprova tra poco.";
+   if(s===429)return "Quota gratuita di Gemini esaurita per ora su tutti i modelli provati. Riprova più tardi (la quota giornaliera si azzera alle 9).";
+   var tr=e.tried&&e.tried.length>1?" (provati "+e.tried.length+" modelli gratuiti)":"";
+   if(s===503||s===500||s===504)return "Gemini gratuito è sovraccarico in questo momento"+tr+". È un limite di Google, non della chiave: riprova tra qualche minuto.";
+   if(s>=500)return "Errore dei server di Gemini ("+s+"). Riprova tra poco.";
   }
   if(s===401)return C.mode==="proxy"?"Password del proxy o chiave del Worker non valida.":"Chiave API non valida.";
   if(s===403)return "Accesso negato (controlla chiave o permessi).";
@@ -164,8 +179,10 @@
    if(!(e&&e.target&&e.target.id==="aimode")&&was===gem()){if(gem())C.gmodel=$("aimodel").value;else C.model=$("aimodel").value}save();vis()}
   ["aimode","aikey","aigkey","aiproxy","aipass","aimodel"].forEach(function(k){$(k).onchange=read});
   $("aitest").onclick=function(){read();var m=$("aimsg");if(!on()){m.textContent="Scegli un modo e inserisci i dati.";return}m.textContent="Provo…";
-   var g=gem(),p=g?gfetch("models/"+encodeURIComponent(C.gmodel)+":generateContent",{contents:[{role:"user",parts:[{text:"Rispondi solo: ok"}]}],generationConfig:{maxOutputTokens:200}}):call([{role:"user",content:"Rispondi solo: ok"}]);
-   p.then(function(){m.textContent="Funziona. BOTO ora risponde con "+(g?"Gemini (gratis).":"Claude.");if(g)gmodels().then(fill,function(){})},
+   var g=gem(),p=g?gtry({contents:[{role:"user",parts:[{text:"Rispondi solo: ok"}]}],generationConfig:{maxOutputTokens:200}},C.gmodel):call([{role:"user",content:"Rispondi solo: ok"}]);
+   p.then(function(j){if(!g){m.textContent="Funziona. BOTO ora risponde con Claude.";return}
+    var alt=j._model!==C.gmodel;if(alt){C.gmodel=j._model;save()}
+    m.textContent="Funziona con "+j._model+(alt?" (il modello scelto era occupato, ho cambiato).":".")+" BOTO ora risponde con Gemini, gratis.";gmodels().then(fill,function(){fill()})},
     function(e){m.textContent=why(e);if(g&&e.status===404)gmodels().then(fill,function(){})})};
   $("aiclear").onclick=function(){store(LOG_K,"[]");$("aimsg").textContent="Memoria della conversazione cancellata."};
   vis()}
