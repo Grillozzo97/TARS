@@ -37,12 +37,15 @@
   typing=setInterval(function(){i+=2;sp.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typing)},28);
  }
  window.BotoSay=function(t){show(t)};
+ // Comandi locali dei moduli: (window.BotoCmd=window.BotoCmd||[]).push(function(testo){return risposta o null})
+ window.BotoLocal=function(t){if(window.Diario&&Diario.isDict())return null;var l=window.BotoCmd||[];for(var i=0;i<l.length;i++){var r=l[i](t);if(r)return r}return null};
  function add(t,c){var li=document.createElement("li");li.className=c;li.textContent=t;log.appendChild(li);while(log.children.length>40)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
   var h=[];try{h=JSON.parse(store("chatlog")||"[]")}catch(e){}h.push([c,t]);store("chatlog",JSON.stringify(h.slice(-40)))}
  function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
  var SEC=[[/clinic|domand|studi|obsidian|medic/,"panel"],[/ide[ae]/,"idee"],[/sport|allen|palestra|corsa|fisic/,"sport"],[/musica|canzon|playlist|youtube|canto|cantare/,"musica"],[/finanz|soldi|spes|conti/,"fin"],[/filosof|frase|pensiero|citazion/,"phil"]];
  function reply(raw){
   var t=norm(raw),m,l=lvl(),r,F="happy";
+  if(r=BotoLocal(raw)){if(M())M().face("happy",1500);return r}
   // appunti e dettatura nel diario (diario.js)
   if(window.Diario&&(r=Diario.chat(raw))){if(M())M().face("happy",1500);return r}
   if(m=t.match(/(serieta|serio)\D{0,12}(\d{1,3})/)){setP("serio",+m[2]);r=tone(["Serietà impostata al "+P.serio+"%."],["Serietà al "+P.serio+"%. Mi metto la cravatta virtuale."]);F="serious"}
@@ -74,6 +77,7 @@
   // Con l'IA attiva risponde Claude; i comandi locali del diario (dettatura, «nota: …») restano immediati.
   if(busy){show("Un attimo, sto ancora rispondendo.");return}
   if(!A||!A.on()){setTimeout(function(){show(reply(v))},350);return}
+  var c=BotoLocal(v);if(c){show(c);return}
   if(d){var r=Diario.chat(v);if(r){show(r);return}}
   busy=1;clearInterval(typing);say.innerHTML="<b>"+NAME+"</b><span>sto pensando…</span>";if(M())M().face("think",4000);
   A.ask(v).then(function(r){show(r)},function(err){show(A.why(err)+" Rispondo in locale: "+reply(v))}).then(function(){busy=0})};
