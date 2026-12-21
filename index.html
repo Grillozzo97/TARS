@@ -14,8 +14,10 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="flashcard.css">
 <link rel="stylesheet" href="holo.css">
 <link rel="stylesheet" href="calendario.css">
+<link rel="stylesheet" href="finanze.css">
 <link rel="stylesheet" href="abitudini.css">
 <link rel="stylesheet" href="accesso.css">
 <script>try{if(!localStorage.getItem("boto-accesso"))document.documentElement.classList.add("chiuso")}catch(e){}</script>
@@ -92,6 +94,8 @@
 
 <section id="panel" hidden>
 <button class="back" type="button">Torna alla home</button>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-rtab="cerca" aria-selected="true">Cerca e annota</button><button type="button" role="tab" data-rtab="rip" aria-selected="false">Ripasso<span id="rbadge"></span></button></div>
+<div id="rt-cerca">
 <label for="q">Cosa vuoi cercare?</label>
 <input id="q" placeholder="Es. terapia fibrillazione atriale" enterkeyhint="search">
 <div class="row"><button class="main" id="find" type="button">Cerca in Obsidian</button></div>
@@ -99,7 +103,7 @@
 <details id="newnote"><summary>Aggiungi un nuovo appunto</summary>
 <label for="mat">Materia</label>
 <input id="mat" list="mats" placeholder="Es. Cardiologia">
-<datalist id="mats"><option value="Cardiologia"><option value="Farmacologia"><option value="Anatomia"><option value="Patologia"></datalist>
+<datalist id="mats"><option value="Cardiologia"><option value="Farmacologia"><option value="Anatomia"><option value="Patologia"><option value="Pediatria generale"><option value="Neonatologia"><option value="Infettivologia"><option value="Pneumologia"><option value="Gastroenterologia"><option value="Neurologia"><option value="Urgenze"></datalist>
 <label for="arg">Argomento</label>
 <input id="arg" placeholder="Es. Fibrillazione atriale">
 <label for="txt">Appunti</label>
@@ -107,6 +111,7 @@
 <div class="row">
 <button class="main" id="send" type="button">Invia a Obsidian</button>
 <button id="copy" type="button">Copia testo</button>
+<button id="tocard" type="button">Crea flashcard</button>
 </div>
 <p id="msg" role="status"></p>
 </details>
@@ -116,16 +121,66 @@
 <p>Ogni materia diventa una nota nella cartella Studio. Gli argomenti nuovi si aggiungono in fondo.</p>
 </details>
 <details><summary>Ultimi invii</summary><ul id="recent"></ul></details>
+</div>
+<div id="rt-rip" hidden>
+<p class="lmsg" id="rmsg" role="status"></p>
+<div id="rsess" hidden>
+<div id="rinfo" style="color:var(--muted);font-size:.9rem"></div>
+<div class="fcard"><div id="rq"></div><div id="ra" hidden></div></div>
+<div class="row"><button class="main" id="rshow" type="button" style="flex:1">Mostra risposta</button></div>
+<div class="voti" id="rvoti" hidden></div>
+<div class="row"><button id="rundo" type="button">Annulla ultimo voto</button><button id="rend" type="button">Termina</button></div>
+</div>
+<div id="rhome">
+<div class="stats" id="rstats"></div>
+<label for="rdeck">Materia</label><select id="rdeck"></select>
+<div class="row"><button class="main" id="rstart" type="button"></button></div>
+<details id="rdrafts" open hidden><summary>Bozze da controllare (<span id="rdn"></span>)</summary>
+<div class="row"><button id="dall" type="button">Approva tutte tranne ⚠</button><button id="dnone" type="button">Scarta tutte</button></div>
+<ul class="fdraft" id="dlistf"></ul></details>
+<details id="fgen"><summary>Crea carte dalle tue note</summary>
+<label for="gdeck">Materia</label><input id="gdeck" list="mats" placeholder="Es. Neonatologia">
+<label for="gtxt">Testo</label><textarea id="gtxt" placeholder="Incolla una nota, oppure carica i file .md del vault."></textarea>
+<label for="gfile">Oppure carica note di Obsidian</label><input type="file" id="gfile" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple>
+<label for="gn">Quante carte al massimo</label><select id="gn"><option>5</option><option selected>10</option><option>20</option><option>30</option></select>
+<div class="row"><button class="main" id="ggen" type="button">Genera con BOTO</button><button id="gx" type="button">Estrai «domanda::risposta»</button></div>
+<p>BOTO usa solo il testo che gli dai e lo invia al servizio di IA scelto: togli prima ogni dato dei pazienti. Le carte restano bozze finché non le approvi.</p></details>
+<details id="fman"><summary>Scrivi una carta a mano</summary>
+<label for="fdeck">Materia</label><input id="fdeck" list="mats" placeholder="Es. Cardiologia">
+<label for="fq">Domanda</label><textarea id="fq"></textarea>
+<label for="fa">Risposta</label><textarea id="fa"></textarea>
+<div class="row"><button class="main" id="fsave" type="button">Aggiungi carta</button><button id="fcancel" type="button" hidden>Annulla modifica</button></div></details>
+<details><summary>Tutte le carte</summary><input id="lq" type="search" placeholder="Cerca nelle carte" aria-label="Cerca nelle carte" style="margin-top:10px"><ul class="log" id="rlist"></ul></details>
+<details><summary>Impostazioni del ripasso</summary>
+<label for="cret">Obiettivo di memoria: <span id="cretv"></span>%</label><input type="range" id="cret" min="80" max="95">
+<p>Più è alto, più spesso tornano le carte. 90% è un buon equilibrio.</p>
+<label for="cnew">Carte nuove al giorno</label><input id="cnew" type="number" min="0" max="200" inputmode="numeric"></details>
+</div>
+</div>
 </section>
 <section id="phil" hidden><button class="back" type="button">Torna alla home</button>
 <blockquote id="qt" style="margin-left:0;margin-right:0"></blockquote><p id="qa"></p>
 <div class="row"><button class="main" id="qnext" type="button">Un’altra frase</button></div>
 <p style="color:var(--muted);font-size:.85rem">Frasi tradotte liberamente.</p></section>
 <section id="fin" hidden><button class="back" type="button">Torna alla home</button>
-<p>Qui apri il tuo foglio Google con le spese. Il resto lo costruiamo insieme.</p>
-<label for="furl">Link del tuo foglio Google</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/...">
-<div class="row"><button class="main" id="fopen" type="button">Apri il foglio</button></div>
-<p id="fmsg" role="status" style="color:var(--muted);font-size:.9rem"></p></section>
+<form id="finform" autocomplete="off"><input id="fintxt" placeholder="Es. 12 € benzina" enterkeyhint="done" aria-label="Nuovo movimento"><button id="finmic" type="button" aria-label="Detta il movimento" aria-pressed="false">🎤</button><button class="main" type="submit">Segna</button></form>
+<p class="lmsg" id="finmsg" role="status"></p>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-ftab="sum">Riepilogo</button><button type="button" role="tab" data-ftab="list">Movimenti</button><button type="button" role="tab" data-ftab="bud">Budget</button><button type="button" role="tab" data-ftab="set">Foglio</button></div>
+<div id="finmon"><button type="button" id="finprev" aria-label="Mese precedente">◀</button><span id="finm"></span><button type="button" id="finnext" aria-label="Mese successivo">▶</button></div>
+<div id="ft-sum"><div class="stats" id="finstats"></div><div id="finchart"></div><div id="fincats"></div></div>
+<div id="ft-list" hidden><select id="finfilt" aria-label="Categoria" style="margin-top:12px"></select><div id="finlist"></div></div>
+<div id="ft-bud" hidden><p>Quanto vuoi spendere al massimo ogni mese, in euro. BOTO ti avvisa quando arrivi all'80%.</p><div id="finbud"></div></div>
+<div id="ft-set" hidden>
+<p>I movimenti possono finire anche in un tuo Google Sheet, nel foglio «Movimenti». È lo stesso collegamento del Diario: le istruzioni sono in <a href="https://github.com/Grillozzo97/TARS/blob/main/google/LEGGIMI.md" target="_blank" rel="noopener" style="color:var(--neon)">google/LEGGIMI.md</a>.</p>
+<label for="finurl">Link della app web (finisce con /exec)</label><input id="finurl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+<label for="fintok">Chiave segreta</label><input id="fintok" type="password" autocomplete="off">
+<div class="row"><button class="main" id="finlink" type="button">Collega</button><button id="finnow" type="button">Sincronizza ora</button><button id="finunlink" type="button">Scollega</button></div>
+<label for="furl">Il tuo foglio dei conti</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/..." autocomplete="off">
+<div class="row"><button id="fopen" type="button">Apri il foglio</button><button id="fincsv" type="button">Esporta CSV</button></div>
+<p class="lmsg" id="fmsg" role="status"></p>
+<p style="color:var(--muted);font-size:.85rem">Link, chiave e movimenti restano in questo browser e non finiscono nel codice pubblico. Se l'intelligenza artificiale è attiva e le chiedi un'analisi delle spese, i movimenti del mese vengono inviati a Gemini o Claude; «12 € benzina» e «quanto ho speso» invece li gestisce il telefono.</p>
+</div>
+<p class="lmsg" id="finsync" role="status"></p></section>
 <section id="idee" hidden><button class="back" type="button">Torna alla home</button>
 <label for="itxt">La tua idea</label>
 <textarea id="itxt" style="min-height:110px" placeholder="Scrivi di getto, la sistemi dopo."></textarea>
@@ -282,7 +337,9 @@
 <script src="boto-ai.js"></script>
 <script src="google.js"></script>
 <script src="accesso.js"></script>
+<script src="flashcard.js"></script>
 <script src="musica.js"></script>
+<script src="finanze.js"></script>
 <script type="module" src="mascot.js"></script>
 </body>
 </html>

@@ -17,6 +17,13 @@ Gli appunti che detti a BOTO (o scrivi nel Diario 📝) restano sempre nel brows
 - Senza rete, le modifiche restano in coda e partono appena torna la connessione.
 - Se modifichi `Codice.gs`, crea una nuova versione del deployment (Gestisci deployment → modifica → Nuova versione), altrimenti resta attivo il codice vecchio.
 
+## Finanze: foglio "Movimenti"
+La sezione Finanze usa lo stesso script, lo stesso link e la stessa chiave. Nell'app: **Finanze → Foglio → Collega**. Il foglio "Movimenti" si crea da solo alla prima sincronizzazione.
+- **Se avevi già pubblicato lo script per il Diario**: incolla di nuovo tutto `Codice.gs`, salva, poi **Gestisci deployment → modifica (matita) → Versione: Nuova versione → Esegui il deployment**. Link e chiave restano gli stessi.
+- Colonne: id, data, tipo (spesa/entrata), importo in euro, categoria, descrizione, fonte, creato.
+- Puoi aggiungere righe a mano lasciando vuoto l'id: bastano data, tipo e importo. Le modifiche e le righe cancellate arrivano anche nell'app.
+- Per tenerlo accanto ai tuoi conti, apri Apps Script dal foglio delle spese che usi già: lo script tocca solo "Movimenti" e "Appunti".
+
 ## Note di sicurezza
 - Chi ha link **e** chiave può leggere e scrivere gli appunti: non condividerli. Per cambiare chiave: Impostazioni progetto → Proprietà script → modifica `TOKEN`, poi aggiornala nell'app.
 - Preferisci Word/Documenti? Nella stessa scheda c'è l'esportazione in testo (Markdown), che si apre in Google Documenti o Word, e in CSV per Excel.
