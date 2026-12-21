@@ -39,7 +39,7 @@
  function name(d){var ch=false;S.lib.forEach(function(x){if(x.k==="v"&&x.id===d.video_id&&x.auto){x.n=d.title;delete x.auto;ch=true}});if(ch){save();draw()}}
  function err(e){var c=e.data,t={2:"link non valido",5:"errore del player HTML5",100:"video rimosso o privato",101:"il proprietario non consente la riproduzione fuori da YouTube",150:"il proprietario non consente la riproduzione fuori da YouTube",153:"manca il referrer della pagina: apri l'app dal suo indirizzo web, non da file locale"}[c]||("codice "+c);
   msg("Brano saltato: "+t+".");if(c===100||c===101||c===150)setTimeout(function(){try{P.nextVideo()}catch(x){}},800)}
- function play(it,idx){if(!it)return;loadApi();
+ function play(it,idx){if(!it)return;lastIt=it;loadApi();
   run(function(){
    if(it.k==="v"){var vs=S.lib.filter(function(x){return x.k==="v"}).map(function(x){return x.id}),i=vs.indexOf(it.id);P.loadPlaylist(vs,Math.max(0,i))}
    else if(it.k==="p")P.loadPlaylist({list:it.id,listType:"playlist",index:idx||0});
@@ -70,6 +70,15 @@
  $("muprev").onclick=function(){P&&run(function(){P.previousVideo()})};
  $("munext").onclick=function(){P&&run(function(){P.nextVideo()})};
  $("mushuf").onclick=function(){shuf=!shuf;this.setAttribute("aria-pressed",shuf);this.classList.toggle("on",shuf);P&&run(function(){P.setShuffle(shuf)})};
+ // Continua nell'app YouTube Music: lì Premium dà riproduzione in background e download (nel player incorporato no).
+ var lastIt=null;
+ $("muapp").onclick=function(){var v="",l="",t=0;
+  try{if(P&&ready){var d=P.getVideoData();v=d&&d.video_id||"";l=P.getPlaylistId&&P.getPlaylistId()||"";t=Math.floor(P.getCurrentTime()||0);P.pauseVideo()}}catch(e){}
+  if(!v&&!l&&lastIt){if(lastIt.k==="v")v=lastIt.id;else if(lastIt.k==="p"||lastIt.k==="a")l=lastIt.id;}
+  if(lastIt&&lastIt.k==="a"&&!l)l=lastIt.id;
+  if(!v&&!l){msg("Scegli prima un brano o una playlist.");return}
+  var u=v?"https://music.youtube.com/watch?v="+v+(l?"&list="+l:"")+(t>5?"&t="+t:""):"https://music.youtube.com/playlist?list="+l;
+  window.open(u,"_blank","noopener")};
  $("muloop").onclick=function(){loop=!loop;this.setAttribute("aria-pressed",loop);this.classList.toggle("on",loop);P&&run(function(){P.setLoop(loop)})};
 
  // --- Mini player: se esci dalla sezione mentre suona, il player resta visibile in un riquadro ---
