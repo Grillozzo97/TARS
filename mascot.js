@@ -37,11 +37,15 @@ const segsM=segDefs.map((d,i)=>{const m=edges(new THREE.Mesh(new THREE.CylinderG
 // fondo chiuso con un disco luminoso (niente punta)
 const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.02,6),glowM);base.position.y=0;base.rotation.y=Math.PI/6;body.add(base);
 const cap=edges(new THREE.Mesh(new THREE.CylinderGeometry(.36,.58,.16,6),metalL));cap.position.y=1.94;cap.rotation.y=Math.PI/6;body.add(cap);
-// visore con faccia disegnata su texture
-const fc=document.createElement("canvas");fc.width=256;fc.height=128;const fx=fc.getContext("2d"),ftex=new THREE.CanvasTexture(fc);ftex.colorSpace=THREE.SRGBColorSpace;
-const visor=new THREE.Mesh(new THREE.PlaneGeometry(.78,.39),new THREE.MeshBasicMaterial({map:ftex,transparent:true}));
-visor.position.set(0,1.53,.5);body.add(visor);
-const vframe=new THREE.Mesh(new THREE.PlaneGeometry(.86,.47),new THREE.MeshStandardMaterial({color:0x05070d,metalness:.4,roughness:.6}));vframe.position.set(0,1.53,.495);body.add(vframe);
+// visore con faccia disegnata su texture: una fascia sagomata sulle tre facce
+// frontali del segmento superiore, figlia del segmento stesso, cosi' segue
+// rotazioni e torsioni della testa senza sporgere dal profilo esagonale
+const FW=512,FH=128,fc=document.createElement("canvas");fc.width=FW;fc.height=FH;const fx=fc.getContext("2d"),ftex=new THREE.CanvasTexture(fc);ftex.colorSpace=THREE.SRGBColorSpace;ftex.anisotropy=4;
+const head=segsM[2],hd=segDefs[2],vy0=-.18,vy1=.24,rAt=y=>(hd.rb+(hd.rt-hd.rb)*(y+hd.h/2)/hd.h)*1.012;
+// 3 spicchi da 60 gradi allineati agli spigoli: nel sistema locale del segmento la faccia frontale va da -60 a 0 gradi
+const visor=new THREE.Mesh(new THREE.CylinderGeometry(rAt(vy1),rAt(vy0),vy1-vy0,3,1,true,-Math.PI*2/3,Math.PI),
+ new THREE.MeshBasicMaterial({map:ftex,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+visor.position.y=(vy0+vy1)/2;head.add(visor);
 // antenna: cristallo che ruota
 const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshStandardMaterial({color:neon2,emissive:neon2,emissiveIntensity:1.4,metalness:.2,roughness:.2}));gem.position.y=2.28;body.add(gem);
 // anelli che fluttuano intorno al corpo, inclinati e in rotazione
@@ -64,7 +68,8 @@ beam.position.y=-.05;scene.add(beam);
 let expr="idle",exprUntil=0,talkUntil=0,blinkAt=performance.now()+2500,look=[0,0];
 function rr(x,y,w,h,r){fx.beginPath();fx.roundRect(x,y,w,h,r);fx.fill()}
 function face(t){
- fx.clearRect(0,0,256,128);fx.fillStyle="#04101c";rr(0,0,256,128,28);
+ fx.clearRect(0,0,FW,FH);fx.fillStyle="#04101c";rr(36,6,FW-72,FH-12,40);
+ fx.save();fx.translate(128,0);
  const c="#"+neon.getHexString();fx.fillStyle=c;fx.strokeStyle=c;fx.shadowColor=c;fx.shadowBlur=14;fx.lineWidth=9;fx.lineCap="round";
  const blink=t>blinkAt&&t<blinkAt+130;if(t>blinkAt+130)blinkAt=t+2500+Math.random()*3500;
  const ex=look[0]*10,ey=look[1]*6,e=t<exprUntil?expr:"idle";
@@ -73,13 +78,13 @@ function face(t){
   if(e==="happy"){fx.beginPath();fx.arc(x,y+12,22,Math.PI*1.15,Math.PI*1.85);fx.stroke();return}
   if(e==="think"){rr(x-26,y-4+(s>0?-8:4),52,9,4);return}
   if(e==="wow"){fx.beginPath();fx.arc(x,y,20,0,7);fx.fill();return}
-  if(e==="serious"){rr(x-26,y-6,52,12,4);fx.save();fx.rotate(0);fx.restore();return}
+  if(e==="serious"){rr(x-26,y-6,52,12,4);return}
   rr(x-18,y-20,36,40,14)});
  // bocca: onda quando parla
  const talking=t<talkUntil;fx.lineWidth=5;fx.beginPath();
  for(let i=0;i<=40;i++){const x=88+i*2,a=talking?Math.sin(i*.6+t*.03)*Math.sin(i/40*Math.PI)*(6+4*Math.sin(t*.017)):(e==="happy"?Math.sin(i/40*Math.PI)*6:0);i?fx.lineTo(x,102+a):fx.moveTo(x,102+a)}
- fx.stroke();fx.shadowBlur=0;
- fx.fillStyle="rgba(0,0,0,.25)";for(let y=0;y<128;y+=4)fx.fillRect(0,y,256,1);
+ fx.stroke();fx.restore();
+ fx.globalCompositeOperation="source-atop";fx.fillStyle="rgba(0,0,0,.25)";for(let y=0;y<FH;y+=4)fx.fillRect(0,y,FW,1);fx.globalCompositeOperation="source-over";
  ftex.needsUpdate=true}
 
 // --- stato e animazione ---
