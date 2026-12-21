@@ -49,13 +49,24 @@ visor.position.y=(vy0+vy1)/2;head.add(visor);
 // antenna: cristallo che ruota
 const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshStandardMaterial({color:neon2,emissive:neon2,emissiveIntensity:1.4,metalness:.2,roughness:.2}));gem.position.y=2.28;body.add(gem);
 // anelli che fluttuano intorno al corpo, inclinati e in rotazione
-const ringM=new THREE.MeshBasicMaterial({color:neon,transparent:true,opacity:.85});
-const ringM2=new THREE.MeshBasicMaterial({color:neon2,transparent:true,opacity:.75});
-const rings=[[.98,.016,1.05,.35,0,ringM],[1.12,.012,.75,-.5,1.2,ringM2],[.86,.01,1.45,.2,2.4,ringM]].map(([R,th,y,tx,ph,m])=>{
+// anelli di energia: tori semitrasparenti in fusione additiva, con un'aura larga
+// e tenue attorno a un nucleo sottile; scie luminose scorrono lungo l'anello
+// (shader) mentre i piani degli anelli ruotano lentamente attorno a BOTO
+const RV=`varying vec2 vUv;varying vec3 vN,vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
+const RF=`uniform vec3 col;uniform float t,spd,base,streak,soft;varying vec2 vUv;varying vec3 vN,vV;
+void main(){float f=fract(vUv.x*3.-t*spd),s=pow(1.-f,7.)+.5*pow(1.-fract(vUv.x*5.+t*spd*.6),12.);
+float rim=pow(abs(dot(normalize(vN),normalize(vV))),soft);float a=(base+streak*s)*rim;gl_FragColor=vec4(col*(.8+s*.8),a);}`;
+function ringMat(c,o){return new THREE.ShaderMaterial({uniforms:{col:{value:c.clone()},t:{value:0},spd:{value:o.spd},base:{value:o.base},streak:{value:o.streak},soft:{value:o.soft}},
+ vertexShader:RV,fragmentShader:RF,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})}
+const ringMats=[];
+const rings=[[.98,.014,1.05,.35,0,0,.22],[1.12,.012,.75,-.5,1.2,1,-.16],[.86,.01,1.45,.2,2.4,0,.28]].map(([R,th,y,tx,ph,ci,prec])=>{
  const piv=new THREE.Group();piv.position.y=y;piv.rotation.x=Math.PI/2+tx;piv.rotation.y=ph*.2;
- const r=new THREE.Mesh(new THREE.TorusGeometry(R,th,8,96),m);piv.add(r);
- const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),new THREE.MeshBasicMaterial({color:m.color}));dot.position.x=R;r.add(dot);
- bot.add(piv);return {piv,r,ph,y,tx}});
+ const c=ci?neon2:neon,spd=(.18+ph*.05)*(ci?-1:1);
+ const core=new THREE.Mesh(new THREE.TorusGeometry(R,th,10,128),ringMat(c,{spd,base:.28,streak:.9,soft:.6}));
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(R,th*7,16,128),ringMat(c,{spd,base:.05,streak:.22,soft:2.2}));
+ const r=new THREE.Group();r.add(core,aura);piv.add(r);
+ ringMats.push([core.material,ci],[aura.material,ci]);
+ bot.add(piv);return {piv,r,ph,y,tx,prec}});
 // mani fluttuanti (piastre esagonali)
 const hands=[-1,1].map(s=>{const h=edges(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.07,6),metalL));h.rotation.z=Math.PI/2;h.position.set(s*.92,1.0,0);bot.add(h);return h});
 // alone sotto i piedi (proiezione olografica)
@@ -117,7 +128,7 @@ function drawTrail(t){
  tx.globalAlpha=1}
 
 // --- stato e animazione ---
-let targetYaw=0,yaw=0,hop=0,spin=0,serio=.7,umor=.6,gl=null,glDir=0,fn=0;const homeEl=document.getElementById("home");
+let targetYaw=0,yaw=0,hop=0,spin=0,serio=.7,umor=.6,gl=null,glDir=0,fn=0,lt=0,px=0,py=0,vx=0,vy=0,bank=0;const homeEl=document.getElementById("home");
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();tsize()}
 new ResizeObserver(size).observe(cv);size();
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -126,16 +137,25 @@ function glide(dir){gl={t0:performance.now(),dir:dir||1,dur:still?700:1500};glDi
 function frame(t){
  requestAnimationFrame(frame);if(homeEl.hidden||document.hidden)return;
  const s=still?.25:1,bob=Math.sin(t*.0016)*.08*s;
- let gx=0,gy=0,bank=0,fly=false;
- if(gl){const p=Math.min(1,(t-gl.t0)/gl.dur),e=Math.sin(Math.PI*p),half=Math.tan(15*Math.PI/180)*7.2*cam.aspect,A=Math.max(.4,Math.min(1.15,half-1.25))*(still?.4:1);
-  gx=gl.dir*A*e*(1-.25*Math.sin(2*Math.PI*p));gy=.32*e+.1*Math.sin(2*Math.PI*p);bank=-gl.dir*.32*Math.cos(Math.PI*p)*e*2;fly=p<.97;if(p>=1)gl=null}
- yaw+=(targetYaw-yaw)*.08;bot.rotation.y=yaw+Math.sin(t*.0005)*.18*s+spin+(gl?gl.dir*.35*Math.sin(Math.PI*Math.min(1,(t-gl.t0)/gl.dur)):0);spin*=.93;
+ const dt=Math.min(.05,lt?(t-lt)/1000:.016);lt=t;
+ // il percorso del volo è solo un bersaglio: BOTO lo insegue con una molla
+ // smorzata, così ogni partenza, curva e arrivo risulta morbido anche se si
+ // cambia scheda a metà volo
+ let gx=0,gy=0,fly=false;
+ if(gl){const p=Math.min(1,(t-gl.t0)/gl.dur),q=p*p*(3-2*p),e=Math.sin(Math.PI*q),half=Math.tan(15*Math.PI/180)*7.2*cam.aspect,A=Math.max(.4,Math.min(1.15,half-1.25))*(still?.4:1);
+  gx=gl.dir*A*e;gy=.3*e;fly=p<.92;if(p>=1)gl=null}
+ const K=still?120:38,C=2*Math.sqrt(K);vx+=((gx-px)*K-vx*C)*dt;vy+=((gy-py)*K-vy*C)*dt;px+=vx*dt;py+=vy*dt;
+ const sm=k=>1-Math.exp(-dt*k);
+ bank+=(Math.max(-.45,Math.min(.45,-vx*.22))-bank)*sm(8);
+ yaw+=(targetYaw-yaw)*sm(5);bot.rotation.y=yaw+Math.sin(t*.0005)*.18*s+spin+vx*.12;spin*=Math.exp(-dt*4);
  bot.rotation.z=bank;
- hop*=.9;bot.position.x=gx;bot.position.y=bob+hop+gy;halo.position.x=beam.position.x=gx;beam.material.opacity=.07*(1-Math.min(1,gy*2.5));
+ hop*=Math.exp(-dt*6);bot.position.x=px;bot.position.y=bob+hop+py;halo.position.x=beam.position.x=px;beam.material.opacity=.07*(1-Math.min(1,py*2.5));
+ fly=fly||Math.abs(vx)>.25;
  // segmenti articolati: piccole torsioni sfasate
  segsM.forEach((m,i)=>{m.rotation.y=Math.PI/6+Math.sin(t*.0011+i*1.3)*.12*s*(t<talkUntil?2:1)});
  hands.forEach((h,i)=>{const sd=i?1:-1;h.position.y=1.0+Math.sin(t*.002+i*2)*.1*s+(t<exprUntil&&expr==="happy"?.25:0);h.position.x=sd*(.92+Math.sin(t*.0013+i)*.05);h.rotation.x=t*.001*sd});
- rings.forEach((o,i)=>{o.r.rotation.z=t*(.0007+i*.0003)*(i%2?-1:1);o.piv.position.y=o.y+Math.sin(t*.0012+o.ph)*.06*s;o.piv.rotation.x=Math.PI/2+o.tx+Math.sin(t*.0008+o.ph)*.12*s});
+ rings.forEach((o,i)=>{o.r.rotation.z=t*(.0006+i*.00025)*(i%2?-1:1);o.piv.position.y=o.y+Math.sin(t*.0012+o.ph)*.06*s;o.piv.rotation.x=Math.PI/2+o.tx+Math.sin(t*.0008+o.ph)*.14*s;o.piv.rotation.y=o.ph*.2+t*.001*o.prec*s});
+ ringMats.forEach(([m])=>{m.uniforms.t.value=t/1000*(still?.3:1)});
  gem.rotation.y=t*.002;gem.position.y=2.28+Math.sin(t*.003)*.04;
  halo.material.opacity=.25+Math.sin(t*.004)*.08;halo.scale.setScalar(1-bob*.8);
  face(t);R.render(scene,cam);
@@ -144,7 +164,7 @@ function frame(t){
 requestAnimationFrame(frame);
 
 function tint(){const st=css();neon.set(st.getPropertyValue("--neon").trim()||"#3ff0ff");neon2.set(st.getPropertyValue("--neon2").trim()||"#ff3fd8");
- glowM.color.copy(neon);edgeM.color.copy(neon);ringM.color.copy(neon);ringM2.color.copy(neon2);rings.forEach(o=>o.r.children[0].material.color.copy(o.r.material.color));rimA.color.copy(neon);rimB.color.copy(neon2);halo.material.color.copy(neon);beam.material.color.copy(neon);mood(serio,umor)}
+ glowM.color.copy(neon);edgeM.color.copy(neon);ringMats.forEach(([m,ci])=>m.uniforms.col.value.copy(ci?neon2:neon));rimA.color.copy(neon);rimB.color.copy(neon2);halo.material.color.copy(neon);beam.material.color.copy(neon);mood(serio,umor)}
 // umore: il cristallo va dal colore neon (serio) all'ambra (scherzoso)
 function mood(se,um){serio=se;umor=um;const c=new THREE.Color(neon).lerp(new THREE.Color("#ffb43f"),Math.max(0,Math.min(1,um-se*.5+.3)));gem.material.color.copy(c);gem.material.emissive.copy(c)}
 
