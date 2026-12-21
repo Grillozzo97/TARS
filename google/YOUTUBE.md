@@ -1,0 +1,38 @@
+# Collegare il tuo account YouTube alla sezione Musica
+
+Senza collegamento la sezione Musica funziona già: incolli il link di un video o di una playlist **pubblica o non in elenco** e il player ufficiale di YouTube la riproduce.
+
+Il collegamento serve solo per:
+- importare **tutte le tue playlist**, comprese quelle **private** e i **«Video che mi piacciono»**;
+- **cercare** brani direttamente dall'app.
+
+L'app chiede a Google solo il permesso di **lettura** (`youtube.readonly`). Il token resta in memoria finché la pagina è aperta; nel telefono restano salvati solo i nomi delle playlist e gli ID dei video.
+
+## Una volta sola: creare l'ID client (gratis, ~10 minuti)
+
+1. Vai su <https://console.cloud.google.com/> con il tuo account Google e crea un progetto (es. «TARS»).
+2. **API e servizi → Libreria** → cerca **YouTube Data API v3** → **Abilita**.
+3. **API e servizi → Schermata consenso OAuth** (o «Google Auth Platform»):
+   - tipo utente **Esterno**, nome app «TARS», la tua email come contatto;
+   - lascia l'app in modalità **Test** e in **Utenti di test** aggiungi il tuo indirizzo Gmail (quello del canale YouTube).
+4. **API e servizi → Credenziali → Crea credenziali → ID client OAuth**:
+   - tipo **Applicazione web**;
+   - **Origini JavaScript autorizzate**: l'indirizzo da cui apri l'app, senza `/` finale, es. `https://grillozzo97.github.io`;
+   - niente URI di reindirizzamento.
+5. Copia l'**ID client** (finisce con `.apps.googleusercontent.com`).
+
+## Nell'app
+
+Musica → «Collega il tuo account YouTube» → incolla l'ID client → **Collega e importa playlist** → scegli il tuo account e consenti.
+Google mostrerà l'avviso «app non verificata»: è normale per un'app in modalità Test usata solo da te (Avanzate → Vai a TARS).
+
+Per aggiornare le playlist dopo averle modificate su YouTube, ripremi lo stesso pulsante.
+
+## Limiti reali
+
+- **Schermo spento / app in background**: su telefono il browser mette in pausa il player di YouTube quando blocchi lo schermo o passi a un'altra app. La riproduzione in background è una funzione di YouTube Premium valida solo nelle app YouTube/YouTube Music, non nei player incorporati.
+- Il player deve restare **visibile** (termini di YouTube): per questo, se esci dalla sezione mentre suona, resta un mini player in basso a destra.
+- Alcuni video (spesso videoclip ufficiali) hanno l'**incorporamento disabilitato** dal proprietario: vengono saltati in automatico.
+- Le **pubblicità** possono comparire come su YouTube.
+- Le playlist importate sono lette fino a 200 brani ciascuna. Le playlist «Mi piace» di **YouTube Music** (brani musicali) e le playlist automatiche («Mix») non sono accessibili dalle API.
+- Quota gratuita API: 10.000 unità al giorno; una ricerca costa 100 unità (≈100 ricerche/giorno), l'importazione pochi punti.

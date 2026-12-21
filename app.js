@@ -1,4 +1,4 @@
-var segs=[{id:"panel",n:"Domande cliniche",c:"#a66bff",ic:"✚",on:1},{id:"idee",n:"Idee",c:"#ff3fa4",ic:"✦",on:1},{id:"sport",n:"Attività fisica",c:"#ff8a3d",ic:"⚡",on:1},{id:"canto",n:"Canto",c:"#2fe0ff",ic:"♪",on:1},{id:"fin",n:"Finanze",c:"#ffd23f",ic:"€",on:1},{id:"phil",n:"Filosofia di vita",c:"#7d8bff",ic:"∞",on:1}];
+var segs=[{id:"panel",n:"Domande cliniche",c:"#a66bff",ic:"✚",on:1},{id:"idee",n:"Idee",c:"#ff3fa4",ic:"✦",on:1},{id:"sport",n:"Attività fisica",c:"#ff8a3d",ic:"⚡",on:1},{id:"musica",n:"Musica",c:"#2fe0ff",ic:"♫",on:1},{id:"fin",n:"Finanze",c:"#ffd23f",ic:"€",on:1},{id:"phil",n:"Filosofia di vita",c:"#7d8bff",ic:"∞",on:1}];
 var muted=false,AC=null,PEN=[392,440,523,587,659,784],OK=[[523,0,.1],[659,.1,.1],[784,.2,.2]];
 try{muted=localStorage.getItem("muted")==="1"}catch(e){}
 function seq(a){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();a.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+n[1];o.type="triangle";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+n[2]+.02)})}catch(e){}}
@@ -9,7 +9,7 @@ mb.onclick=function(){muted=!muted;try{localStorage.setItem("muted",muted?"1":"0
 var home=document.getElementById("home"),panel=document.getElementById("panel"),msg=document.getElementById("msg");
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function $(i){return document.getElementById(i)}
-var VIEWS=["panel","phil","fin","idee","sport","canto"],INFO={idee:["Idee","Annotala prima che scappi."],sport:["Attività fisica","Registra il tuo allenamento."],canto:["Canto","Registra la tua sessione di canto."],panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Il tuo foglio dei conti."]};
+var VIEWS=["panel","phil","fin","idee","sport","musica"],INFO={idee:["Idee","Annotala prima che scappi."],sport:["Attività fisica","Registra il tuo allenamento."],musica:["Musica","Le tue canzoni e playlist di YouTube."],panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Il tuo foglio dei conti."]};
 // Apre una sezione (prima si chiamava open() e copriva window.open)
 function openSec(s){
  if(!s.on){$("sub").textContent=s.n+" arriverà presto.";return}
@@ -124,7 +124,7 @@ function idea(toObs){var t=$("itxt").value.trim(),tag=$("itag").value.trim().rep
  $("imsg").textContent=toObs?"Idea inviata a Obsidian e salvata qui.":"Idea salvata qui.";}
 $("isend").onclick=function(){idea(1)};$("isave").onclick=function(){idea(0)};
 ideas();
-// Sessioni (attività fisica e canto)
+// Sessioni (attività fisica). Il vecchio registro "canto" resta in localStorage.
 function logger(o){var K=o.key,P=o.p,msg=$(o.msg);$(P+"date").value=ymd(new Date());
  function draw(){var l=lget(K),ul=$(P+"list"),w=new Date(),n=0,m=0,days={},st=0;
   w.setHours(0,0,0,0);w.setDate(w.getDate()-(w.getDay()+6)%7);w=ymd(w);
@@ -145,6 +145,5 @@ function logger(o){var K=o.key,P=o.p,msg=$(o.msg);$(P+"date").value=ymd(new Date
   a.href=URL.createObjectURL(b);a.download=K+".csv";document.body.appendChild(a);a.click();a.remove()};
  draw()}
 logger({key:"sport",p:"s",msg:"smsg2",what:"attività",head:["Data","Attività","Minuti","Intensità","Note"]});
-logger({key:"canto",p:"c",msg:"cmsg",what:"cosa hai fatto",song:1,head:["Data","Cosa","Minuti","Voce","Brano","Note"]});
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 

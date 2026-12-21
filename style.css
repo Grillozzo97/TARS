@@ -31,9 +31,9 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px 
 input[type=range]{accent-color:var(--accent);padding:0}
 .chk{display:inline-flex;align-items:center;gap:6px;margin:6px 12px 0 0;font-weight:600}
 .chk input{width:auto}
-#phil,#fin,#music,#look,#idee,#sport,#canto{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px}
-#phil[hidden],#fin[hidden],#music[hidden],#look[hidden],#idee[hidden],#sport[hidden],#canto[hidden]{display:none}
-#panel,#phil,#fin,#music,#look,#idee,#sport,#canto{box-shadow:0 0 24px rgba(139,61,255,.35)}
+#phil,#fin,#music,#look,#idee,#sport,#musica{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px}
+#phil[hidden],#fin[hidden],#music[hidden],#look[hidden],#idee[hidden],#sport[hidden],#musica[hidden]{display:none}
+#panel,#phil,#fin,#music,#look,#idee,#sport,#musica{box-shadow:0 0 24px rgba(139,61,255,.35)}
 #qt{font-size:1.35rem;line-height:1.4;font-style:italic;margin:20px 0 8px;text-shadow:0 0 10px rgba(255,46,147,.5)}
 #qa{color:var(--muted);margin:0}
 .fade{animation:fadein .6s}
