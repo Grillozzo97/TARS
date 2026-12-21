@@ -1,5 +1,6 @@
 // BOTO: mascotte 3D originale (three.js, incluso in lib/). Un obelisco esagonale
 // a tre segmenti articolati che fluttua sopra le schede, con visore espressivo,
+// gettoni magnetici in orbita,
 // due "mani" fluttuanti e un cristallo-antenna che cambia colore con l'umore.
 import * as THREE from "./lib/three.module.min.js";
 
@@ -49,24 +50,33 @@ visor.position.y=(vy0+vy1)/2;head.add(visor);
 // antenna: cristallo che ruota
 const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshStandardMaterial({color:neon2,emissive:neon2,emissiveIntensity:1.4,metalness:.2,roughness:.2}));gem.position.y=2.28;body.add(gem);
 // anelli che fluttuano intorno al corpo, inclinati e in rotazione
-// anelli di energia: tori semitrasparenti in fusione additiva, con un'aura larga
-// e tenue attorno a un nucleo sottile; scie luminose scorrono lungo l'anello
-// (shader) mentre i piani degli anelli ruotano lentamente attorno a BOTO
-const RV=`varying vec2 vUv;varying vec3 vN,vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
-const RF=`uniform vec3 col;uniform float t,spd,base,streak,soft;varying vec2 vUv;varying vec3 vN,vV;
-void main(){float f=fract(vUv.x*3.-t*spd),s=pow(1.-f,7.)+.5*pow(1.-fract(vUv.x*5.+t*spd*.6),12.);
-float rim=pow(abs(dot(normalize(vN),normalize(vV))),soft);float a=(base+streak*s)*rim;gl_FragColor=vec4(col*(.8+s*.8),a);}`;
-function ringMat(c,o){return new THREE.ShaderMaterial({uniforms:{col:{value:c.clone()},t:{value:0},spd:{value:o.spd},base:{value:o.base},streak:{value:o.streak},soft:{value:o.soft}},
- vertexShader:RV,fragmentShader:RF,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})}
-const ringMats=[];
-const rings=[[.98,.014,1.05,.35,0,0,.22],[1.12,.012,.75,-.5,1.2,1,-.16],[.86,.01,1.45,.2,2.4,0,.28]].map(([R,th,y,tx,ph,ci,prec])=>{
- const piv=new THREE.Group();piv.position.y=y;piv.rotation.x=Math.PI/2+tx;piv.rotation.y=ph*.2;
- const c=ci?neon2:neon,spd=(.18+ph*.05)*(ci?-1:1);
- const core=new THREE.Mesh(new THREE.TorusGeometry(R,th,10,128),ringMat(c,{spd,base:.28,streak:.9,soft:.6}));
- const aura=new THREE.Mesh(new THREE.TorusGeometry(R,th*7,16,128),ringMat(c,{spd,base:.05,streak:.22,soft:2.2}));
- const r=new THREE.Group();r.add(core,aura);piv.add(r);
- ringMats.push([core.material,ci],[aura.material,ci]);
- bot.add(piv);return {piv,r,ph,y,tx,prec}});
+// gettoni magnetici: piccole monete metalliche con emblema esagonale luminoso
+// e bordo neon, in orbita attorno a BOTO su due piani inclinati; ogni gettone
+// gira su sé stesso e oscilla come se fosse trattenuto da un campo magnetico
+const CT=256,cc=document.createElement("canvas");cc.width=cc.height=CT;const cx2=cc.getContext("2d");
+function coinFace(){const c="#"+neon.getHexString(),c2="#"+neon2.getHexString(),h=CT/2;cx2.clearRect(0,0,CT,CT);
+ let g=cx2.createRadialGradient(h*.8,h*.7,10,h,h,h);g.addColorStop(0,"#c9d3e3");g.addColorStop(.7,"#6b778c");g.addColorStop(1,"#2a3346");cx2.fillStyle=g;cx2.beginPath();cx2.arc(h,h,h,0,7);cx2.fill();
+ cx2.lineWidth=10;cx2.strokeStyle=c;cx2.shadowColor=c;cx2.shadowBlur=18;cx2.beginPath();cx2.arc(h,h,h-16,0,7);cx2.stroke();
+ cx2.lineWidth=12;cx2.strokeStyle=c2;cx2.shadowColor=c2;cx2.beginPath();for(let i=0;i<=6;i++){const a=i*Math.PI/3+Math.PI/6,r=h*.46;i?cx2.lineTo(h+r*Math.cos(a),h+r*Math.sin(a)):cx2.moveTo(h+r*Math.cos(a),h+r*Math.sin(a))}cx2.stroke();
+ cx2.fillStyle=c;cx2.beginPath();cx2.arc(h,h,h*.14,0,7);cx2.fill();cx2.shadowBlur=0;coinTex.needsUpdate=true}
+const coinTex=new THREE.CanvasTexture(cc);coinTex.colorSpace=THREE.SRGBColorSpace;coinTex.anisotropy=4;
+const faceM=new THREE.MeshStandardMaterial({map:coinTex,emissiveMap:coinTex,emissive:0xffffff,emissiveIntensity:.35,metalness:.6,roughness:.3});
+const rimM=new THREE.MeshBasicMaterial({color:neon});
+// alone luminoso dietro ogni gettone (sprite additivo)
+const gc=document.createElement("canvas");gc.width=gc.height=64;{const x=gc.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(.35,"rgba(255,255,255,.25)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64)}
+const glowTex=new THREE.CanvasTexture(gc),glowMs=[];
+const coinGeo=new THREE.CylinderGeometry(.16,.16,.03,40);
+const orbits=[{y:1.02,r:1.0,tilt:.32,spd:.00055,n:3,ph:0},{y:1.5,r:.86,tilt:-.38,spd:-.0007,n:3,ph:.5}].map(o=>{
+ const piv=new THREE.Group();piv.position.y=o.y;piv.rotation.z=o.tilt;bot.add(piv);
+ const coins=[];for(let i=0;i<o.n;i++){const ci=(i+(o.ph?1:0))%2;
+  const hold=new THREE.Group();piv.add(hold);
+  const coin=new THREE.Mesh(coinGeo,[rimM,faceM,faceM]);coin.rotation.x=Math.PI/2;
+  const spinG=new THREE.Group();spinG.add(coin);hold.add(spinG);
+  const gm=new THREE.SpriteMaterial({map:glowTex,color:ci?neon2:neon,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});glowMs.push([gm,ci]);
+  const glow=new THREE.Sprite(gm);glow.scale.setScalar(.7);hold.add(glow);
+  coins.push({hold,spinG,a0:(i/o.n+o.ph/o.n)*Math.PI*2,k:Math.random()*6})}
+ return {...o,piv,coins}});
+coinFace();
 // mani fluttuanti (piastre esagonali)
 const hands=[-1,1].map(s=>{const h=edges(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.07,6),metalL));h.rotation.z=Math.PI/2;h.position.set(s*.92,1.0,0);bot.add(h);return h});
 // alone sotto i piedi (proiezione olografica)
@@ -154,8 +164,10 @@ function frame(t){
  // segmenti articolati: piccole torsioni sfasate
  segsM.forEach((m,i)=>{m.rotation.y=Math.PI/6+Math.sin(t*.0011+i*1.3)*.12*s*(t<talkUntil?2:1)});
  hands.forEach((h,i)=>{const sd=i?1:-1;h.position.y=1.0+Math.sin(t*.002+i*2)*.1*s+(t<exprUntil&&expr==="happy"?.25:0);h.position.x=sd*(.92+Math.sin(t*.0013+i)*.05);h.rotation.x=t*.001*sd});
- rings.forEach((o,i)=>{o.r.rotation.z=t*(.0006+i*.00025)*(i%2?-1:1);o.piv.position.y=o.y+Math.sin(t*.0012+o.ph)*.06*s;o.piv.rotation.x=Math.PI/2+o.tx+Math.sin(t*.0008+o.ph)*.14*s;o.piv.rotation.y=o.ph*.2+t*.001*o.prec*s});
- ringMats.forEach(([m])=>{m.uniforms.t.value=t/1000*(still?.3:1)});
+ orbits.forEach(o=>{o.piv.rotation.x=Math.sin(t*.0007+o.ph*3)*.1*s;
+  o.coins.forEach(c=>{const a=c.a0+t*o.spd*(still?.3:1),rr=o.r+Math.sin(t*.003+c.k)*.04*s;
+   c.hold.position.set(Math.cos(a)*rr,Math.sin(t*.0021+c.k)*.06*s,Math.sin(a)*rr);c.hold.rotation.y=-a+Math.PI/2;
+   c.spinG.rotation.y=t*.0035*(still?.2:1)+c.k;c.spinG.rotation.z=Math.sin(t*.0017+c.k)*.25})});
  gem.rotation.y=t*.002;gem.position.y=2.28+Math.sin(t*.003)*.04;
  halo.material.opacity=.25+Math.sin(t*.004)*.08;halo.scale.setScalar(1-bob*.8);
  face(t);R.render(scene,cam);
@@ -164,7 +176,7 @@ function frame(t){
 requestAnimationFrame(frame);
 
 function tint(){const st=css();neon.set(st.getPropertyValue("--neon").trim()||"#3ff0ff");neon2.set(st.getPropertyValue("--neon2").trim()||"#ff3fd8");
- glowM.color.copy(neon);edgeM.color.copy(neon);ringMats.forEach(([m,ci])=>m.uniforms.col.value.copy(ci?neon2:neon));rimA.color.copy(neon);rimB.color.copy(neon2);halo.material.color.copy(neon);beam.material.color.copy(neon);mood(serio,umor)}
+ glowM.color.copy(neon);edgeM.color.copy(neon);rimM.color.copy(neon);glowMs.forEach(([m,ci])=>m.color.copy(ci?neon2:neon));coinFace();rimA.color.copy(neon);rimB.color.copy(neon2);halo.material.color.copy(neon);beam.material.color.copy(neon);mood(serio,umor)}
 // umore: il cristallo va dal colore neon (serio) all'ambra (scherzoso)
 function mood(se,um){serio=se;umor=um;const c=new THREE.Color(neon).lerp(new THREE.Color("#ffb43f"),Math.max(0,Math.min(1,um-se*.5+.3)));gem.material.color.copy(c);gem.material.emissive.copy(c)}
 
