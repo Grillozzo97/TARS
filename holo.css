@@ -6,7 +6,7 @@ h1{text-shadow:0 0 12px var(--neon),0 0 28px color-mix(in srgb,var(--neon) 40%,t
 button{background:rgba(8,18,36,.6);border-color:var(--line);backdrop-filter:blur(6px)}
 button.main{background:color-mix(in srgb,var(--neon) 22%,transparent);border-color:var(--neon);color:var(--ink);box-shadow:0 0 12px color-mix(in srgb,var(--neon) 45%,transparent),inset 0 0 10px color-mix(in srgb,var(--neon) 25%,transparent);text-shadow:0 0 6px var(--neon)}
 input,textarea,select{background:rgba(3,10,22,.7)}
-#panel,#phil,#fin,#music,#look,#idee,#sport,#canto{background:var(--panel);backdrop-filter:blur(10px);border-color:var(--line);box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 15%,transparent),0 0 30px color-mix(in srgb,var(--neon) 18%,transparent)}
+#panel,#phil,#fin,#music,#look,#idee,#sport,#musica{background:var(--panel);backdrop-filter:blur(10px);border-color:var(--line);box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 15%,transparent),0 0 30px color-mix(in srgb,var(--neon) 18%,transparent)}
 #qt{text-shadow:0 0 10px color-mix(in srgb,var(--neon2) 55%,transparent)}
 .top button{padding:6px 10px;font-size:1.1rem;line-height:1}
 

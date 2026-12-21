@@ -1,0 +1,20 @@
+/* Sezione Musica: player YouTube */
+#ytbox{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 0 18px color-mix(in srgb,var(--neon,#2fe0ff) 35%,transparent)}
+#ytbox iframe,#ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ytph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;color:#8fa0bb;font-size:.9rem;text-align:center;padding:12px}
+#ytph[hidden]{display:none}
+.mubar{display:flex;align-items:center;gap:8px;margin-top:10px}
+#munow{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mumax,#mux{display:none;padding:4px 9px}
+.mucmd button{min-width:44px}
+.mucmd button.on{border-color:var(--neon,#2fe0ff);box-shadow:0 0 10px color-mix(in srgb,var(--neon,#2fe0ff) 50%,transparent)}
+.mulib li>button:first-child{padding:4px 10px}
+#mures[hidden]{display:none}
+.muhelp{color:var(--muted);font-size:.88rem;line-height:1.4}
+/* Mini player: resta visibile (regole YouTube) quando esci dalla sezione mentre suona */
+#musica.mini,#musica.mini[hidden]{display:block;position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:9999;width:min(356px,calc(100vw - 16px));padding:6px 8px 8px;margin:0;border-radius:14px}
+#musica.mini>*{display:none}
+#musica.mini>.mubar,#musica.mini>#ytbox{display:flex}
+#musica.mini>#ytbox{display:block;height:200px;aspect-ratio:auto;margin-top:6px}
+#musica.mini .mubar{margin-top:0;font-size:.85rem}
+#musica.mini #mumax,#musica.mini #mux{display:inline-block}

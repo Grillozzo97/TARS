@@ -2,10 +2,12 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Hub personale</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="agenda.css">
 <link rel="stylesheet" href="diario.css">
+<link rel="stylesheet" href="musica.css">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#050914">
 <link rel="icon" href="icon-192.png">
@@ -17,7 +19,7 @@
 <body>
 <canvas class="bg" id="bgc" aria-hidden="true"></canvas>
 <main>
-<div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="dbtn" type="button" aria-label="Diario e appunti">📝</button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
+<div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="dbtn" type="button" aria-label="Diario e appunti">📝</button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Generatore musicale">🎵</button><button id="mute" type="button"></button></div>
 <section id="look" hidden>
 <div class="row" style="margin:0"><button class="main" id="lclose" type="button">Chiudi</button><button id="lreset" type="button">Ripristina</button></div>
 <label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="particelle">Rete di particelle</option><option value="aurora">Aurora</option></select>
@@ -132,21 +134,24 @@
 <p class="lmsg" id="smsg2" role="status"></p>
 <details open><summary>Ultime sessioni</summary><ul class="log" id="slist"></ul></details>
 </section>
-<section id="canto" hidden><button class="back" type="button">Torna alla home</button>
-<div class="stats" id="cstats"></div>
-<div class="two"><div><label for="cdate">Data</label><input id="cdate" type="date"></div><div><label for="cmin">Minuti</label><input id="cmin" type="number" min="1" max="600" inputmode="numeric" placeholder="30"></div></div>
-<label for="ctype">Cosa hai fatto</label>
-<input id="ctype" list="ctypes" placeholder="Es. Tecnica">
-<datalist id="ctypes"><option value="Riscaldamento"><option value="Tecnica"><option value="Respirazione"><option value="Repertorio"><option value="Lezione"><option value="Prova con band"></datalist>
-<label for="csong">Brano (facoltativo)</label>
-<input id="csong" placeholder="Es. titolo del pezzo">
-<label for="cint">Come stava la voce</label>
-<select id="cint"><option value="Affaticata">Affaticata</option><option value="Normale" selected>Normale</option><option value="In forma">In forma</option></select>
-<label for="cnote">Note (facoltative)</label>
-<input id="cnote" placeholder="Es. acuti più puliti, lavorare sul passaggio">
-<div class="row"><button class="main" id="csave" type="button">Registra sessione</button><button id="ccsv" type="button">Esporta CSV</button></div>
-<p class="lmsg" id="cmsg" role="status"></p>
-<details open><summary>Ultime sessioni</summary><ul class="log" id="clist"></ul></details>
+<section id="musica" hidden><button class="back" type="button">Torna alla home</button>
+<div class="mubar"><span id="munow">Scegli una canzone o una playlist</span><button id="mumax" type="button" aria-label="Apri la sezione Musica">⤢</button><button id="mux" type="button" aria-label="Ferma e chiudi il player">✕</button></div>
+<div id="ytbox"><div id="ytp"></div><p id="ytph">Il player di YouTube si carica qui.</p></div>
+<div class="row mucmd"><button id="muprev" type="button" aria-label="Brano precedente">⏮</button><button class="main" id="muplay" type="button">▶ Play</button><button id="munext" type="button" aria-label="Brano successivo">⏭</button><button id="mushuf" type="button" aria-pressed="false" aria-label="Casuale">🔀</button><button id="muloop" type="button" aria-pressed="false" aria-label="Ripeti la lista">🔁</button><button id="muapp" type="button" title="Continua nell'app YouTube Music (con Premium suona anche a schermo spento)">↗ YT Music</button></div>
+<p class="lmsg" id="mumsg" role="status"></p>
+<label for="muadd">Aggiungi da YouTube</label>
+<input id="muadd" placeholder="Incolla il link di un video o di una playlist">
+<input id="muname" placeholder="Nome (facoltativo)" style="margin-top:8px">
+<div class="row"><button class="main" id="musave" type="button">Aggiungi</button><button id="musearch" type="button">Cerca su YouTube</button></div>
+<ul class="log" id="mures" hidden></ul>
+<details open><summary>La mia libreria</summary><ul class="log mulib" id="mulib"></ul></details>
+<details><summary>Collega il tuo account YouTube</summary>
+<p class="muhelp">Con il collegamento importi le tue playlist (anche private e i «Mi piace») e puoi cercare brani da qui. Serve un «ID client OAuth» gratuito di Google, da creare una volta sola: i passaggi sono in <a href="https://github.com/Grillozzo97/TARS/blob/main/google/YOUTUBE.md" target="_blank" rel="noopener">google/YOUTUBE.md</a>. Senza collegamento puoi comunque incollare link di video e playlist pubbliche o non in elenco.</p>
+<label for="mucid">ID client OAuth</label>
+<input id="mucid" placeholder="…apps.googleusercontent.com" autocomplete="off">
+<div class="row"><button class="main" id="mulink" type="button">Collega e importa playlist</button><button id="muunlink" type="button">Scollega</button></div>
+<p class="lmsg" id="muamsg" role="status"></p>
+</details>
 </section>
 <section id="agd" hidden><button class="agback" type="button">Torna alla home</button>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="ag">Agenda</button><button type="button" role="tab" data-tab="bk">Backup</button></div>
@@ -202,6 +207,7 @@
 <script src="carousel.js"></script>
 <script src="chat.js"></script>
 <script src="boto-ai.js"></script>
+<script src="musica.js"></script>
 <script type="module" src="mascot.js"></script>
 </body>
 </html>

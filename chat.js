@@ -40,7 +40,7 @@
  function add(t,c){var li=document.createElement("li");li.className=c;li.textContent=t;log.appendChild(li);while(log.children.length>40)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
   var h=[];try{h=JSON.parse(store("chatlog")||"[]")}catch(e){}h.push([c,t]);store("chatlog",JSON.stringify(h.slice(-40)))}
  function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
- var SEC=[[/clinic|domand|studi|obsidian|medic/,"panel"],[/ide[ae]/,"idee"],[/sport|allen|palestra|corsa|fisic/,"sport"],[/canto|cantare|voce/,"canto"],[/finanz|soldi|spes|conti/,"fin"],[/filosof|frase|pensiero|citazion/,"phil"]];
+ var SEC=[[/clinic|domand|studi|obsidian|medic/,"panel"],[/ide[ae]/,"idee"],[/sport|allen|palestra|corsa|fisic/,"sport"],[/musica|canzon|playlist|youtube|canto|cantare/,"musica"],[/finanz|soldi|spes|conti/,"fin"],[/filosof|frase|pensiero|citazion/,"phil"]];
  function reply(raw){
   var t=norm(raw),m,l=lvl(),r,F="happy";
   // appunti e dettatura nel diario (diario.js)
@@ -79,7 +79,7 @@
   A.ask(v).then(function(r){show(r)},function(err){show(A.why(err)+" Rispondo in locale: "+reply(v))}).then(function(){busy=0})};
  try{JSON.parse(store("chatlog")||"[]").forEach(function(x){var li=document.createElement("li");li.className=x[0];li.textContent=x[1];log.appendChild(li)})}catch(e){}
  // reazioni al carosello
- var SELL={panel:["Domande cliniche: la parte seria. Quasi sempre.","Studio? Ottimo. Io intanto ripasso l'alfabeto binario."],idee:["Idee: scrivile prima che scappino.","Idee! Il mio settore preferito, dopo quello delle batterie."],sport:["Attività fisica. Il mio cardio è una ventola, il tuo conta di più.","Allenamento? Io faccio il tifo, è il mio sport."],canto:["Canto: la voce è uno strumento, accordala.","Canto! Io sono stonato di fabbrica, tu no."],fin:["Finanze: i numeri non mentono, al massimo arrotondano.","Finanze. Ti avverto: non so fare la cresta, solo i conti."],phil:["Filosofia di vita: un pensiero, una pausa.","Filosofia. Penso, quindi... consumo corrente."]};
+ var SELL={panel:["Domande cliniche: la parte seria. Quasi sempre.","Studio? Ottimo. Io intanto ripasso l'alfabeto binario."],idee:["Idee: scrivile prima che scappino.","Idee! Il mio settore preferito, dopo quello delle batterie."],sport:["Attività fisica. Il mio cardio è una ventola, il tuo conta di più.","Allenamento? Io faccio il tifo, è il mio sport."],musica:["Musica: scegli la playlist, io muovo le antenne a tempo.","Musica! Io sono stonato di fabbrica, ma ballo bene."],fin:["Finanze: i numeri non mentono, al massimo arrotondano.","Finanze. Ti avverto: non so fare la cresta, solo i conti."],phil:["Filosofia di vita: un pensiero, una pausa.","Filosofia. Penso, quindi... consumo corrente."]};
  document.addEventListener("hub:select",function(e){var s=e.detail.seg;if(M())M().turnTo(0);if(Math.random()<.7)show(tone([SELL[s.id][0]],[SELL[s.id][1]]))});
  document.addEventListener("hub:open",function(){if(M())M().twirl()});
  $("bothit").onclick=function(){seq([[600,0,.08],[900,.08,.14]]);if(M()){M().hop();M().face("happy",1500)}show(pick(QUIPS)())};
