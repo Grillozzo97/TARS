@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Hub personale</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="agenda.css">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#14213d">
 <link rel="icon" href="icon-192.png">
@@ -14,7 +15,7 @@
 <body>
 <div class="bg" id="bgc" aria-hidden="true"><i></i><i></i><i></i><svg id="scene" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice"></svg></div>
 <main>
-<div class="top"><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
+<div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
 <section id="look" hidden>
 <div class="row" style="margin:0"><button class="main" id="lclose" type="button">Chiudi</button><button id="lreset" type="button">Ripristina</button></div>
 <label>Stile</label><select data-k="style"><option value="synth">Synthwave</option><option value="anime">Anime retrò</option></select>
@@ -77,6 +78,30 @@
 <label for="furl">Link del tuo foglio Google</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/...">
 <div class="row"><button class="main" id="fopen" type="button">Apri il foglio</button></div>
 <p id="fmsg" role="status" style="color:var(--muted);font-size:.9rem"></p></section>
+<section id="agd" hidden><button class="agback" type="button">Torna al disco</button>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="ag">Agenda</button><button type="button" role="tab" data-tab="bk">Backup</button></div>
+<div id="tab-tk">
+<label for="tkt">Nuova attività</label><input id="tkt" placeholder="Es. Rinnovare iscrizione all'Ordine" enterkeyhint="done">
+<div class="f2"><div><label for="tkd">Scadenza</label><input type="date" id="tkd"></div><div><label for="tkp">Priorità</label><select id="tkp"><option value="2">Alta</option><option value="1" selected>Media</option><option value="0">Bassa</option></select></div><div><label for="tkc">Ambito</label><select id="tkc"><option>Lavoro</option><option>Personale</option><option>Studio</option></select></div></div>
+<div class="row"><button class="main" id="tkadd" type="button">Aggiungi</button><select id="tkf" aria-label="Filtro" style="width:auto;flex:1"><option value="open">Da fare</option><option value="all">Tutte</option><option value="done">Completate</option></select></div>
+<ul class="it" id="tkl"></ul>
+</div>
+<div id="tab-ag" hidden>
+<div class="row" style="align-items:center"><button type="button" id="agp" aria-label="Giorno precedente">◀</button><input type="date" id="agday" style="flex:1;width:auto"><button type="button" id="agn" aria-label="Giorno successivo">▶</button><button type="button" id="agt">Oggi</button></div>
+<p id="agh" style="margin:10px 0 0;font-weight:700"></p>
+<ul class="it" id="agl"></ul>
+<label for="agx">Nuovo impegno</label><div class="f2"><input type="time" id="agtm" aria-label="Ora" style="flex:0 0 110px"><input id="agx" placeholder="Es. Turno in reparto" enterkeyhint="done"></div>
+<div class="row"><button class="main" id="agadd" type="button">Aggiungi all'agenda</button></div>
+</div>
+<div id="tab-bk" hidden>
+<p>I dati restano solo in questo browser. Scarica un backup ogni tanto, e usalo per spostare tutto su un altro dispositivo.</p>
+<div class="row"><button class="main" id="bkex" type="button">Esporta backup (JSON)</button><button id="bkim" type="button">Importa backup</button></div>
+<input type="file" id="bkf" accept="application/json,.json" hidden>
+<p style="color:var(--muted);font-size:.85rem">Il backup comprende attività, agenda e anche le impostazioni dell'app (aspetto, musica, vault Obsidian, link Finanze). Importarlo sostituisce i dati attuali.</p>
+</div>
+<p id="agmsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
+</section>
+<script src="agenda.js" defer></script>
 </main>
 <script src="app.js"></script>
 </body>
