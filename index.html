@@ -77,6 +77,51 @@
 <label for="furl">Link del tuo foglio Google</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/...">
 <div class="row"><button class="main" id="fopen" type="button">Apri il foglio</button></div>
 <p id="fmsg" role="status" style="color:var(--muted);font-size:.9rem"></p></section>
+<section id="idee" hidden><button class="back" type="button">Torna al disco</button>
+<label for="itxt">La tua idea</label>
+<textarea id="itxt" style="min-height:110px" placeholder="Scrivi di getto, la sistemi dopo."></textarea>
+<label for="itag">Etichetta (facoltativa)</label>
+<input id="itag" list="itags" placeholder="Es. lavoro, progetto, regalo">
+<datalist id="itags"><option value="lavoro"><option value="progetto"><option value="studio"><option value="personale"></datalist>
+<div class="row"><button class="main" id="isend" type="button">Invia a Obsidian</button><button id="isave" type="button">Salva solo qui</button></div>
+<p class="lmsg" id="imsg" role="status"></p>
+<details><summary>Impostazioni</summary>
+<label for="ifile">Nota di Obsidian dove raccogliere le idee</label>
+<input id="ifile" placeholder="Idee/Inbox">
+<p>Ogni idea viene aggiunta in fondo a questa nota, con data e ora. Il vault è quello impostato in Domande cliniche.</p>
+</details>
+<details open><summary>Idee salvate</summary><ul class="log" id="ilist"></ul></details>
+</section>
+<section id="sport" hidden><button class="back" type="button">Torna al disco</button>
+<div class="stats" id="sstats"></div>
+<div class="two"><div><label for="sdate">Data</label><input id="sdate" type="date"></div><div><label for="smin">Minuti</label><input id="smin" type="number" min="1" max="600" inputmode="numeric" placeholder="45"></div></div>
+<label for="stype">Attività</label>
+<input id="stype" list="stypes" placeholder="Es. Corsa">
+<datalist id="stypes"><option value="Corsa"><option value="Palestra"><option value="Camminata"><option value="Bici"><option value="Nuoto"><option value="Yoga"><option value="Calcetto"></datalist>
+<label for="sint">Intensità</label>
+<select id="sint"><option value="Leggera">Leggera</option><option value="Media" selected>Media</option><option value="Intensa">Intensa</option></select>
+<label for="snote">Note (facoltative)</label>
+<input id="snote" placeholder="Es. 6 km, gambe pesanti">
+<div class="row"><button class="main" id="ssave" type="button">Registra sessione</button><button id="scsv" type="button">Esporta CSV</button></div>
+<p class="lmsg" id="smsg2" role="status"></p>
+<details open><summary>Ultime sessioni</summary><ul class="log" id="slist"></ul></details>
+</section>
+<section id="canto" hidden><button class="back" type="button">Torna al disco</button>
+<div class="stats" id="cstats"></div>
+<div class="two"><div><label for="cdate">Data</label><input id="cdate" type="date"></div><div><label for="cmin">Minuti</label><input id="cmin" type="number" min="1" max="600" inputmode="numeric" placeholder="30"></div></div>
+<label for="ctype">Cosa hai fatto</label>
+<input id="ctype" list="ctypes" placeholder="Es. Tecnica">
+<datalist id="ctypes"><option value="Riscaldamento"><option value="Tecnica"><option value="Respirazione"><option value="Repertorio"><option value="Lezione"><option value="Prova con band"></datalist>
+<label for="csong">Brano (facoltativo)</label>
+<input id="csong" placeholder="Es. titolo del pezzo">
+<label for="cint">Come stava la voce</label>
+<select id="cint"><option value="Affaticata">Affaticata</option><option value="Normale" selected>Normale</option><option value="In forma">In forma</option></select>
+<label for="cnote">Note (facoltative)</label>
+<input id="cnote" placeholder="Es. acuti più puliti, lavorare sul passaggio">
+<div class="row"><button class="main" id="csave" type="button">Registra sessione</button><button id="ccsv" type="button">Esporta CSV</button></div>
+<p class="lmsg" id="cmsg" role="status"></p>
+<details open><summary>Ultime sessioni</summary><ul class="log" id="clist"></ul></details>
+</section>
 </main>
 <script src="app.js"></script>
 </body>
