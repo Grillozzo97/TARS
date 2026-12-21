@@ -9,7 +9,7 @@ BOTO si apre su una schermata d'ingresso:
 
 Il sito e il codice sono **pubblici**: chiunque può aprire il link. La schermata d'ingresso da sola non protegge nulla. I dati però non sono nel sito: stanno in una cartella nascosta del **tuo Google Drive** (`appDataFolder`), che si legge solo entrando con il tuo account, e in copia nei browser dove hai fatto l'accesso.
 
-- Chi usa il tuo telefono o computer sbloccato vede BOTO già aperto. Su un dispositivo non tuo, alla fine usa **📅 → Dati → Esci e svuota questo dispositivo**.
+- Chi usa il tuo telefono o computer sbloccato vede BOTO già aperto. Su un dispositivo non tuo, alla fine usa **✅ → Dati → Esci e svuota questo dispositivo**.
 - Attiva la verifica in due passaggi sul tuo account Google.
 - Non scrivere dati che identificano i pazienti.
 
@@ -27,6 +27,6 @@ Se il progetto Google è «Esterno» in modalità **Test**: entrano solo gli ute
 
 - I dati partono pochi secondi dopo ogni modifica e si aggiornano quando riapri BOTO. Se due dispositivi cambiano cose diverse, le modifiche si uniscono; se cambiano la stessa voce, vale l'ultima sincronizzata.
 - Il permesso di Google dura **un'ora**. Poi il primo tocco nella home lo rinnova: si apre una finestra di Google che di solito si chiude da sola. Senza rete BOTO funziona lo stesso e sincronizza dopo.
-- Le **chiavi segrete** (Gemini, Claude, collegamento al Foglio) restano sul dispositivo, a meno che non spunti **Porta anche le chiavi segrete** in 📅 → Dati.
+- Le **chiavi segrete** (Gemini, Claude, collegamento al Foglio) restano sul dispositivo, a meno che non spunti **Porta anche le chiavi segrete** in ✅ → Dati.
 - Gli eventi del calendario non passano da qui: stanno su Google Calendar.
 - Per cancellare i dati da Drive: [drive.google.com](https://drive.google.com) → Impostazioni → **Gestisci app** → BOTO/TARS → **Elimina i dati nascosti dell'app**.

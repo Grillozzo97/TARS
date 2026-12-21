@@ -34,6 +34,10 @@
   run:function(a){if(a.ambito==="agenda"){var g={};try{g=JSON.parse(store("tars-gestione")||"{}")}catch(e){}return short({oggi:ymd(new Date()),attivita:(g.tasks||[]).slice(0,60)},6000)}
    return short(lget(a.ambito==="idee"?"ideas":a.ambito).slice(0,60),6000)}});
 
+ // Altri moduli possono aggiungere contesto: BotoAI.addContext(function(conImmagini){return testo o ""})
+ var CTX=[],vis=false,pic=null;
+ function dropImages(){pic=null}
+
  // --- prompt di sistema: personalità e cursori ---
  function system(){
   var P=(window.BotoChat&&BotoChat.P)||{serio:70,umor:60},now=new Date();
@@ -45,8 +49,8 @@
    "Tono attuale, deciso da due cursori dell'utente: serietà "+s+"% ("+serio+"); umorismo "+u+"% ("+umor+").",
    "Le risposte appaiono in un fumetto di chat sul telefono: di norma 1-4 frasi, testo semplice senza Markdown, senza titoli né elenchi puntati. Se l'utente chiede una spiegazione approfondita puoi allungare, restando chiaro.",
    "Per domande mediche sii preciso e completo, come con un collega; se non sei sicuro, dillo.",
-   "Ambiti dell'app: "+segs.map(function(x){return x.n+" ("+x.id+")"}).join(", ")+". C'è anche un'agenda con attività, turni di lavoro e appuntamenti (Google Calendar): la gestisci tu con gli strumenti del calendario. Usa gli strumenti per aprire sezioni, cambiare il tono o leggere i dati salvati; non inventare dati che non hai letto.",
-   "Adesso è "+now.toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+"."].join("\n")}
+   "Ambiti dell'app: "+segs.map(function(x){return x.n+" ("+x.id+")"}).join(", ")+". La sezione Calendario è il Google Calendar dell'utente (turni, cene e uscite, compleanni, altri impegni): la gestisci tu con gli strumenti del calendario. Usa gli strumenti per aprire sezioni, cambiare il tono o leggere i dati salvati; non inventare dati che non hai letto.",
+   "Adesso è "+now.toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+"."].concat(CTX.map(function(f){try{return f(vis)}catch(e){return ""}}).filter(Boolean)).join("\n")}
 
  // --- storico (solo testo, così si può accorciare senza problemi) ---
  function hist(){try{return JSON.parse(store(LOG_K)||"[]")}catch(e){return []}}
@@ -55,7 +59,7 @@
  function call(messages){return gem()?gcall(messages):ccall(messages)}
  function ccall(messages){
   var tools=Object.keys(TOOLS).map(function(k){var t=TOOLS[k];return {name:t.name,description:t.description,input_schema:t.input_schema}});
-  var body={model:C.model,max_tokens:2000,system:system(),messages:messages,tools:tools,output_config:{effort:"low"}};
+  var body={model:C.model,max_tokens:vis?8000:2000,system:system(),messages:messages,tools:tools,output_config:{effort:"low"}};
   var h={"content-type":"application/json","anthropic-version":"2023-06-01"};
   // Se un filtro di sicurezza rifiuta, l'API riprova da sola su un modello adatto (non disponibile su Haiku).
   if(!/haiku/.test(C.model)){body.fallbacks="default";h["anthropic-beta"]="server-side-fallback-2026-07-01"}
@@ -91,7 +95,7 @@
   if(!ok.length)ok=list;var last;
   function go(i){if(i>=ok.length)return Promise.reject(last);var m=ok[i],b=JSON.parse(JSON.stringify(body));
    // pensiero breve = risposte più rapide e meno quota; i modelli 2.x non conoscono thinkingLevel
-   if(b.generationConfig&&(b.tools||b.generationConfig.responseMimeType)&&!/gemini-[12]\.|gemma/.test(m)&&!noThink[m])b.generationConfig.thinkingConfig={thinkingLevel:"low"};
+   if(b.generationConfig&&(b.tools||b.generationConfig.responseMimeType)&&!/gemini-[12]\.|gemma/.test(m)&&!noThink[m])b.generationConfig.thinkingConfig={thinkingLevel:vis?"medium":"low"};
    return gfetch("models/"+encodeURIComponent(m)+":generateContent",b).then(function(j){j._model=m;return j},function(e){
     if(e.status===400&&b.generationConfig&&b.generationConfig.thinkingConfig&&/think/i.test(e.message)){noThink[m]=1;return go(i)}
     if(!retryable(e))throw e;
@@ -100,8 +104,8 @@
   return go(0)}
  function gcall(contents,pin){
   var decl=Object.keys(TOOLS).map(function(k){var t=TOOLS[k];return {name:t.name,description:t.description,parameters:clean(t.input_schema)}});
-  var body={systemInstruction:{parts:[{text:system()}]},contents:contents,tools:[{functionDeclarations:decl}],generationConfig:{maxOutputTokens:2000}};
-  return gtry(body,pin||C.gmodel)}
+  var body={systemInstruction:{parts:[{text:system()}]},contents:contents,tools:[{functionDeclarations:decl}],generationConfig:{maxOutputTokens:vis?8000:4000}};
+  return gtry(body,pin||(vis?"gemini-3.8-flash":C.gmodel))} // per le tabelle serve il modello più preciso; se è occupato si passa agli altri
  // elenco dei modelli Gemini che la chiave può usare davvero
  function gmodels(){return gfetch("models?pageSize=200").then(function(j){
   var l=(j.models||[]).filter(function(m){return /^models\/gemini-/.test(m.name)&&(m.supportedGenerationMethods||[]).indexOf("generateContent")>=0&&!/image|tts|audio|live|embed|robotics|computer|native/.test(m.name)})
@@ -109,13 +113,14 @@
   if(l.length){C.gmodels=l;if(!l.some(function(m){return m[0]===C.gmodel})&&!GMODELS.some(function(m){return m[0]===C.gmodel}))C.gmodel=l[0][0];save()}return l})}
  function gask(h,userText){
   var turn=h.map(function(m){return {role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}});
-  turn.push({role:"user",parts:[{text:userText}]});
+  turn.push({role:"user",parts:(vis?pic.l:[]).map(function(p){return {inlineData:{mimeType:p.type,data:p.data}}}).concat({text:userText})});
   var said=[],step=0,pin;
   function loop(){
    return gcall(turn,pin).then(function(res){pin=res._model;
     var c=(res.candidates||[])[0];
     if(!c||!c.content){var b=res.promptFeedback&&res.promptFeedback.blockReason;return said.join("\n")||(b||(c&&/SAFETY|PROHIBITED|BLOCK/.test(c.finishReason))?"Su questo non posso aiutarti. Proviamo a vederla da un'altra angolazione?":"…")}
     var parts=c.content.parts||[];
+    if(/MAX_TOKENS|MALFORMED_FUNCTION_CALL/.test(c.finishReason)&&!parts.some(function(p){return p.functionCall}))return said.join("\n")||"Mi sono perso a metà: la richiesta era troppo lunga. Prova con una parte alla volta, per esempio mezzo mese.";
     var t=parts.filter(function(p){return p.text&&!p.thought}).map(function(p){return p.text}).join("").trim();if(t)said.push(t);
     var uses=parts.filter(function(p){return p.functionCall});
     if(!uses.length||++step>MAX_STEPS)return said.join("\n")||"…";
@@ -129,12 +134,13 @@
 
  function texts(content){return content.filter(function(b){return b.type==="text"}).map(function(b){return b.text}).join("\n").trim()}
 
- function ask(userText){
-  var h=hist();
-  return (gem()?gask(h,userText):cask(h,userText)).then(function(answer){h.push({role:"user",content:userText},{role:"assistant",content:answer});keep(h);return answer})}
+ // Le immagini restano solo in memoria e valgono anche per i messaggi dei 5 minuti successivi («la mia riga è Rossi»)
+ function ask(userText,imgs){
+  var h=hist();if(imgs&&imgs.length)pic={l:imgs,t:Date.now()};if(pic&&Date.now()-pic.t>3e5)pic=null;vis=!!pic;
+  return (gem()?gask(h,userText):cask(h,userText)).then(function(answer){h.push({role:"user",content:(imgs&&imgs.length?"[immagine allegata] ":"")+userText},{role:"assistant",content:answer});keep(h);return answer})}
  function cask(h,userText){
   var turn=h.map(function(m){return {role:m.role,content:m.content}});
-  turn.push({role:"user",content:userText});
+  turn.push({role:"user",content:vis?pic.l.map(function(p){return {type:"image",source:{type:"base64",media_type:p.type,data:p.data}}}).concat({type:"text",text:userText}):userText});
   var said=[],step=0;
   function loop(){
    return call(turn).then(function(res){
@@ -206,6 +212,6 @@
   vis()}
  ui();
 
- window.BotoAI={on:on,ask:ask,json:json,why:why,addTool:addTool};
+ window.BotoAI={on:on,ask:ask,json:json,why:why,addTool:addTool,addContext:function(f){CTX.push(f)},vision:function(){return vis},dropImages:dropImages};
  document.dispatchEvent(new Event("botoai:ready"));
 })();
