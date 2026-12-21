@@ -23,7 +23,7 @@
  var TOOLS={};
  function addTool(t){TOOLS[t.name]=t}
  function short(v,n){var s=JSON.stringify(v);return s.length>n?s.slice(0,n)+"…(troncato)":s}
- addTool({name:"apri_sezione",description:"Apre una sezione dell'app sul disco. Usalo quando l'utente chiede di aprire, andare o vedere un ambito.",
+ addTool({name:"apri_sezione",description:"Apre una sezione dell'app. Usalo quando l'utente chiede di aprire, andare o vedere un ambito.",
   input_schema:{type:"object",properties:{id:{type:"string",enum:segs.map(function(s){return s.id}),description:segs.map(function(s){return s.id+" = "+s.n}).join("; ")}},required:["id"],additionalProperties:false},
   run:function(a){var i=segs.findIndex(function(s){return s.id===a.id});if(i<0)return "Sezione inesistente.";window.Disc&&Disc.choose(i);setTimeout(function(){openSec(segs[i])},900);return "Aperta: "+segs[i].n}});
  addTool({name:"imposta_tono",description:"Cambia i cursori di serietà e/o umorismo di BOTO (0-100) quando l'utente lo chiede.",
@@ -40,7 +40,7 @@
   var s=P.serio,u=P.umor;
   var serio=s>=80?"molto serio, asciutto e preciso":s>=55?"serio ma cordiale":s>=30?"rilassato e colloquiale":"scanzonato, pochissimo formale";
   var umor=u>=80?"battute frequenti, ironia generosa (ma mai a scapito della risposta)":u>=50?"qualche battuta o tocco ironico quando ci sta":u>=20?"umorismo raro e leggero":"niente battute";
-  return ["Sei BOTO, la mascotte robot dell'app personale di Andrea (un medico): un piccolo robot 3D olografico con anelli fluttuanti che vive sopra un disco di sei ambiti.",
+  return ["Sei BOTO, la mascotte robot dell'app personale di Andrea (un medico): un piccolo robot 3D olografico con anelli fluttuanti che fluttua sopra un carosello di sei ambiti.",
    "Parli sempre in italiano. Sei un assistente vero e competente: rispondi a qualsiasi domanda (studio, medicina, lavoro, vita quotidiana, idee), non solo sull'app.",
    "Tono attuale, deciso da due cursori dell'utente: serietà "+s+"% ("+serio+"); umorismo "+u+"% ("+umor+").",
    "Le risposte appaiono in un fumetto di chat sul telefono: di norma 1-4 frasi, testo semplice senza Markdown, senza titoli né elenchi puntati. Se l'utente chiede una spiegazione approfondita puoi allungare, restando chiaro.",

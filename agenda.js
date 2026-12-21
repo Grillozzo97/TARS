@@ -58,6 +58,6 @@ var G=(function(){
 })();
 // Apertura e chiusura autonome: non dipende dall'elenco VIEWS dello script principale.
 function agOpen(){seq([[523,0,.1]]);["look","music","diario"].concat(VIEWS).forEach(function(v){var e=$(v);if(e)e.hidden=true});home.hidden=true;$("agd").hidden=false;$("title").textContent="Agenda e attività";$("sub").textContent="Scadenze e impegni del giorno.";G.show()}
-function agClose(){seq([[330,0,.1]]);$("agd").hidden=true;home.hidden=false;if(typeof tarsHome==="function")tarsHome();$("title").textContent=greet();$("sub").textContent="Tocca un segmento del disco."}
+function agClose(){seq([[330,0,.1]]);$("agd").hidden=true;home.hidden=false;if(typeof tarsHome==="function")tarsHome();$("title").textContent=greet();$("sub").textContent="Scorri le schede e scegli un ambito."}
 $("abtn").onclick=function(){if($("agd").hidden)agOpen();else agClose()};
 document.querySelector("#agd .agback").onclick=agClose;

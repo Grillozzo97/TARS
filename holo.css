@@ -1,6 +1,5 @@
-/* Interfaccia olografica: disco 3D inclinato, mascotte 3D, chat */
-@property --rot{syntax:"<angle>";inherits:true;initial-value:0deg}
-:root,:root:not([data-theme="light"]){--bg:#050914;--panel:rgba(10,20,40,.72);--ink:#e6f6ff;--muted:#8fb3c9;--line:rgba(63,240,255,.28);--accent:var(--neon);--neon:#3ff0ff;--neon2:#ff3fd8;--tilt:62deg}
+/* Interfaccia olografica: mascotte 3D, carosello di schede, chat */
+:root,:root:not([data-theme="light"]){--bg:#050914;--panel:rgba(10,20,40,.72);--ink:#e6f6ff;--muted:#8fb3c9;--line:rgba(63,240,255,.28);--accent:var(--neon);--neon:#3ff0ff;--neon2:#ff3fd8}
 body{background:#050914}
 .bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;background:#050914}
 h1{text-shadow:0 0 12px var(--neon),0 0 28px color-mix(in srgb,var(--neon) 40%,transparent)}
@@ -11,33 +10,40 @@ input,textarea,select{background:rgba(3,10,22,.7)}
 #qt{text-shadow:0 0 10px color-mix(in srgb,var(--neon2) 55%,transparent)}
 .top button{padding:6px 10px;font-size:1.1rem;line-height:1}
 
-/* palcoscenico e disco */
-.stage{position:relative;width:100%;aspect-ratio:1/.74;perspective:1100px;perspective-origin:50% 20%;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:-6px}
-.disc{position:absolute;left:7%;right:7%;aspect-ratio:1;top:56%;margin-top:-43%;transform-style:preserve-3d;transform:rotateX(var(--tilt)) rotateZ(var(--rot));transition:--rot .85s cubic-bezier(.3,1.25,.4,1),transform .4s}
-.disc.drag{transition:none}
-.disc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--neon) 55%,transparent))}
-.sg{cursor:pointer}
-.sg .edge{filter:drop-shadow(0 0 4px var(--c));transition:stroke-width .3s}
-.sg.on .edge{stroke-width:4.5;animation:pulse 1.6s ease-in-out infinite}
-.sg.on path:first-child{opacity:1}.sg path:first-child{opacity:.55;transition:opacity .3s}
-@keyframes pulse{50%{opacity:.55}}
-.spin{transform-origin:center;transform-box:fill-box;animation:spin 60s linear infinite}.spin.rev{animation-duration:40s;animation-direction:reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* etichette: si alzano dal piano del disco e restano rivolte verso lo schermo */
-.lbl{position:absolute;left:50%;top:50%;width:0;height:0;padding:0;border:0;background:none;backdrop-filter:none;transform-style:preserve-3d;
- transform:rotateZ(var(--a)) translateY(calc(var(--R,.35) * var(--dw,400) * 1px)) rotateZ(calc(-1 * var(--a) - var(--rot))) rotateX(calc(-1 * var(--tilt)))}
-.lbl i,.lbl span{position:absolute;left:0;transform:translate(-50%,-100%);white-space:nowrap;font-style:normal;pointer-events:auto}
-.lbl i{bottom:22px;font-size:1.5rem;color:var(--c);text-shadow:0 0 8px var(--c),0 0 18px var(--c);transition:transform .4s,font-size .4s}
-.lbl span{bottom:0;font:700 .72rem/1 Orbitron,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:5px 8px;border:1px solid var(--c);border-radius:6px;background:rgba(3,10,24,.65);box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent);opacity:.75;transition:opacity .3s,box-shadow .3s}
-.lbl.on span{opacity:1;box-shadow:0 0 14px var(--c),inset 0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
-.lbl.on i{font-size:2rem}
-/* mascotte */
-#bot{position:absolute;left:27%;width:46%;top:-4%;height:78%;pointer-events:none}
-#bothit{position:absolute;left:40%;width:20%;top:8%;height:46%;opacity:0;cursor:pointer;border:0;padding:0}
-.pick{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:-4px}
+/* palcoscenico: BOTO ha tutta la parte alta per sé */
+.stage{position:relative;width:100%;height:clamp(230px,38vh,380px);margin-top:4px;user-select:none;-webkit-user-select:none}
+#bot,#trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#trail{image-rendering:pixelated;mix-blend-mode:screen}
+#bothit{position:absolute;left:36%;width:28%;top:6%;height:74%;opacity:0;cursor:pointer;border:0;padding:0;background:none;backdrop-filter:none}
+/* carosello di schede olografiche */
+.carw{position:relative;margin:-8px -16px 0}
+.car{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:30px calc(50% - min(31vw,120px)) 30px;-webkit-overflow-scrolling:touch;perspective:900px;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.card{--d:0;--ad:0;flex:0 0 min(62vw,240px);scroll-snap-align:center;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 14px 16px;min-height:178px;border-radius:20px;backdrop-filter:none;
+ border:1px solid color-mix(in srgb,var(--c) 70%,transparent);color:var(--ink);text-align:center;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,rgba(6,12,28,.75)),rgba(4,10,24,.72) 60%,color-mix(in srgb,var(--c) 14%,rgba(4,10,24,.75)));
+ box-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 18%,transparent);
+ transform:rotateY(calc(var(--d) * -28deg)) scale(calc(1 - var(--ad) * .14));opacity:calc(1 - var(--ad) * .38);transition:box-shadow .3s,border-color .3s}
+/* righe di scansione e riflesso che scorre */
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
+.card::after{content:"";position:absolute;top:-60%;bottom:-60%;width:40%;left:-60%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:rotate(18deg);opacity:0}
+.card.on{border-color:var(--c);box-shadow:0 0 26px color-mix(in srgb,var(--c) 65%,transparent),inset 0 0 26px color-mix(in srgb,var(--c) 30%,transparent)}
+.card.on::after{animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%{left:-60%;opacity:0}15%{opacity:1}60%,100%{left:130%;opacity:0}}
+.ci{font-size:2.3rem;line-height:1;color:var(--c);text-shadow:0 0 10px var(--c),0 0 24px var(--c);font-style:normal}
+.cn{font:700 .86rem/1.2 Orbitron,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 8px color-mix(in srgb,var(--c) 80%,transparent)}
+.cd{font-weight:400;font-size:.84rem;color:var(--muted);line-height:1.3}
+.cgo{margin-top:auto;font:700 .7rem/1 Orbitron,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c);padding:6px 12px;border:1px solid var(--c);border-radius:99px;opacity:0;transition:opacity .3s}
+.card.on .cgo{opacity:1}
+.cdots{display:flex;justify-content:center;gap:8px;margin-top:-14px}
+.cdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--c) 40%,transparent);transition:transform .3s,background .3s}
+.cdots i.on{background:var(--c);transform:scale(1.5);box-shadow:0 0 8px var(--c)}
+.pick{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px}
 .pick #go{min-width:13em}
+/* sul telefono si scorre col dito: le frecce servono solo con mouse */
+@media (pointer:coarse){.pick #prev,.pick #next{display:none}.pick #go{flex:1;max-width:22em}}
 /* fumetto */
-.say{min-height:3.2em;margin:4px auto 0;max-width:30em;text-align:center;font-size:.95rem;color:var(--ink);padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,14,30,.55);backdrop-filter:blur(6px);box-shadow:0 0 14px color-mix(in srgb,var(--neon) 20%,transparent);position:relative}
+.say{min-height:3.2em;margin:10px auto 0;max-width:30em;text-align:center;font-size:.95rem;color:var(--ink);padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,14,30,.55);backdrop-filter:blur(6px);box-shadow:0 0 14px color-mix(in srgb,var(--neon) 20%,transparent);position:relative}
 .say:empty{visibility:hidden}
 .say::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border:inherit;border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
 .say b{color:var(--neon);font-family:Orbitron,system-ui,sans-serif;font-size:.75rem;letter-spacing:.08em;margin-right:6px}
@@ -51,7 +57,7 @@ input,textarea,select{background:rgba(3,10,22,.7)}
 #chat .hint{font-size:.78rem;color:var(--muted);margin:8px 0 2px}
 #chat label{font-size:.85rem}
 #pals button{background:rgba(3,10,22,.7)}
-@media (prefers-reduced-motion:reduce){.disc{transition:none}.spin,.sg.on .edge{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.on::after{animation:none}}
 #aiset{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 #aiset summary{font-size:.8rem}
 .aistate{font-family:system-ui,sans-serif;font-weight:400;font-size:.72rem;color:var(--muted);margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:99px}

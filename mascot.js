@@ -1,5 +1,5 @@
 // BOTO: mascotte 3D originale (three.js, incluso in lib/). Un obelisco esagonale
-// a tre segmenti articolati che fluttua sopra il disco, con visore espressivo,
+// a tre segmenti articolati che fluttua sopra le schede, con visore espressivo,
 // due "mani" fluttuanti e un cristallo-antenna che cambia colore con l'umore.
 import * as THREE from "./lib/three.module.min.js";
 
@@ -87,23 +87,60 @@ function face(t){
  fx.globalCompositeOperation="source-atop";fx.fillStyle="rgba(0,0,0,.25)";for(let y=0;y<FH;y+=4)fx.fillRect(0,y,FW,1);fx.globalCompositeOperation="source-over";
  ftex.needsUpdate=true}
 
+// --- scia olografica pixellata ---
+// Mentre BOTO vola, ogni due fotogrammi si "fotografa" il canvas 3D a bassa
+// risoluzione, lo si tinge col colore neon e lo si ridisegna a blocchi sul
+// canvas #trail, con bande orizzontali sfasate (glitch) che svaniscono; in più
+// pixel quadrati si staccano dal corpo e si spengono tremolando.
+const tc=document.getElementById("trail"),tx=tc&&tc.getContext("2d"),PX=5;
+let ghosts=[],bits=[],tW=0,tH=0,gN=0,trailOn=false;
+function tsize(){if(!tc)return;tW=tc.width=Math.max(1,Math.round(tc.clientWidth));tH=tc.height=Math.max(1,Math.round(tc.clientHeight))}
+function snap(t){
+ const w=Math.ceil(tW/PX),h=Math.ceil(tH/PX),g=document.createElement("canvas");g.width=w;g.height=h;const c=g.getContext("2d");
+ c.drawImage(cv,0,0,w,h);c.globalCompositeOperation="source-atop";c.fillStyle="#"+(gN++%2?neon2:neon).getHexString();c.globalAlpha=.7;c.fillRect(0,0,w,h);
+ ghosts.push({g,t,seed:Math.random()*1e3});if(ghosts.length>9)ghosts.shift()}
+const _v=new THREE.Vector3();
+function emit(t,n){
+ _v.set(bot.position.x,bot.position.y+1.1,0).project(cam);const cx=(_v.x+1)/2*tW,cy=(1-_v.y)/2*tH,hw=tW/cam.aspect*.11;
+ for(let i=0;i<n;i++){const r=Math.random();bits.push({x:cx+(Math.random()-.5)*hw*2,y:cy+(Math.random()-.5)*hw*3.2,vx:(Math.random()-.5)*.04-glDir*.05,vy:(Math.random()-.3)*.03,t,life:500+Math.random()*600,c:r<.45?"#"+neon.getHexString():r<.85?"#"+neon2.getHexString():"#ffffff",s:PX*(Math.random()<.25?2:1)})}
+ if(bits.length>260)bits.splice(0,bits.length-260)}
+function drawTrail(t){
+ if(!tx)return;if(!ghosts.length&&!bits.length){if(trailOn){tx.clearRect(0,0,tW,tH);trailOn=false}return}
+ trailOn=true;tx.clearRect(0,0,tW,tH);tx.imageSmoothingEnabled=false;
+ ghosts=ghosts.filter(o=>t-o.t<650);
+ ghosts.forEach(o=>{const a=1-(t-o.t)/650,w=o.g.width,h=o.g.height,band=3;
+  for(let y=0;y<h;y+=band){const j=Math.sin(o.seed+y*1.7+t*.02)>.75?Math.round((Math.random()-.5)*4):0;
+   tx.globalAlpha=a*a*(.32+.18*((y/band)%2));tx.drawImage(o.g,0,y,w,band,j*PX,y*PX,w*PX,band*PX)}});
+ bits=bits.filter(b=>t-b.t<b.life);
+ bits.forEach(b=>{const k=(t-b.t)/b.life,dt=t-b.t;if(Math.random()<.18)return;
+  tx.globalAlpha=(1-k)*.9;tx.fillStyle=b.c;tx.fillRect(Math.round((b.x+b.vx*dt)/PX)*PX,Math.round((b.y+b.vy*dt)/PX)*PX,b.s,b.s)});
+ tx.globalAlpha=1}
+
 // --- stato e animazione ---
-let targetYaw=0,yaw=0,hop=0,spin=0,serio=.7,umor=.6;const homeEl=document.getElementById("home");
-function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+let targetYaw=0,yaw=0,hop=0,spin=0,serio=.7,umor=.6,gl=null,glDir=0,fn=0;const homeEl=document.getElementById("home");
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();tsize()}
 new ResizeObserver(size).observe(cv);size();
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// volo: arco verso il lato della scheda scelta e ritorno al centro, inclinandosi in curva
+function glide(dir){gl={t0:performance.now(),dir:dir||1,dur:still?700:1500};glDir=gl.dir}
 function frame(t){
  requestAnimationFrame(frame);if(homeEl.hidden||document.hidden)return;
  const s=still?.25:1,bob=Math.sin(t*.0016)*.08*s;
- yaw+=(targetYaw-yaw)*.08;bot.rotation.y=yaw+Math.sin(t*.0005)*.18*s+spin;spin*=.93;
- hop*=.9;bot.position.y=bob+hop;
+ let gx=0,gy=0,bank=0,fly=false;
+ if(gl){const p=Math.min(1,(t-gl.t0)/gl.dur),e=Math.sin(Math.PI*p),half=Math.tan(15*Math.PI/180)*7.2*cam.aspect,A=Math.max(.4,Math.min(1.15,half-1.25))*(still?.4:1);
+  gx=gl.dir*A*e*(1-.25*Math.sin(2*Math.PI*p));gy=.32*e+.1*Math.sin(2*Math.PI*p);bank=-gl.dir*.32*Math.cos(Math.PI*p)*e*2;fly=p<.97;if(p>=1)gl=null}
+ yaw+=(targetYaw-yaw)*.08;bot.rotation.y=yaw+Math.sin(t*.0005)*.18*s+spin+(gl?gl.dir*.35*Math.sin(Math.PI*Math.min(1,(t-gl.t0)/gl.dur)):0);spin*=.93;
+ bot.rotation.z=bank;
+ hop*=.9;bot.position.x=gx;bot.position.y=bob+hop+gy;halo.position.x=beam.position.x=gx;beam.material.opacity=.07*(1-Math.min(1,gy*2.5));
  // segmenti articolati: piccole torsioni sfasate
  segsM.forEach((m,i)=>{m.rotation.y=Math.PI/6+Math.sin(t*.0011+i*1.3)*.12*s*(t<talkUntil?2:1)});
  hands.forEach((h,i)=>{const sd=i?1:-1;h.position.y=1.0+Math.sin(t*.002+i*2)*.1*s+(t<exprUntil&&expr==="happy"?.25:0);h.position.x=sd*(.92+Math.sin(t*.0013+i)*.05);h.rotation.x=t*.001*sd});
  rings.forEach((o,i)=>{o.r.rotation.z=t*(.0007+i*.0003)*(i%2?-1:1);o.piv.position.y=o.y+Math.sin(t*.0012+o.ph)*.06*s;o.piv.rotation.x=Math.PI/2+o.tx+Math.sin(t*.0008+o.ph)*.12*s});
  gem.rotation.y=t*.002;gem.position.y=2.28+Math.sin(t*.003)*.04;
  halo.material.opacity=.25+Math.sin(t*.004)*.08;halo.scale.setScalar(1-bob*.8);
- face(t);R.render(scene,cam)}
+ face(t);R.render(scene,cam);
+ if(fly&&!still){fn++;if(fn%2===0)snap(t);emit(t,4)}
+ drawTrail(t)}
 requestAnimationFrame(frame);
 
 function tint(){const st=css();neon.set(st.getPropertyValue("--neon").trim()||"#3ff0ff");neon2.set(st.getPropertyValue("--neon2").trim()||"#ff3fd8");
@@ -118,9 +155,11 @@ window.Mascot={
  twirl(){spin+=Math.PI*2},
  turnTo(deg){targetYaw=Math.sin(deg*Math.PI/180)*.6},
  look(x,y){look=[x,y]},
+ glide,
  mood
 };
 document.addEventListener("hub:look",tint);
+document.addEventListener("hub:select",e=>glide(e.detail&&e.detail.dir));
 document.addEventListener("pointermove",e=>{const b=cv.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height*.35);look=[Math.max(-1,Math.min(1,dx/250)),Math.max(-1,Math.min(1,dy/250))]});
 document.dispatchEvent(new CustomEvent("mascot:ready"));
 }
