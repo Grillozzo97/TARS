@@ -1,0 +1,112 @@
+// ARGO: mascotte 3D originale (three.js, incluso in lib/). Un obelisco esagonale
+// a tre segmenti articolati che fluttua sopra il disco, con visore espressivo,
+// due "mani" fluttuanti e un cristallo-antenna che cambia colore con l'umore.
+import * as THREE from "./lib/three.module.min.js";
+
+const cv=document.getElementById("bot");
+let R;
+try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){cv.style.display="none"}
+if(R){
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);
+cam.position.set(0,1.1,7.2);cam.lookAt(0,.75,0);
+
+const css=()=>getComputedStyle(document.documentElement);
+let neon=new THREE.Color(css().getPropertyValue("--neon").trim()||"#3ff0ff"),neon2=new THREE.Color(css().getPropertyValue("--neon2").trim()||"#ff3fd8");
+
+scene.add(new THREE.HemisphereLight(0xbfe8ff,0x10051f,1.1));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(2.5,4,5);scene.add(key);
+const rimA=new THREE.PointLight(neon,30,12);rimA.position.set(-2.4,1.5,-1.5);scene.add(rimA);
+const rimB=new THREE.PointLight(neon2,26,12);rimB.position.set(2.4,.4,-1.2);scene.add(rimB);
+
+const metal=new THREE.MeshStandardMaterial({color:0x2a3346,metalness:.75,roughness:.32});
+const metalL=new THREE.MeshStandardMaterial({color:0x8a97ad,metalness:.85,roughness:.25});
+const glowM=new THREE.MeshBasicMaterial({color:neon});
+const edgeM=new THREE.LineBasicMaterial({color:neon,transparent:true,opacity:.85});
+function edges(mesh){const l=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,20),edgeM);mesh.add(l);return mesh}
+
+const bot=new THREE.Group();scene.add(bot);
+const body=new THREE.Group();bot.add(body);
+// tre segmenti esagonali che si restringono verso il basso (forma a trottola/obelisco)
+const segDefs=[{rt:.42,rb:.26,h:.55,y:.28},{rt:.52,rb:.42,h:.5,y:.86},{rt:.58,rb:.52,h:.72,y:1.5}];
+const segsM=segDefs.map((d,i)=>{const m=edges(new THREE.Mesh(new THREE.CylinderGeometry(d.rt,d.rb,d.h,6,1),i===2?metal:metal));m.position.y=d.y;m.rotation.y=Math.PI/6;body.add(m);return m});
+// anelli luminosi tra i segmenti
+[.57,1.13].forEach((y,i)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(i?.5:.41,.025,8,6),glowM);r.rotation.x=Math.PI/2;r.rotation.z=Math.PI/6;r.position.y=y;body.add(r)});
+// punta inferiore e cappello
+const tip=edges(new THREE.Mesh(new THREE.ConeGeometry(.26,.32,6),metalL));tip.rotation.x=Math.PI;tip.rotation.y=Math.PI/6;tip.position.y=-.15;body.add(tip);
+const cap=edges(new THREE.Mesh(new THREE.CylinderGeometry(.36,.58,.16,6),metalL));cap.position.y=1.94;cap.rotation.y=Math.PI/6;body.add(cap);
+// visore con faccia disegnata su texture
+const fc=document.createElement("canvas");fc.width=256;fc.height=128;const fx=fc.getContext("2d"),ftex=new THREE.CanvasTexture(fc);ftex.colorSpace=THREE.SRGBColorSpace;
+const visor=new THREE.Mesh(new THREE.PlaneGeometry(.78,.39),new THREE.MeshBasicMaterial({map:ftex,transparent:true}));
+visor.position.set(0,1.53,.5);body.add(visor);
+const vframe=new THREE.Mesh(new THREE.PlaneGeometry(.86,.47),new THREE.MeshStandardMaterial({color:0x05070d,metalness:.4,roughness:.6}));vframe.position.set(0,1.53,.495);body.add(vframe);
+// antenna: cristallo che ruota
+const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshStandardMaterial({color:neon2,emissive:neon2,emissiveIntensity:1.4,metalness:.2,roughness:.2}));gem.position.y=2.28;body.add(gem);
+// mani fluttuanti (piastre esagonali)
+const hands=[-1,1].map(s=>{const h=edges(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.07,6),metalL));h.rotation.z=Math.PI/2;h.position.set(s*.92,1.0,0);bot.add(h);return h});
+// alone sotto i piedi (proiezione olografica)
+const halo=new THREE.Mesh(new THREE.RingGeometry(.25,.6,48),new THREE.MeshBasicMaterial({color:neon,transparent:true,opacity:.35,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+halo.rotation.x=-Math.PI/2;halo.position.y=-.55;scene.add(halo);
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.62,.25,1.0,24,1,true),new THREE.MeshBasicMaterial({color:neon,transparent:true,opacity:.07,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+beam.position.y=-.05;scene.add(beam);
+
+// --- faccia ---
+let expr="idle",exprUntil=0,talkUntil=0,blinkAt=performance.now()+2500,look=[0,0];
+function rr(x,y,w,h,r){fx.beginPath();fx.roundRect(x,y,w,h,r);fx.fill()}
+function face(t){
+ fx.clearRect(0,0,256,128);fx.fillStyle="#04101c";rr(0,0,256,128,28);
+ const c="#"+neon.getHexString();fx.fillStyle=c;fx.strokeStyle=c;fx.shadowColor=c;fx.shadowBlur=14;fx.lineWidth=9;fx.lineCap="round";
+ const blink=t>blinkAt&&t<blinkAt+130;if(t>blinkAt+130)blinkAt=t+2500+Math.random()*3500;
+ const ex=look[0]*10,ey=look[1]*6,e=t<exprUntil?expr:"idle";
+ [[78,-1],[178,1]].forEach(([x,s])=>{x+=ex;const y=52+ey;
+  if(blink){rr(x-26,y-3,52,7,3);return}
+  if(e==="happy"){fx.beginPath();fx.arc(x,y+12,22,Math.PI*1.15,Math.PI*1.85);fx.stroke();return}
+  if(e==="think"){rr(x-26,y-4+(s>0?-8:4),52,9,4);return}
+  if(e==="wow"){fx.beginPath();fx.arc(x,y,20,0,7);fx.fill();return}
+  if(e==="serious"){rr(x-26,y-6,52,12,4);fx.save();fx.rotate(0);fx.restore();return}
+  rr(x-18,y-20,36,40,14)});
+ // bocca: onda quando parla
+ const talking=t<talkUntil;fx.lineWidth=5;fx.beginPath();
+ for(let i=0;i<=40;i++){const x=88+i*2,a=talking?Math.sin(i*.6+t*.03)*Math.sin(i/40*Math.PI)*(6+4*Math.sin(t*.017)):(e==="happy"?Math.sin(i/40*Math.PI)*6:0);i?fx.lineTo(x,102+a):fx.moveTo(x,102+a)}
+ fx.stroke();fx.shadowBlur=0;
+ fx.fillStyle="rgba(0,0,0,.25)";for(let y=0;y<128;y+=4)fx.fillRect(0,y,256,1);
+ ftex.needsUpdate=true}
+
+// --- stato e animazione ---
+let targetYaw=0,yaw=0,hop=0,spin=0,running=true,serio=.7,umor=.6;
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(cv);size();
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function frame(t){
+ requestAnimationFrame(frame);if(!running||document.hidden)return;
+ const s=still?.25:1,bob=Math.sin(t*.0016)*.08*s;
+ yaw+=(targetYaw-yaw)*.08;bot.rotation.y=yaw+Math.sin(t*.0005)*.18*s+spin;spin*=.93;
+ hop*=.9;bot.position.y=bob+hop;
+ // segmenti articolati: piccole torsioni sfasate
+ segsM.forEach((m,i)=>{m.rotation.y=Math.PI/6+Math.sin(t*.0011+i*1.3)*.12*s*(t<talkUntil?2:1)});
+ hands.forEach((h,i)=>{const sd=i?1:-1;h.position.y=1.0+Math.sin(t*.002+i*2)*.1*s+(t<exprUntil&&expr==="happy"?.25:0);h.position.x=sd*(.92+Math.sin(t*.0013+i)*.05);h.rotation.x=t*.001*sd});
+ gem.rotation.y=t*.002;gem.position.y=2.28+Math.sin(t*.003)*.04;
+ halo.material.opacity=.25+Math.sin(t*.004)*.08;halo.scale.setScalar(1-bob*.8);
+ face(t);R.render(scene,cam)}
+requestAnimationFrame(frame);
+
+function tint(){const st=css();neon.set(st.getPropertyValue("--neon").trim()||"#3ff0ff");neon2.set(st.getPropertyValue("--neon2").trim()||"#ff3fd8");
+ glowM.color.copy(neon);edgeM.color.copy(neon);rimA.color.copy(neon);rimB.color.copy(neon2);halo.material.color.copy(neon);beam.material.color.copy(neon);mood(serio,umor)}
+// umore: il cristallo va dal colore neon (serio) all'ambra (scherzoso)
+function mood(se,um){serio=se;umor=um;const c=new THREE.Color(neon).lerp(new THREE.Color("#ffb43f"),Math.max(0,Math.min(1,um-se*.5+.3)));gem.material.color.copy(c);gem.material.emissive.copy(c)}
+
+window.Mascot={
+ face(e,ms){expr=e;exprUntil=performance.now()+(ms||1500)},
+ talk(ms){talkUntil=performance.now()+ms},
+ hop(){hop=.35},
+ twirl(){spin+=Math.PI*2},
+ turnTo(deg){targetYaw=Math.sin(deg*Math.PI/180)*.6},
+ look(x,y){look=[x,y]},
+ mood
+};
+document.addEventListener("hub:look",tint);
+document.addEventListener("hub:view",e=>{running=e.detail==="home"});
+document.addEventListener("pointermove",e=>{const b=cv.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height*.35);look=[Math.max(-1,Math.min(1,dx/250)),Math.max(-1,Math.min(1,dy/250))]});
+document.dispatchEvent(new CustomEvent("mascot:ready"));
+}

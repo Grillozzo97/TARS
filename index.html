@@ -5,27 +5,23 @@
 <title>Hub personale</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#050914">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="holo.css">
 </head>
 <body>
-<div class="bg" id="bgc" aria-hidden="true"><i></i><i></i><i></i><svg id="scene" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice"></svg></div>
+<canvas class="bg" id="bgc" aria-hidden="true"></canvas>
 <main>
 <div class="top"><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
 <section id="look" hidden>
 <div class="row" style="margin:0"><button class="main" id="lclose" type="button">Chiudi</button><button id="lreset" type="button">Ripristina</button></div>
-<label>Stile</label><select data-k="style"><option value="synth">Synthwave</option><option value="anime">Anime retrò</option></select>
-<label>Tavolozza</label><div id="pals" class="row" style="margin:0"></div>
-<label>Due colori tuoi</label><div class="row" style="margin:0"><input type="color" data-k="c1" aria-label="Colore 1"><input type="color" data-k="c2" aria-label="Colore 2"></div>
-<label>Elementi dello sfondo</label><div id="els"></div>
-<label>Sole: colore e animazione</label><div class="row" style="margin:0"><input type="color" data-k="sunc" aria-label="Colore del sole"><select data-k="sunanim" style="flex:1"><option value="nessuna">Ferma</option><option value="pulsa">Pulsa</option><option value="sale">Sale e scende</option></select></div>
-<label>Lampioni</label><select data-k="lamps"><option value="all">Tutti accesi</option><option value="alt">Alternati</option><option value="off">Spenti</option></select>
-<label>Soggetto</label><select data-k="who"><option value="robot">Robot</option><option value="tars">TARS (pixel-art)</option></select>
-<label>Colore testa del robot</label><select data-k="head"><option value="viola">Viola</option><option value="ciano">Ciano</option><option value="rosa">Rosa</option><option value="oro">Oro</option></select>
-<label>Colore dei LED</label><select data-k="led"><option value="giallo">Giallo</option><option value="ciano">Ciano</option><option value="rosa">Rosa</option><option value="verde">Verde</option><option value="bianco">Bianco</option></select>
+<label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="griglia">Griglia olografica</option><option value="aurora">Aurora</option></select>
+<label>Colore neon</label><div id="pals" class="row" style="margin:0"></div>
+<label for="ltilt">Inclinazione del disco: <span id="ltv"></span>°</label><input type="range" id="ltilt" data-k="tilt" min="35" max="75">
+<label class="chk"><input type="checkbox" data-k="quips"> Battute spontanee della mascotte</label>
 </section>
 <section id="music" hidden>
 <div class="row" style="margin:0"><button class="main" id="mplay" type="button"></button><button id="mclose" type="button">Chiudi</button></div>
@@ -38,8 +34,22 @@
 <audio id="maud" controls loop style="width:100%;margin-top:8px"></audio>
 </section>
 <h1 id="title">Cosa vuoi fare oggi?</h1>
-<p class="sub" id="sub">Tocca un segmento del disco.</p>
-<div id="home"><svg id="disc" viewBox="-220 -220 440 440" role="group" aria-label="Disco delle categorie"></svg></div>
+<p class="sub" id="sub">Ruota il disco e scegli un ambito.</p>
+<div id="home">
+<div class="say" id="say" role="status" aria-live="polite"></div>
+<div class="stage" id="stage">
+<div class="disc" id="disc" role="group" aria-label="Disco degli ambiti"><svg id="discsvg" viewBox="-250 -250 500 500" aria-hidden="true"></svg></div>
+<canvas id="bot" aria-hidden="true"></canvas>
+<button id="bothit" type="button" aria-label="Parla con la mascotte"></button>
+</div>
+<div class="pick"><button id="prev" type="button" aria-label="Ambito precedente">◀</button><button class="main" id="go" type="button"></button><button id="next" type="button" aria-label="Ambito successivo">▶</button></div>
+<details id="chat"><summary>Parla con <span class="bname">ARGO</span></summary>
+<div class="two"><div><label for="serio">Serietà <span id="sv"></span>%</label><input type="range" id="serio" min="0" max="100"></div><div><label for="umor">Umorismo <span id="uv"></span>%</label><input type="range" id="umor" min="0" max="100"></div></div>
+<ul class="clog" id="clog"></ul>
+<form id="cform" class="row" autocomplete="off"><input id="cin" placeholder="Scrivi qualcosa…" enterkeyhint="send" aria-label="Messaggio" style="flex:1;width:auto"><button class="main" type="submit">Invia</button></form>
+<p class="hint">Risposte generate sul telefono, senza internet. In futuro si può collegare un'intelligenza artificiale vera.</p>
+</details>
+</div>
 
 <section id="panel" hidden>
 <button class="back" type="button">Torna al disco</button>
@@ -124,5 +134,9 @@
 </section>
 </main>
 <script src="app.js"></script>
+<script src="bg.js"></script>
+<script src="disc.js"></script>
+<script src="chat.js"></script>
+<script type="module" src="mascot.js"></script>
 </body>
 </html>
