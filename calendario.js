@@ -314,11 +314,12 @@ window.Cal=(function(){
  $("tued").onclick=function(e){if(e.target.closest("[data-x]")){S.pre.splice(e.target.closest("[data-i]").dataset.i,1);brush=-1;presetEd();changed()}};
  $("tuadd").onclick=function(){S.pre.push({n:"Nuovo",a:"08:00",b:"14:00",c:"#a66bff"});presetEd();changed()};
  // Collega tutto Google in una volta (Calendario, più YouTube se l'utente lo consente)
- function link(id){id=id.trim();if(!GAuth.okId(id))return Promise.reject(new Error("Incolla l'ID client di Google (finisce con .apps.googleusercontent.com)."));
+ function link(id){id=(id||GAuth.cid()).trim();if(!GAuth.okId(id))return Promise.reject(new Error("Incolla l'ID client di Google (finisce con .apps.googleusercontent.com)."));
   GAuth.cid(id);return sync(1).then(function(){return "Google collegato. Turni e appuntamenti ora stanno sul tuo Google Calendar."},function(e){return e}).then(function(r){if(valid()&&S.calT){S.on=true;changed()}if(r instanceof Error)throw r;return r})}
  $("callink").onclick=function(){note("Collegamento…");link($("calcid").value).then(note,function(e){note(e.message)})};
  // Prima apertura: una scheda in home chiede l'ID una volta sola
- $("gcard").hidden=S.on||!!GAuth.later();$("gcid").value=GAuth.cid();
+ $("gcard").hidden=S.on||!!GAuth.later()||!!window.Accesso; // con accesso.js ci pensa la schermata d'ingresso
+ $("gcid").value=GAuth.cid();
  $("gcgo").onclick=function(){$("gcmsg").textContent="Collegamento…";link($("gcid").value).then(function(t){$("gcard").hidden=true;if(window.BotoSay)BotoSay(t)},function(e){$("gcmsg").textContent=e.message;if(S.on)$("gcard").hidden=true})};
  $("gcno").onclick=function(){GAuth.later(1);$("gcard").hidden=true;if(window.BotoSay)BotoSay("Va bene. Quando vuoi, lo trovi in 📅 → Dati.")};
  $("calunlink").onclick=function(){var n=S.ops.length;if(!confirm("Scollegare Google da questa app? Gli eventi restano su Google."+(n?" Attenzione: "+n+" modifiche non ancora inviate.":"")))return;
@@ -336,5 +337,5 @@ window.Cal=(function(){
  if(S.on&&valid())setTimeout(function(){fresh()},300);
  window.addEventListener("online",function(){if(S.on&&S.ops.length&&valid())later()});
  return {show:function(){stopEdit();presetEd();draw();fresh()},range:range,isShift:isT,when:when,count:count,state:state,sync:sync,parse:parse,cmd:cmd,
-  linked:function(){return S.on},stale:function(){return S.on&&!valid()},add:add,today:today,plus:plus,at:at,iso:iso}
+  link:link,linked:function(){return S.on},stale:function(){return S.on&&!valid()},add:add,today:today,plus:plus,at:at,iso:iso}
 })();
