@@ -1,9 +1,9 @@
 // Sezione Musica: player YouTube ufficiale (IFrame API) con libreria personale.
 // Libreria in localStorage "musica": {lib:[{k,id,n,ids?,acc?}],cid}
 //  k="v" video singolo, k="p" playlist pubblica/non in elenco (per ID), k="a" playlist importata dall'account (lista di ID video).
-// L'account si collega con Google Identity Services (token OAuth solo in memoria, scope youtube.readonly).
+// L'account usa l'accesso Google comune (google.js), con il permesso youtube.readonly.
 (function(){
- var $=function(i){return document.getElementById(i)},sec=$("musica"),K="musica",S,P=null,ready=false,pend=null,tok=null,tokExp=0,shuf=false,loop=false;
+ var $=function(i){return document.getElementById(i)},sec=$("musica"),K="musica",S,P=null,ready=false,pend=null,tok=null,shuf=false,loop=false;
  try{S=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
  S=S||{lib:[],cid:""};S.lib=S.lib||[];
  function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){msg("Spazio locale pieno: libreria non salvata.")}}
@@ -90,16 +90,10 @@
  document.addEventListener("hub:view",function(e){if(e.detail==="musica")loadApi()});
 
  // --- Account YouTube (facoltativo) ---
- $("mucid").value=S.cid||"";$("mucid").onchange=function(){S.cid=this.value.trim();save()};
- function gis(cb){if(window.google&&google.accounts&&google.accounts.oauth2)return cb();
-  var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=cb;s.onerror=function(){amsg("Non riesco a raggiungere Google.")};document.head.appendChild(s)}
- function token(cb,quiet){if(tok&&Date.now()<tokExp)return cb();
-  var cid=$("mucid").value.trim();if(!/\.apps\.googleusercontent\.com$/.test(cid)){amsg("Incolla prima l'ID client OAuth (finisce con .apps.googleusercontent.com).");return}
-  S.cid=cid;save();
-  gis(function(){var tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:"https://www.googleapis.com/auth/youtube.readonly",
-   callback:function(r){if(r.error){amsg("Accesso non riuscito: "+r.error);return}tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;cb()},
-   error_callback:function(e){amsg(e&&e.type==="popup_closed"?"Finestra di accesso chiusa.":"Accesso non riuscito"+(e&&e.type?": "+e.type:"")+".")}});
-   tc.requestAccessToken({prompt:quiet?"":undefined})})}
+ $("mucid").value=GAuth.cid();$("mucid").onchange=function(){GAuth.cid(this.value.trim())};
+ document.addEventListener("hub:view",function(e){if(e.detail==="musica")$("mucid").value=GAuth.cid()});
+ function token(cb){GAuth.cid($("mucid").value.trim());
+  GAuth.get(["https://www.googleapis.com/auth/youtube.readonly"]).then(function(t){tok=t;cb()},function(e){amsg(e.message)})}
  function api(path,q){var u="https://www.googleapis.com/youtube/v3/"+path+"?"+new URLSearchParams(q);
   return fetch(u,{headers:{Authorization:"Bearer "+tok}}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error&&j.error.message||("HTTP "+r.status));return j})})}
  function all(path,q,max){var out=[];function pg(t){var qq=Object.assign({},q,{maxResults:50});if(t)qq.pageToken=t;
@@ -114,7 +108,7 @@
     S.lib=S.lib.filter(function(x){return !x.acc}).concat(a.filter(function(x){return x.ids.length}));save();draw();
     amsg("Importate "+a.length+" playlist. Gli elenchi dei brani restano salvati qui: per aggiornarli ripremi il pulsante.")})
   }).catch(function(e){amsg("Errore YouTube: "+e.message)})})};
- $("muunlink").onclick=function(){if(tok&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(tok,function(){})}catch(e){}
+ $("muunlink").onclick=function(){if(!(window.Cal&&Cal.linked()))GAuth.revoke(); // il calendario usa lo stesso accesso
   tok=null;S.lib=S.lib.filter(function(x){return !x.acc});save();draw();amsg("Account scollegato e playlist importate rimosse.")};
  $("musearch").onclick=function(){var q=$("muadd").value.trim();
   if(!q||parse(q)){msg("Scrivi nel campo qui sopra cosa cercare (titolo, artista).");return}
