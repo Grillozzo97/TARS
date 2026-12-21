@@ -19,13 +19,13 @@
  function idx(p){return ((Math.round(p)%N)+N)%N}
  // disegna ogni scheda secondo la sua distanza (continua) dalla posizione corrente
  function layout(){
-  var W=box.clientWidth,H=box.clientHeight,cw=cards[0].el.offsetWidth,ch=cards[0].el.offsetHeight,Rx=Math.min(W*.4,210),Ry=Math.min(H*.5,140),ar=cw/ch;
+  var W=box.clientWidth,H=box.clientHeight,cw=cards[0].el.offsetWidth,ch=cards[0].el.offsetHeight,Rx=Math.min(W*.4,210),Ry=Math.min(H*.5,140);
   cards.forEach(function(c,i){
    var d=wrap(i-pos),th=d*2*Math.PI/N,co=Math.cos(th),f=Math.pow(Math.max(0,co),6), // f=1 in primo piano, ~0 sull'orbita
-    s=.13+.87*f,x=Math.sin(th)*Rx,y=-(1-co)/2*Ry,sx=s,sy=s*(1+(1-f)*(ar-1)),q=(.42+.58*f), // da lontano diventa un disco: altezza = larghezza
+    s=.13+.87*f,x=Math.sin(th)*Rx,y=-(1-co)/2*Ry,sx=s,sy=s,q=(.5+.5*f), // da lontano resta un rettangolo, solo più piccolo
     depth=(co+1)/2;
    c.el.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) scale("+sx.toFixed(4)+","+sy.toFixed(4)+")";
-   c.el.style.opacity=(f>.02?1:.45+.45*depth).toFixed(3);
+   c.el.style.opacity=(f>.02?1:.6+.4*depth).toFixed(3);
    c.el.style.zIndex=Math.round(depth*100);
    c.el.style.setProperty("--f",f.toFixed(3));
    c.ic.style.transform="scale("+(q/sx).toFixed(3)+","+(q/sy).toFixed(3)+")";
