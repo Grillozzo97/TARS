@@ -16,9 +16,23 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="holo.css">
 <link rel="stylesheet" href="calendario.css">
+<link rel="stylesheet" href="accesso.css">
+<script>try{if(!localStorage.getItem("boto-accesso"))document.documentElement.classList.add("chiuso")}catch(e){}</script>
 </head>
 <body>
 <canvas class="bg" id="bgc" aria-hidden="true"></canvas>
+<section id="accesso" role="dialog" aria-modal="true" aria-labelledby="ach" hidden><div>
+<h2 id="ach">BOTO</h2>
+<p>Accedi con il tuo account Google per ritrovare i tuoi dati su qualunque dispositivo.</p>
+<button class="main" id="acgo" type="button">Accedi con Google</button>
+<p id="acmsg" role="status"></p>
+<details id="accfg"><summary>Prima configurazione</summary>
+<label for="accid">ID client di Google</label><input id="accid" placeholder="…apps.googleusercontent.com" autocomplete="off">
+<p class="hint">Si crea una volta sola: <a href="https://github.com/Grillozzo97/TARS/blob/main/google/ACCESSO.md" target="_blank" rel="noopener">come ottenerlo</a>.</p></details>
+<button id="acguest" type="button">Entra senza accesso</button>
+<p class="hint">Senza accesso BOTO parte vuoto e ciò che scrivi resta solo in questo browser.</p>
+</div></section>
+<button id="acpill" type="button" hidden></button>
 <main>
 <div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="dbtn" type="button" aria-label="Diario e appunti">📝</button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Generatore musicale">🎵</button><button id="mute" type="button"></button></div>
 <section id="look" hidden>
@@ -200,8 +214,14 @@
 <div class="row"><button class="main calsync" type="button">↻ Sincronizza</button><button id="calunlink" type="button">Scollega</button></div></div>
 <div class="f2"><div><label for="remT">Avviso turni</label><select id="remT"><option value="720,60">12 ore e 1 ora prima</option><option value="1440,60">Il giorno prima e 1 ora prima</option><option value="60">1 ora prima</option><option value="30">30 minuti prima</option><option value="default">Come impostato in Google Calendar</option><option value="">Nessuno</option></select></div><div><label for="remA">Avviso appuntamenti</label><select id="remA"><option value="720,60">12 ore e 1 ora prima</option><option value="1440,60">Il giorno prima e 1 ora prima</option><option value="60">1 ora prima</option><option value="30">30 minuti prima</option><option value="default">Come impostato in Google Calendar</option><option value="">Nessuno</option></select></div></div>
 <p style="color:var(--muted);font-size:.85rem">Gli avvisi li manda Google Calendar e valgono per gli eventi creati da qui in avanti.</p>
+<label>I tuoi dati su ogni dispositivo</label>
+<div id="acin"><p>Adesso i dati restano solo in questo browser. Con l'accesso Google li ritrovi ovunque.</p><div class="row"><button class="main" id="acopen" type="button">Accedi con Google</button></div></div>
+<div id="acsi" hidden><p>Accesso con <b id="acwho"></b>. <span id="acst" role="status"></span></p>
+<label class="chk"><input type="checkbox" id="ackeys"> Porta anche le chiavi segrete (Gemini, Claude, collegamento al Foglio)</label>
+<p style="color:var(--muted);font-size:.85rem">I dati stanno in una cartella nascosta del tuo Google Drive, leggibile solo da BOTO con il tuo account.</p>
+<div class="row"><button class="main" id="acnow" type="button">↻ Sincronizza i dati</button><button id="acout" type="button">Esci e svuota questo dispositivo</button></div></div>
 <label>Backup</label>
-<p>Gli altri dati restano solo in questo browser. Scarica un backup ogni tanto, e usalo per spostare tutto su un altro dispositivo.</p>
+<p>Una copia in un file, da conservare dove vuoi.</p>
 <div class="row"><button class="main" id="bkex" type="button">Esporta backup (JSON)</button><button id="bkim" type="button">Importa backup</button></div>
 <input type="file" id="bkf" accept="application/json,.json" hidden>
 <p style="color:var(--muted);font-size:.85rem">Il backup comprende attività, agenda e anche le impostazioni dell'app (aspetto, musica, vault Obsidian, link Finanze). Importarlo sostituisce i dati attuali.</p>
@@ -242,6 +262,7 @@
 <script src="chat.js"></script>
 <script src="boto-ai.js"></script>
 <script src="google.js"></script>
+<script src="accesso.js"></script>
 <script src="musica.js"></script>
 <script type="module" src="mascot.js"></script>
 </body>
