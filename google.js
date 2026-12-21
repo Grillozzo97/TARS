@@ -4,7 +4,7 @@
 // - La finestra di Google si apre solo in risposta a un tocco, altrimenti il browser la blocca (errore con e.tap=1).
 // - L'ID client non è un segreto: identifica l'app, i dati si vedono solo entrando con il proprio account.
 window.GAuth=(function(){
- var DEF=""; // ID client predefinito: se compilato, un dispositivo nuovo non deve incollarlo
+ var DEF="196555394358-ktg3am5ubg64711llu033mf9q5fipmn3.apps.googleusercontent.com"; // ID client predefinito: se compilato, un dispositivo nuovo non deve incollarlo
  var K="tars-google",TK="tars-google-token",C={cid:"",mail:"",sc:[],later:0},tok=null,busy=null,want=[],gisP=null;
  try{Object.assign(C,JSON.parse(store(K)||"{}"))}catch(e){}
  try{tok=JSON.parse(store(TK)||"null")}catch(e){}

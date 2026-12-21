@@ -19,7 +19,9 @@ Il sito e il codice sono **pubblici**: chiunque può aprire il link. La schermat
 2. Nello stesso progetto Google: **API e servizi → Libreria → Google Drive API → Abilita**.
 3. Nella schermata d'ingresso apri **Prima configurazione**, incolla l'ID client e premi **Accedi con Google**. Lascia spuntate le caselle.
 
-L'ID client non è un segreto. Scritto nella costante `DEF` di `google.js`, evita di incollarlo su ogni nuovo dispositivo.
+L'ID client di questo BOTO è già scritto nel codice (costante `DEF` di `google.js`): non è un segreto e sui nuovi dispositivi basta premere **Accedi con Google**.
+
+Se il progetto Google è «Esterno» in modalità **Test**: entrano solo gli utenti di test elencati, Google mostra l'avviso «app non verificata» e l'autorizzazione scade dopo **7 giorni** (poi va confermata di nuovo). Con **Google Auth Platform → Pubblico → Pubblica app** la scadenza sparisce; resta l'avviso. In quel caso chiunque può accedere, ma ognuno vede solo i dati del proprio account.
 
 ## Come funziona
 
