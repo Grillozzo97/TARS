@@ -37,7 +37,7 @@
 </div></section>
 <button id="acpill" type="button" hidden></button>
 <main>
-<div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="dbtn" type="button" aria-label="Diario e appunti">📝</button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Generatore musicale">🎵</button><button id="mute" type="button"></button></div>
+<div class="top"><button id="abtn" type="button" aria-label="Attività e dati">✅<b id="abadge"></b></button><button id="dbtn" type="button" aria-label="Diario e appunti">📝</button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Generatore musicale">🎵</button><button id="mute" type="button"></button></div>
 <section id="look" hidden>
 <div class="row" style="margin:0"><button class="main" id="lclose" type="button">Chiudi</button><button id="lreset" type="button">Ripristina</button></div>
 <label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="particelle">Rete di particelle</option><option value="aurora">Aurora</option></select>
@@ -78,7 +78,8 @@
 <details id="chat"><summary>Parla con <span class="bname">BOTO</span></summary>
 <div class="two"><div><label for="serio">Serietà <span id="sv"></span>%</label><input type="range" id="serio" min="0" max="100"></div><div><label for="umor">Umorismo <span id="uv"></span>%</label><input type="range" id="umor" min="0" max="100"></div></div>
 <ul class="clog" id="clog"></ul>
-<form id="cform" class="row" autocomplete="off"><input id="cin" placeholder="Scrivi qualcosa…" enterkeyhint="send" aria-label="Messaggio" style="flex:1;width:auto"><button class="main" type="submit">Invia</button></form>
+<form id="cform" class="row" autocomplete="off"><input id="cin" placeholder="Scrivi qualcosa…" enterkeyhint="send" aria-label="Messaggio"><button type="button" id="cpic" aria-label="Allega foto o screenshot">📷</button><input type="file" id="cfile" accept="image/*" multiple hidden><button class="main" type="submit">Invia</button></form>
+<div id="cimgs" hidden></div>
 <details id="aiset"><summary>Intelligenza artificiale <span id="aistate" class="aistate"></span></summary>
 <label for="aimode">Chi risponde</label>
 <select id="aimode"><option value="off">Risposte locali (senza internet, gratis)</option><option value="gkey">Gemini gratis, chiave su questo dispositivo</option><option value="gproxy">Gemini gratis tramite il mio proxy</option><option value="proxy">Claude tramite il mio proxy (a pagamento)</option><option value="key">Claude con chiave su questo dispositivo (a pagamento)</option></select>
@@ -179,7 +180,7 @@
 <label for="furl">Il tuo foglio dei conti</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/..." autocomplete="off">
 <div class="row"><button id="fopen" type="button">Apri il foglio</button><button id="fincsv" type="button">Esporta CSV</button></div>
 <p class="lmsg" id="fmsg" role="status"></p>
-<p style="color:var(--muted);font-size:.85rem">I dati non finiscono nel codice pubblico: senza accesso Google restano in questo browser, con l'accesso i movimenti seguono anche sugli altri dispositivi tramite il tuo Drive. Link e chiave viaggiano solo se lo scegli in 📅 → Dati. Se l'intelligenza artificiale è attiva e le chiedi un'analisi delle spese, i movimenti del mese vengono inviati a Gemini o Claude; «12 € benzina» e «quanto ho speso» invece li gestisce il telefono.</p>
+<p style="color:var(--muted);font-size:.85rem">I dati non finiscono nel codice pubblico: senza accesso Google restano in questo browser, con l'accesso i movimenti seguono anche sugli altri dispositivi tramite il tuo Drive. Link e chiave viaggiano solo se lo scegli in ✅ → Dati. Se l'intelligenza artificiale è attiva e le chiedi un'analisi delle spese, i movimenti del mese vengono inviati a Gemini o Claude; «12 € benzina» e «quanto ho speso» invece li gestisce il telefono.</p>
 </div>
 <p class="lmsg" id="finsync" role="status"></p></section>
 <section id="idee" hidden><button class="back" type="button">Torna alla home</button>
@@ -246,36 +247,53 @@
 <table class="abgrid" id="abgrid"></table>
 <div id="abmwrap" hidden><h2>Umore, ultimi 28 giorni</h2><svg id="abmonth" viewBox="0 0 320 112" role="group" aria-label="Andamento dell'umore negli ultimi 28 giorni"></svg><p class="lmsg" id="abmavg"></p></div>
 </section>
+<section id="cal" hidden><button class="back" type="button">Torna alla home</button>
+<div class="calst"><span id="calst" role="status"></span><button type="button" class="calsync">↻ Sincronizza</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-cv="w">Settimana</button><button type="button" role="tab" data-cv="m">Mese</button><button type="button" role="tab" data-cv="t">Turni</button><button type="button" id="caltalk" aria-label="Vai alla chat con BOTO">💬</button></div>
+<div id="cv-w">
+<div class="calbar"><button type="button" data-wv="-1" aria-label="Settimana precedente">◀</button><span id="calwn"></span><button type="button" data-wv="1" aria-label="Settimana successiva">▶</button><button type="button" data-wv="0">Oggi</button></div>
+<p class="calsum" id="calsum" role="status"></p>
+<div class="calleg" aria-label="Legenda"><span style="--k:#4d8dff">Turni</span><span style="--k:#3ddc84">Cene e uscite</span><span style="--k:#ffd23f">Compleanni</span><span style="--k:#a66bff">Altro</span></div>
+<div id="calweek"></div>
+</div>
+<div id="cv-m" hidden>
+<div class="calbar"><button type="button" data-mv="-1" aria-label="Mese precedente">◀</button><span class="calmn"></span><button type="button" data-mv="1" aria-label="Mese successivo">▶</button><button type="button" class="calnow">Oggi</button></div>
+<p class="calsum" id="calmsum" role="status"></p>
+<div class="calleg" aria-label="Legenda"><span style="--k:#4d8dff">Turni</span><span style="--k:#3ddc84">Cene e uscite</span><span style="--k:#ffd23f">Compleanni</span><span style="--k:#a66bff">Altro</span></div>
+<div class="cg" id="aggrid"></div>
+<h2 id="agh"></h2>
+<ul class="it" id="agl"></ul>
+<details><summary id="calalln"></summary><div id="calall"></div></details>
+</div>
+<div id="cv-t" hidden>
+<div class="calbar"><button type="button" data-mv="-1" aria-label="Mese precedente">◀</button><span class="calmn"></span><button type="button" data-mv="1" aria-label="Mese successivo">▶</button><button type="button" class="calnow">Oggi</button></div>
+<div class="tupre" id="tupre"></div>
+<p class="calhint" id="tuhint">Scegli un tipo di turno, poi tocca i giorni.</p>
+<div class="cg" id="tugrid"></div>
+<div class="stats" id="tust"></div>
+<ul class="it" id="tuby"></ul>
+<details><summary>Tipi di turno e orari</summary><div id="tued"></div><div class="row"><button type="button" id="tuadd">Aggiungi tipo</button></div><p>Senza orari il turno vale tutto il giorno e non conta ore (es. Ferie). Le ore si contano nel mese in cui il turno inizia.</p></details>
+</div>
+<div class="row"><button class="main" id="calnew" type="button">+ Nuovo evento</button></div>
+<div id="calform" hidden><h2 id="agfh">Nuovo evento</h2>
+<div class="f2"><div><label for="agk">Tipo</label><select id="agk"><option value="u">Cena o uscita</option><option value="t">Turno di lavoro</option><option value="b">Compleanno</option><option value="a">Altro</option></select></div><div><label for="agd1">Giorno</label><input type="date" id="agd1"></div></div>
+<div class="tupre" id="agpre" hidden></div>
+<label for="agx">Titolo</label><input id="agx" placeholder="Es. Cena con Marco" enterkeyhint="done">
+<p class="calhint" id="agbd" hidden>Dura tutto il giorno e si ripete ogni anno.</p>
+<div class="f2" id="agtr"><div><label for="agtm">Inizio</label><input type="time" id="agtm"></div><div><label for="agte">Fine</label><input type="time" id="agte"></div></div>
+<label for="agloc">Luogo (facoltativo)</label><input id="agloc">
+<div class="row"><button class="main" id="agadd" type="button">Aggiungi</button><button id="agcancel" type="button">Annulla</button></div></div>
+<p class="lmsg" id="calmsg" role="status"></p>
+<div id="calprop" hidden><h2 id="cpt"></h2><ul class="it" id="cpl"></ul><div class="row"><button class="main" id="cpsave" type="button"></button><button id="cpno" type="button">Scarta</button></div></div>
+<div id="calchat"><p class="calhint">Scrivi o detta: «aggiungimi una cena con Marco venerdì alle 20». Con 📷 mandi lo screenshot dei turni: li leggo e te li mostro prima di salvarli.</p></div>
+</section>
 <section id="agd" hidden><button class="agback" type="button">Torna alla home</button>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="ag">Agenda</button><button type="button" role="tab" data-tab="tu">Turni</button><button type="button" role="tab" data-tab="bk">Dati</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="bk">Dati</button></div>
 <div id="tab-tk">
 <label for="tkt">Nuova attività</label><input id="tkt" placeholder="Es. Rinnovare iscrizione all'Ordine" enterkeyhint="done">
 <div class="f2"><div><label for="tkd">Scadenza</label><input type="date" id="tkd"></div><div><label for="tkp">Priorità</label><select id="tkp"><option value="2">Alta</option><option value="1" selected>Media</option><option value="0">Bassa</option></select></div><div><label for="tkc">Ambito</label><select id="tkc"><option>Lavoro</option><option>Personale</option><option>Studio</option></select></div></div>
 <div class="row"><button class="main" id="tkadd" type="button">Aggiungi</button><select id="tkf" aria-label="Filtro" style="width:auto;flex:1"><option value="open">Da fare</option><option value="all">Tutte</option><option value="done">Completate</option></select></div>
 <ul class="it" id="tkl"></ul>
-</div>
-<div id="tab-ag" hidden>
-<div class="calst"><span id="calst" role="status"></span><button type="button" class="calsync">↻ Sincronizza</button></div>
-<div class="calbar"><button type="button" data-mv="-1" aria-label="Mese precedente">◀</button><span class="calmn"></span><button type="button" data-mv="1" aria-label="Mese successivo">▶</button><button type="button" class="calnow">Oggi</button></div>
-<div class="cg" id="aggrid"></div>
-<p id="agh" style="margin:14px 0 0;font-weight:700"></p>
-<ul class="it" id="agl"></ul>
-<label for="agx" id="agfh">Nuovo evento</label><input id="agx" placeholder="Es. Dentista" enterkeyhint="done">
-<div class="f2"><div><label for="agd1">Giorno</label><input type="date" id="agd1"></div><div><label for="agk">Tipo</label><select id="agk"><option value="a">Appuntamento</option><option value="t">Turno</option></select></div></div>
-<div class="f2"><div><label for="agtm">Inizio</label><input type="time" id="agtm"></div><div><label for="agte">Fine</label><input type="time" id="agte"></div></div>
-<label for="agloc">Luogo (facoltativo)</label><input id="agloc">
-<div class="row"><button class="main" id="agadd" type="button">Aggiungi</button><button id="agcancel" type="button" hidden>Annulla</button></div>
-<p style="color:var(--muted);font-size:.85rem">Senza orario dura tutto il giorno. Puoi anche dirlo a BOTO: «segna dentista giovedì alle 15».</p>
-</div>
-<div id="tab-tu" hidden>
-<div class="calst"><span id="calst2" role="status"></span><button type="button" class="calsync">↻ Sincronizza</button></div>
-<div class="calbar"><button type="button" data-mv="-1" aria-label="Mese precedente">◀</button><span class="calmn"></span><button type="button" data-mv="1" aria-label="Mese successivo">▶</button><button type="button" class="calnow">Oggi</button></div>
-<div class="tupre" id="tupre"></div>
-<p id="tuhint" style="color:var(--muted);font-size:.85rem;margin:8px 0 0">Scegli un tipo di turno, poi tocca i giorni.</p>
-<div class="cg" id="tugrid"></div>
-<div class="stats" id="tust"></div>
-<ul class="it" id="tuby"></ul>
-<details><summary>Tipi di turno e orari</summary><div id="tued"></div><div class="row"><button type="button" id="tuadd">Aggiungi tipo</button></div><p>Senza orari il turno vale tutto il giorno e non conta ore (es. Ferie). Le ore si contano nel mese in cui il turno inizia.</p></details>
 </div>
 <div id="tab-bk" hidden>
 <label>I tuoi dati su ogni dispositivo</label>

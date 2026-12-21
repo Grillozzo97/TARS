@@ -13,7 +13,7 @@
    var mic=$("dmic");if(mic)mic.click();else $("cin").focus();
    if(window.BotoSay)BotoSay((mic?"Ti ascolto: parla pure.":"Scrivi pure.")+" Finisce tutto nel diario, finché non dici «fine».")},
   spesa:function(){sec("fin")},
-  turni:function(){store("tars-tab","ag");agOpen()},
+  turni:function(){sec("cal")},
   umore:function(){sec("abit")},
   condividi:function(){
    var u=p.get("c_url")||"",t=[p.get("c_titolo"),p.get("c_testo"),u].filter(function(x,i,a){return x&&a.indexOf(x)===i&&!a.some(function(y,j){return j!==i&&y&&y!==x&&y.indexOf(x)>=0})}).join("\n");

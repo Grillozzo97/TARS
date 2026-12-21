@@ -29,20 +29,25 @@ Se il progetto è «Esterno» in modalità **Test**, Google fa scadere l'autoriz
 
 ## Nell'app
 
-1. Nella scheda all'ingresso (o in 📅 → **Dati**) incolla l'ID client → **Collega** → scegli l'account e lascia spuntati i permessi del calendario. Quello di YouTube è facoltativo.
+1. Nella scheda all'ingresso (o in ✅ → **Dati**) incolla l'ID client → **Collega** → scegli l'account e lascia spuntati i permessi del calendario. Quello di YouTube è facoltativo.
 2. BOTO usa il calendario «Turni», se esiste già; altrimenti lo crea. Gli appuntamenti vanno nel calendario principale. Entrambi si possono cambiare in **Dati**.
 3. **Sul telefono**: app Google Calendar → menu ☰ → controlla che «Turni» sia spuntato, e in **Impostazioni → Turni** che la **sincronizzazione** sia attiva. Senza questo passaggio gli avvisi dei turni non arrivano.
 
 ## Uso
 
-- **Turni**: scegli il tipo (Mattina, Notte, Guardia…) e tocca i giorni del mese. Ritoccando un giorno il turno si toglie. Gli orari predefiniti si cambiano in «Tipi di turno e orari».
-- **A BOTO**, scritto o a voce: «domani guardia 8-20», «guardia il 3, 7 e 12 gennaio», «segna dentista giovedì alle 15», «che turni ho questa settimana», «quante ore questo mese», «briefing».
-- Con l'IA attiva puoi anche incollare i turni del mese intero o chiedere di spostare un appuntamento.
+Tutto sta nella scheda **Calendario** del carosello.
+
+- **Settimana**: riassunto breve e impegni giorno per giorno. Tocca un evento per modificarlo, **+** per aggiungerne uno.
+- **Mese**: griglia, elenco completo e mesi successivi con ▶.
+- **Turni**: scegli il tipo (Mattina, Notte, Guardia…) e tocca i giorni. Ritoccando un giorno il turno si toglie. Qui trovi il conteggio delle ore.
+- **Colori**: turni blu, cene e uscite verde, compleanni giallo, il resto viola. Gli eventi creati da BOTO hanno lo stesso colore anche in Google Calendar (gli «altri» tengono quello del calendario).
+- **Chat con BOTO**, scritta o a voce: «aggiungimi una cena con Marco venerdì alle 20», «domani guardia 8-20», «guardia il 3, 7 e 12 gennaio», «segna compleanno di Anna il 14 febbraio», «riassunto della settimana», «quante ore questo mese».
+- **Screenshot dei turni**: 📷 nella chat → scegli l'immagine → Invia. BOTO mostra i turni letti; puoi correggerli lì o scrivendogli. Vanno in calendario solo quando tocchi **Salva**. Serve Gemini o Claude attivo.
 
 ## Cose da sapere
 
 - L'accesso di Google dura **un'ora**: poi serve un tocco su **Sincronizza** (la finestra di Google di solito si chiude da sola). Intanto vedi l'ultima copia scaricata e le modifiche restano in coda, con il bordo tratteggiato.
 - Gli avvisi valgono per gli eventi creati da TARS dopo averli impostati.
-- Eliminare o spostare un evento ricorrente da TARS tocca solo quella data.
+- Eliminare o spostare un evento ricorrente da TARS tocca solo quella data. Fanno eccezione i compleanni creati da BOTO, che cambiano per tutti gli anni.
 - I permessi richiesti: leggere e modificare gli eventi, vedere l'elenco dei calendari, creare il calendario «Turni» e, facoltativo, leggere le playlist di YouTube.
-- Con l'IA attiva, i titoli degli eventi che chiedi a BOTO vengono inviati a Gemini o a Claude. Con Gemini gratuito Google può usarli per migliorare i suoi prodotti: **niente nomi di pazienti nei titoli**.
+- Con l'IA attiva, i titoli degli eventi che chiedi a BOTO vengono inviati a Gemini o a Claude. Con Gemini gratuito Google può usarli per migliorare i suoi prodotti: **niente nomi di pazienti nei titoli**. Vale anche per le immagini: se il foglio turni contiene i nomi dei colleghi, ritaglia solo la tua riga.

@@ -21,7 +21,7 @@ window.Briefing=(function(){
  function text(){var l=lines();return greet()+". "+l.slice(0,3).map(function(x){return x[1]}).join(". ")+"."}
  function show(){box.hidden=false;draw();store(K,Cal.today())}
  $("brx").onclick=function(){box.hidden=true};
- $("bra").onclick=function(){agOpen();G.tab("ag")};
+ $("bra").onclick=function(){Cal.open("w")};
  $("brs").onclick=function(){var b=this;b.disabled=true;Cal.sync().then(function(){if(window.BotoSay)BotoSay("Calendario aggiornato.")},function(e){if(window.BotoSay)BotoSay(e.message)}).then(function(){b.disabled=false;draw()})};
  document.addEventListener("cal:change",draw);
  (window.BotoCmd=window.BotoCmd||[]).push(function(t){if(!/^(boto[ ,]+)?(fammi |dammi |dimmi )?(il |un )?(briefing|punto della giornata|riepilogo (di oggi|della giornata))( del mattino| di oggi)?[.!?]*$/i.test(t.trim()))return null;show();return text()});

@@ -12,14 +12,14 @@ var G=(function(){
  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
  function say(t){$("agmsg").textContent=t}
  var PC=["#00b8d9","#ffd23f","#ff2e93"];
- function badge(){var t=today(),n=D.tasks.filter(function(x){return !x.done&&x.due&&x.due<=t}).length;$("abadge").textContent=n?n:"";$("abtn").setAttribute("aria-label","Agenda e attività"+(n?", "+n+" in scadenza":""))}
+ function badge(){var t=today(),n=D.tasks.filter(function(x){return !x.done&&x.due&&x.due<=t}).length;$("abadge").textContent=n?n:"";$("abtn").setAttribute("aria-label","Attività e dati"+(n?", "+n+" in scadenza":""))}
  function rTasks(){
   var f=$("tkf").value,t=today(),l=D.tasks.filter(function(x){return f==="all"||(f==="done")===!!x.done});
   l.sort(function(a,b){return (a.done-b.done)||((a.due||"9")<(b.due||"9")?-1:(a.due||"9")>(b.due||"9")?1:0)||(b.p-a.p)});
   $("tkl").innerHTML=l.length?l.map(function(x){var late=!x.done&&x.due&&x.due<t;
    return '<li class="'+(x.done?"done ":"")+(late?"late":"")+'" data-id="'+x.id+'"><input type="checkbox" '+(x.done?"checked":"")+' aria-label="Completata"><div class="tx"><span><i class="pr" style="background:'+PC[x.p]+'"></i>'+esc(x.t)+'</span><small>'+esc(x.c||"")+(x.due?" · "+(late?"scaduta ":"")+nice(x.due):"")+'</small></div><button type="button" data-del aria-label="Elimina">✕</button></li>'}).join(""):'<li style="color:var(--muted)">Nessuna attività qui.</li>';
  }
- function tab(n){document.querySelectorAll("#agd [data-tab]").forEach(function(b){var on=b.dataset.tab===n;b.setAttribute("aria-selected",on);$("tab-"+b.dataset.tab).hidden=!on});store("tars-tab",n);say("");if(n==="tk")rTasks();else Cal.show()}
+ function tab(n){if(!$("tab-"+n))n="tk";document.querySelectorAll("#agd [data-tab]").forEach(function(b){var on=b.dataset.tab===n;b.setAttribute("aria-selected",on);$("tab-"+b.dataset.tab).hidden=!on});store("tars-tab",n);say("");if(n==="tk")rTasks();else Cal.show()}
  document.querySelectorAll("#agd [data-tab]").forEach(function(b){b.onclick=function(){tab(b.dataset.tab)}});
  function addT(){var t=$("tkt").value.trim();if(!t){say("Scrivi l'attività.");return}D.tasks.push({id:uid(),t:t,due:$("tkd").value,p:+$("tkp").value,c:$("tkc").value,done:false});save();$("tkt").value="";$("tkd").value="";rTasks();seq(OK);say("Attività aggiunta.")}
  $("tkadd").onclick=addT;$("tkt").onkeydown=function(e){if(e.key==="Enter")addT()};$("tkf").onchange=rTasks;
@@ -43,7 +43,7 @@ var G=(function(){
   toggle:function(id){var x=D.tasks.find(function(k){return k.id===id});if(x){x.done=!x.done;if(x.done)seq(OK);save()}}};
 })();
 // Apertura e chiusura autonome: non dipende dall'elenco VIEWS dello script principale.
-function agOpen(){seq([[523,0,.1]]);["look","music","diario"].concat(VIEWS).forEach(function(v){var e=$(v);if(e)e.hidden=true});home.hidden=true;$("agd").hidden=false;$("title").textContent="Agenda e attività";$("sub").textContent="Turni, appuntamenti e scadenze.";G.show()}
+function agOpen(){seq([[523,0,.1]]);["look","music","diario"].concat(VIEWS).forEach(function(v){var e=$(v);if(e)e.hidden=true});home.hidden=true;$("agd").hidden=false;$("title").textContent="Attività e dati";$("sub").textContent="Cose da fare, accesso Google e backup.";G.show()}
 function agClose(){seq([[330,0,.1]]);$("agd").hidden=true;home.hidden=false;if(typeof tarsHome==="function")tarsHome();$("title").textContent=greet();$("sub").textContent="Scorri le schede e scegli un ambito."}
 $("abtn").onclick=function(){if($("agd").hidden)agOpen();else agClose()};
 document.querySelector("#agd .agback").onclick=agClose;

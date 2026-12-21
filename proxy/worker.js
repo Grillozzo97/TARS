@@ -37,7 +37,7 @@ export default {
       const gen = /^models\/gemini-[\w.-]+:generateContent$/.test(path);
       if (!gen && !/^models\?pageSize=\d+$/.test(path)) return out(400, "Richiesta Gemini non ammessa");
       const g = gen && body.body ? body.body : null;
-      if (g) g.generationConfig = { ...(g.generationConfig || {}), maxOutputTokens: Math.min(Number(g.generationConfig?.maxOutputTokens) || 1000, 4000) };
+      if (g) g.generationConfig = { ...(g.generationConfig || {}), maxOutputTokens: Math.min(Number(g.generationConfig?.maxOutputTokens) || 1000, 8000) };
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/" + path, {
         method: g ? "POST" : "GET",
         headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
@@ -46,7 +46,7 @@ export default {
       return new Response(r.body, { status: r.status, headers: { ...cors, "content-type": "application/json" } });
     }
     if (!MODELS.includes(body.model)) return out(400, "Modello non ammesso");
-    body.max_tokens = Math.min(Number(body.max_tokens) || 1000, 4000);
+    body.max_tokens = Math.min(Number(body.max_tokens) || 1000, 8000);
 
     const beta = (req.headers.get("anthropic-beta") || "").split(",").map(s => s.trim()).filter(b => BETAS.includes(b));
     const headers = {
