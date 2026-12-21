@@ -9,7 +9,7 @@ mb.onclick=function(){muted=!muted;try{localStorage.setItem("muted",muted?"1":"0
 var home=document.getElementById("home"),panel=document.getElementById("panel"),msg=document.getElementById("msg");
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function $(i){return document.getElementById(i)}
-var VIEWS=["panel","phil","fin","idee","sport","musica"],INFO={idee:["Idee","Annotala prima che scappi."],sport:["Attività fisica","Registra il tuo allenamento."],musica:["Musica","Le tue canzoni e playlist di YouTube."],panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Il tuo foglio dei conti."]};
+var VIEWS=["panel","phil","fin","idee","sport","musica"],INFO={idee:["Idee","Annotala prima che scappi."],sport:["Attività fisica","Registra il tuo allenamento."],musica:["Musica","Le tue canzoni e playlist di YouTube."],panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Spese, entrate e budget."]};
 // Apre una sezione (prima si chiamava open() e copriva window.open)
 function openSec(s){
  if(!s.on){$("sub").textContent=s.n+" arriverà presto.";return}
