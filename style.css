@@ -57,9 +57,9 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px 
 input[type=range]{accent-color:var(--accent);padding:0}
 .chk{display:inline-flex;align-items:center;gap:6px;margin:6px 12px 0 0;font-weight:600}
 .chk input{width:auto}
-#phil,#fin,#music,#look{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px}
-#phil[hidden],#fin[hidden],#music[hidden],#look[hidden]{display:none}
-#panel,#phil,#fin,#music,#look{box-shadow:0 0 24px rgba(139,61,255,.35)}
+#phil,#fin,#music,#look,#idee,#sport,#canto{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px}
+#phil[hidden],#fin[hidden],#music[hidden],#look[hidden],#idee[hidden],#sport[hidden],#canto[hidden]{display:none}
+#panel,#phil,#fin,#music,#look,#idee,#sport,#canto{box-shadow:0 0 24px rgba(139,61,255,.35)}
 #qt{font-size:1.35rem;line-height:1.4;font-style:italic;margin:20px 0 8px;text-shadow:0 0 10px rgba(255,46,147,.5)}
 #qa{color:var(--muted);margin:0}
 .fade{animation:fadein .6s}
@@ -110,3 +110,7 @@ input[type=range]{accent-color:var(--accent);padding:0}
 input[type=color]{width:64px;height:40px;padding:2px}
 #look,#music{max-height:72vh;overflow:auto}
 @media (prefers-reduced-motion:reduce){.gl,.wv,.dash,.sway,.fly,.wing,.cl,.sun-pulsa,.sun-sale,.tars.walk .tc,.tars.walk .tb{animation:none}}
+.two{display:flex;gap:8px}.two>div{flex:1;min-width:0}
+.stats{display:flex;gap:8px;margin-top:14px}.stats div{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:.8rem;color:var(--muted)}.stats b{display:block;font-size:1.3rem;color:var(--ink)}
+.log{list-style:none;padding:0;margin:10px 0 0}.log li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink)}.log li span{flex:1;min-width:0;overflow-wrap:anywhere}.log small{display:block;color:var(--muted)}.log button{padding:4px 9px;font-size:.85rem}
+.lmsg{min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem}
