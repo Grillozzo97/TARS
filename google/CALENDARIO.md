@@ -1,5 +1,7 @@
 # Collegare BOTO al tuo Google (Calendario e YouTube)
 
+> L'ingresso con Google e i dati su ogni dispositivo sono spiegati in [ACCESSO.md](ACCESSO.md): qui restano i dettagli del calendario.
+
 Si inserisce **un solo ID client, una volta per dispositivo**, nella scheda «Collega il tuo Google» che BOTO mostra all'ingresso. L'ID non è una password: chi apre il link di BOTO senza il tuo account Google trova l'app vuota.
 
 Google Calendar è l'unico archivio di turni e appuntamenti: BOTO li legge, li crea e conta le ore, **gli avvisi li manda l'app Google Calendar** del telefono, anche con TARS chiusa.

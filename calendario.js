@@ -75,7 +75,7 @@ window.Cal=(function(){
 
  // --- accesso a Google ---
  function valid(){return GAuth.valid(SCOPES)}
- function auth(first){return !first&&!S.on?Promise.reject(new Error("Google Calendar non è collegato.")):GAuth.get(SCOPES,first?[YT]:[])}
+ function auth(first){return !first&&!S.on?Promise.reject(new Error("Google Calendar non è collegato.")):GAuth.get(SCOPES,first&&!valid()?[YT]:[])}
  function api(path,q,method,body){var u=API+path+(q?"?"+new URLSearchParams(q):"");
   return GAuth.get(SCOPES).then(function(tk){return fetch(u,{method:method||"GET",headers:Object.assign({Authorization:"Bearer "+tk},body?{"content-type":"application/json"}:{}),body:body?JSON.stringify(body):undefined})}).then(function(r){
    return r.text().then(function(t){var j;try{j=JSON.parse(t)}catch(e){j=null}

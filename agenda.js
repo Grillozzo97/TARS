@@ -29,14 +29,14 @@ var G=(function(){
   if(e.target.type==="checkbox"){x.done=e.target.checked;if(x.done)seq(OK);save();re()}}
  $("tkl").onclick=function(e){listClick(e,rTasks)};
  $("bkex").onclick=function(){var o={app:"TARS",version:1,exported:new Date().toISOString(),data:{}};
-  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!==GAuth.tokenKey)o.data[k]=localStorage.getItem(k)}}catch(e){say("Impossibile leggere i dati del browser.");return}
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!==GAuth.tokenKey&&k!=="boto-accesso")o.data[k]=localStorage.getItem(k)}}catch(e){say("Impossibile leggere i dati del browser.");return}
   var b=new Blob([JSON.stringify(o,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tars-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);say("Backup scaricato.");seq(OK)};
  $("bkim").onclick=function(){$("bkf").value="";$("bkf").click()};
  $("bkf").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var o;try{o=JSON.parse(r.result)}catch(e){say("File non valido: non è un JSON.");return}
   if(!o||o.app!=="TARS"||typeof o.data!=="object"||!o.data){say("Questo file non è un backup di TARS.");return}
   var g,c;try{g=JSON.parse(o.data[K]||"{}")}catch(e){g={}}try{c=JSON.parse(o.data["tars-cal"]||"{}")}catch(e){c={}}
   if(!confirm("Importare il backup del "+(o.exported?new Date(o.exported).toLocaleString("it-IT"):"?")+"? ("+(g.tasks||[]).length+" attività, "+((g.events||[]).length+(c.ev||[]).length+(c.ops||[]).length)+" impegni). I dati attuali verranno sostituiti."))return;
-  try{localStorage.clear();Object.keys(o.data).forEach(function(k){if(typeof o.data[k]==="string")localStorage.setItem(k,o.data[k])})}catch(e){say("Importazione non riuscita: spazio esaurito o accesso negato.");return}
+  try{var keep={};Accesso.keep.forEach(function(k){keep[k]=localStorage.getItem(k)});localStorage.clear();Object.keys(keep).forEach(function(k){if(keep[k]!==null)localStorage.setItem(k,keep[k])});Object.keys(o.data).forEach(function(k){if(keep[k]==null&&typeof o.data[k]==="string")localStorage.setItem(k,o.data[k])})}catch(e){say("Importazione non riuscita: spazio esaurito o accesso negato.");return}
   say("Backup importato. Ricarico l'app…");setTimeout(function(){location.reload()},800)};r.readAsText(f)};
  load();badge();
  return {show:function(){load();tab(store("tars-tab")||"tk")},tab:tab,tasks:function(){return D.tasks},due:function(d){return D.tasks.filter(function(x){return !x.done&&x.due===d})},

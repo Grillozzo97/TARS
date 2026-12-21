@@ -1,0 +1,14 @@
+/* Schermata d'ingresso e stato della sincronizzazione (accesso.js) */
+html.chiuso main{visibility:hidden}
+html.chiuso body{overflow:hidden}
+#accesso{position:fixed;inset:0;z-index:50;display:flex;overflow:auto;padding:24px 16px}
+#accesso[hidden],#acpill[hidden],#acin[hidden],#acsi[hidden]{display:none}
+#accesso>div{width:100%;max-width:380px;margin:auto;padding:28px 22px;text-align:center;background:var(--panel);border:1px solid var(--neon);border-radius:22px;backdrop-filter:blur(10px);box-shadow:0 0 40px color-mix(in srgb,var(--neon) 28%,transparent)}
+#accesso h2{margin:0;font:700 2rem/1.2 Orbitron,system-ui,sans-serif;letter-spacing:.12em;text-shadow:0 0 14px var(--neon),0 0 34px var(--neon2)}
+#accesso p{margin:12px 0 0;line-height:1.45}
+#accesso .hint{font-size:.85rem;color:var(--muted)}
+#accesso button{width:100%;margin-top:20px;padding:13px}
+#acguest{margin-top:22px;font-weight:400}
+#accesso details{text-align:left}#accesso a,#acsi a{color:var(--neon)}
+#acmsg{min-height:1.4em;font-size:.92rem}
+#acpill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:99px;font-size:.85rem;border-color:var(--neon);background:rgba(6,14,30,.94)}

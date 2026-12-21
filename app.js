@@ -2,7 +2,9 @@ var segs=[{id:"panel",n:"Domande cliniche",c:"#a66bff",ic:"✚",on:1},{id:"idee"
 var muted=false,AC=null,PEN=[392,440,523,587,659,784],OK=[[523,0,.1],[659,.1,.1],[784,.2,.2]];
 try{muted=localStorage.getItem("muted")==="1"}catch(e){}
 function seq(a){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();a.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+n[1];o.type="triangle";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+n[2]+.02)})}catch(e){}}
-function greet(){var o=new Date().getHours();return (o<12?"Buongiorno":o<18?"Buon pomeriggio":"Buonasera")+", Andrea"}
+function greet(){var o=new Date().getHours();return (o<12?"Buongiorno":o<18?"Buon pomeriggio":"Buonasera")+(nome()?", "+nome():"")}
+// Nome preso dall'account Google (accesso.js); senza accesso il saluto resta generico
+function nome(){try{return JSON.parse(localStorage.getItem("boto-accesso")||"{}").n||""}catch(e){return ""}}
 var mb=document.getElementById("mute");
 function mset(){mb.textContent=muted?"\uD83D\uDD07":"\uD83D\uDD0A";mb.setAttribute("aria-label",muted?"Attiva i suoni":"Disattiva i suoni")}
 mb.onclick=function(){muted=!muted;try{localStorage.setItem("muted",muted?"1":"0")}catch(e){}mset();seq(OK)};mset();
