@@ -118,6 +118,7 @@ var Diario=(function(){
   $("dnow").onclick=function(){sync()};
   window.addEventListener("online",function(){sync()});
   if(linked()&&Q.length)setTimeout(sync,3000);
+  aiTools();
   // pulsanti nella chat: dettatura nel diario e, se il browser lo consente, microfono
   var f=$("cform"),sb=f.querySelector("button[type=submit]");
   var bd=document.createElement("button");bd.type="button";bd.id="ddict";bd.textContent="📝";bd.setAttribute("aria-label","Dettatura nel diario");bd.setAttribute("aria-pressed","false");
@@ -152,6 +153,15 @@ var Diario=(function(){
  function mode(){var b=$("ddict");if(b){b.setAttribute("aria-pressed",dict);b.title=dict?"Dettatura attiva":"Dettatura"}$("cin").placeholder=dict?"Raccontami: finisce nel diario…":"Scrivi qualcosa…"}
  function toggleDict(){dict=!dict;mode();return dict}
 
+ // strumento per la chat con Claude (boto-ai.js, altra PR): se presente, Claude può salvare e leggere appunti
+ function aiTools(){if(!window.BotoAI||!BotoAI.addTool||aiTools.done)return;aiTools.done=1;
+  BotoAI.addTool({name:"salva_appunto",description:"Salva nel diario personale dell'utente un fatto, pensiero o idea che ha raccontato. Usalo quando chiede di prendere nota, annotare, ricordare, o racconta qualcosa della sua giornata da conservare. Testo in prima persona come l'ha detto lui; aggiungi #tag utili.",
+   input_schema:{type:"object",properties:{testo:{type:"string"},categoria:{type:"string",enum:catNames()}},required:["testo"]},
+   run:function(i){var n=add(i.testo,"boto");if(!n)return "Testo vuoto, nulla salvato.";if(i.categoria&&i.categoria!==n.cat)update(n.id,{cat:i.categoria});return "Salvato nel diario, categoria "+(i.categoria||n.cat)+"."+(linked()?"":" Solo su questo dispositivo.")}});
+  BotoAI.addTool({name:"leggi_appunti",description:"Legge gli appunti del diario dell'utente degli ultimi N giorni, eventualmente di una categoria.",
+   input_schema:{type:"object",properties:{giorni:{type:"integer"},categoria:{type:"string"}}},
+   run:function(i){var lim=day(new Date(Date.now()-((i.giorni||7)-1)*864e5).toISOString());var l=N.filter(function(n){return day(n.at)>=lim&&(!i.categoria||n.cat===i.categoria)});return l.length?l.map(function(n){return day(n.at)+" "+hm(n.at)+" ["+n.cat+"] "+n.text}).join("\n"):"Nessun appunto nel periodo."}})}
+ document.addEventListener("botoai:ready",aiTools);
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
  return {chat:chat,add:add,open:open,toggleDict:toggleDict,isDict:function(){return dict}};
 })();
