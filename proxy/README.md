@@ -21,7 +21,7 @@ Serve a non mettere la chiave API dentro l'app: la chiave resta su Cloudflare, l
    - `GEMINI_API_KEY` (tipo Secret): la chiave gratuita di Google AI Studio (per Gemini)
    - `ANTHROPIC_API_KEY` (tipo Secret): la chiave del punto 1 (solo se usi Claude)
    - `BOTO_PASS` (tipo Secret): una password lunga inventata da te
-   - `ALLOWED_ORIGIN` (tipo Text): l'indirizzo da cui apri l'app, es. `https://grillozzo97.github.io` (senza `/` finale)
+   - `ALLOWED_ORIGIN` (tipo Text): l'indirizzo da cui apri l'app, es. `https://boto-tuonome.pages.dev` (senza `/` finale; se cambi sito aggiornalo, vedi `cloudflare/PRIVATO.md`)
 4. Nell'app: apri **Parla con BOTO > Intelligenza artificiale**, scegli **Gemini gratis tramite il mio proxy** (o **Claude tramite il mio proxy**), incolla l'indirizzo del Worker (es. `https://boto-proxy.<tuo-nome>.workers.dev`) e la password, poi **Prova**.
 
 Il piano gratuito di Cloudflare include 100.000 richieste al giorno: per BOTO basta e avanza.

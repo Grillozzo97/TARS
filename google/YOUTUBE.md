@@ -17,7 +17,7 @@ L'app chiede a Google solo il permesso di **lettura** (`youtube.readonly`). Il t
    - lascia l'app in modalità **Test** e in **Utenti di test** aggiungi il tuo indirizzo Gmail (quello del canale YouTube).
 4. **API e servizi → Credenziali → Crea credenziali → ID client OAuth**:
    - tipo **Applicazione web**;
-   - **Origini JavaScript autorizzate**: l'indirizzo da cui apri l'app, senza `/` finale, es. `https://grillozzo97.github.io`;
+   - **Origini JavaScript autorizzate**: l'indirizzo da cui apri l'app, senza `/` finale, es. `https://boto-tuonome.pages.dev` (se cambi sito aggiungi quello nuovo, vedi `cloudflare/PRIVATO.md`);
    - niente URI di reindirizzamento.
 5. Copia l'**ID client** (finisce con `.apps.googleusercontent.com`).
 
