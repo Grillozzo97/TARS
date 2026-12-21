@@ -11,7 +11,7 @@
  segs.forEach(function(s,i){
   var b=document.createElement("button");b.type="button";b.className="card";b.style.setProperty("--c",s.c);b.dataset.i=i;
   b.setAttribute("role","option");b.setAttribute("aria-label",s.n);
-  b.innerHTML='<span class="ci">'+s.ic+'</span><span class="cn">'+s.n+'</span><span class="cd">'+(DESC[s.id]||"")+'</span><span class="cgo">Apri</span>';
+  b.innerHTML='<span class="ci">'+s.ic+'</span><span class="cn">'+s.n+'</span><span class="cd">'+(DESC[s.id]||s.d||"")+'</span><span class="cgo">Apri</span>';
   box.appendChild(b);cards.push({el:b,ic:b.firstChild});
   var d=document.createElement("i");d.style.setProperty("--c",s.c);dots.appendChild(d);
  });
@@ -33,7 +33,7 @@
  function mark(){cards.forEach(function(c,i){c.el.classList.toggle("on",i===cur);c.el.setAttribute("aria-selected",i===cur);c.el.tabIndex=i===cur?0:-1});
   [].forEach.call(dots.children,function(d,i){d.classList.toggle("on",i===cur)});$("go").textContent="Apri "+segs[cur].n}
  function select(i,dir){if(i===cur)return;var from=cur;cur=i;mark();
-  seq([[PEN[i],0,.16]]);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+  seq([[PEN[i%PEN.length],0,.16]]);try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
   document.dispatchEvent(new CustomEvent("hub:select",{detail:{i:i,seg:segs[i],from:from,dir:dir||1}}))}
  // molla smorzata critica, indipendente dal frame rate
  function tick(t){raf=0;var dt=Math.min(.05,last?(t-last)/1000:.016);last=t;
