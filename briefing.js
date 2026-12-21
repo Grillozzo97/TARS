@@ -11,8 +11,7 @@ window.Briefing=(function(){
   l.push(["✅",(td.length?"In scadenza oggi: "+td.map(function(x){return x.t}).join(", "):"Nessuna attività in scadenza oggi")+(od?" ("+od+(od>1?" scadute":" scaduta")+")":"")]);
   var mon=Cal.plus(d,-((new Date().getDay()+6)%7)),sp=lget("sport").filter(function(x){return x.date>=mon&&x.date<=d}),mi=sp.reduce(function(a,x){return a+x.min},0);
   l.push(["⚡",sp.length?"Allenamenti questa settimana: "+sp.length+" ("+mi+" min)":"Ancora nessun allenamento questa settimana"]);
-  var ex=(window.BriefingExtra||[]).slice();if(window.Abitudini&&Abitudini.stato)ex.push(function(){return Abitudini.stato()});
-  ex.forEach(function(g){var s;try{s=g()}catch(e){}if(typeof s==="string"&&s&&!l.some(function(x){return x[1]===s}))l.push(["•",s])});
+  (window.BriefingExtra||[]).forEach(function(g){var s;try{s=g()}catch(e){}if(typeof s==="string"&&s)l.push(["•",s])});
   return l}
  function quote(){var n=new Date();return Q[Math.floor((n-new Date(n.getFullYear(),0,1))/864e5)%Q.length]} // la stessa per tutto il giorno
  function head(){return new Date().getHours()<13?"Briefing del mattino":"Il punto della giornata"}
