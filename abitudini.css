@@ -1,0 +1,24 @@
+/* Abitudini e umore (abitudini.js) */
+#abit{color-scheme:dark;background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 15%,transparent),0 0 30px color-mix(in srgb,var(--neon) 18%,transparent)}
+#abit[hidden],#abit [hidden]{display:none}
+#abit h2{font-size:1rem;margin:22px 0 8px}
+.abday{display:flex;gap:8px;margin-top:14px}.abday input{flex:1;min-width:0;width:auto}.abday button{padding:10px 12px}.abday button:disabled{opacity:.35;cursor:default}
+.abmood{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.abmood button{padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.abmood span{font-size:1.6rem;line-height:1.1}.abmood small{font-weight:400;font-size:.72rem;color:var(--muted)}
+#abit [aria-pressed="true"]{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 20%,transparent)}.abmood [aria-pressed="true"] small{color:var(--ink)}
+#abnote{margin-top:8px}
+#ablist{margin-top:0}#ablist li{align-items:center}#ablist label{flex:1;display:flex;align-items:center;gap:12px;margin:0;min-height:44px;cursor:pointer;min-width:0}
+#ablist input{width:24px;height:24px;flex:none;accent-color:var(--neon)}#ablist small{font-weight:400}
+.abadd{display:flex;gap:8px;margin-top:12px}.abadd input{flex:1;min-width:0;width:auto}.abadd select{width:auto}
+#abrecap{margin:12px 0 0;line-height:1.5;color:var(--ink)}
+.abgrid{width:100%;border-collapse:collapse;margin-top:14px;font-size:.85rem;table-layout:fixed}
+.abgrid th{font-weight:400;color:var(--muted);padding:4px 0}.abgrid thead th:first-child{width:36%}.abgrid thead th.now{color:var(--ink);font-weight:700}
+.abgrid tbody th{text-align:left;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+.abgrid td{text-align:center;padding:3px 0;font-size:1.05rem;height:32px}
+.abgrid i{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:7px;font-style:normal;font-size:.85rem;font-weight:700;vertical-align:middle}
+.abgrid .ok{background:var(--neon);color:#050914}.abgrid .no{border:1px solid var(--line)}
+.abvh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#abmonth .gr{stroke:var(--line);stroke-width:1}#abmonth .ln{fill:none;stroke:var(--neon);stroke-width:2;stroke-linejoin:round}
+#abmonth .ax{fill:var(--muted);font-size:11px}#abmonth .pt{fill:var(--neon)}#abmonth .hit{fill:transparent}#abmonth g{cursor:pointer;outline:none}
+#abmonth g:hover .pt,#abmonth g:focus-visible .pt{r:6px;fill:var(--ink)}
