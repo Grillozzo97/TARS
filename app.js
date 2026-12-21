@@ -1,4 +1,4 @@
-var segs=[{id:"panel",n:"Domande cliniche",c:"#8b3dff",on:1},{n:"Idee",c:"#ff2e93"},{n:"Attività fisica",c:"#ff7a1a"},{n:"Canto",c:"#00b8d9"},{id:"fin",n:"Finanze",c:"#e6b800",on:1},{id:"phil",n:"Filosofia di vita",c:"#5b3df5",on:1}];
+var segs=[{id:"panel",n:"Domande cliniche",c:"#8b3dff",on:1},{id:"idee",n:"Idee",c:"#ff2e93",on:1},{id:"sport",n:"Attività fisica",c:"#ff7a1a",on:1},{id:"canto",n:"Canto",c:"#00b8d9",on:1},{id:"fin",n:"Finanze",c:"#e6b800",on:1},{id:"phil",n:"Filosofia di vita",c:"#5b3df5",on:1}];
 var svg=document.getElementById("disc"),NS="http://www.w3.org/2000/svg";
 function pt(r,a){a=a*Math.PI/180;return [r*Math.cos(a),r*Math.sin(a)]}
 function mk(t,at,p){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e}
@@ -43,12 +43,13 @@ mb.onclick=function(){muted=!muted;try{localStorage.setItem("muted",muted?"1":"0
 var home=document.getElementById("home"),panel=document.getElementById("panel"),msg=document.getElementById("msg");
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function $(i){return document.getElementById(i)}
-var VIEWS=["panel","phil","fin"],INFO={panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Il tuo foglio dei conti."]};
+var VIEWS=["panel","phil","fin","idee","sport","canto"],INFO={idee:["Idee","Annotala prima che scappi."],sport:["Attività fisica","Registra il tuo allenamento."],canto:["Canto","Registra la tua sessione di canto."],panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Il tuo foglio dei conti."]};
 function open(s){
  if(!s.on){$("sub").textContent=s.n+" arriverà presto.";return}
  home.hidden=true;VIEWS.forEach(function(v){$(v).hidden=v!==s.id});
  $("title").textContent=INFO[s.id][0];$("sub").textContent=INFO[s.id][1];
  if(s.id==="phil")showQ();
+ if(s.id==="idee")setTimeout(function(){$("itxt").focus()},50);
 }
 document.querySelectorAll(".back").forEach(function(b){b.onclick=function(){seq([[330,0,.1]]);VIEWS.forEach(function(v){$(v).hidden=true});home.hidden=false;tarsHome();$("title").textContent=greet();$("sub").textContent="Tocca un segmento del disco."}});
 var Q=[["Conosci te stesso.","Iscrizione del tempio di Delfi"],["So di non sapere.","Socrate"],["Una vita senza ricerca non vale la pena di essere vissuta.","Socrate"],["Non sono le cose a turbarci, ma il giudizio che ne diamo.","Epitteto"],["Non pretendere che le cose accadano come vuoi: vuoi che accadano come accadono.","Epitteto"],["Non è che abbiamo poco tempo: ne perdiamo molto.","Seneca"],["Mentre rimandiamo, la vita scorre via.","Seneca"],["L’ostacolo sulla via diventa la via.","Marco Aurelio"],["Smetti di discutere su come dovrebbe essere un uomo buono: siilo.","Marco Aurelio"],["Nessuno si bagna due volte nello stesso fiume.","Eraclito"],["Chi ha un perché abbastanza forte sopporta quasi ogni come.","Nietzsche"],["Diventa ciò che sei.","Nietzsche"],["La vita si comprende all’indietro, ma si vive in avanti.","Kierkegaard"],["Un viaggio di mille miglia comincia con un passo.","Lao Tzu"],["A chi poco non basta, nulla è sufficiente.","Epicuro"],["Il mio mestiere e la mia arte è vivere.","Montaigne"],["Ogni infelicità nasce dal non saper restare soli in una stanza.","Pascal"]],qi=-1;
@@ -171,4 +172,46 @@ document.getElementById("copy").onclick=function(){
  var e=entry();if(!e)return;
  try{navigator.clipboard.writeText(e.md).then(function(){msg.textContent="Testo copiato."},function(){msg.textContent="Copia non riuscita. Seleziona il testo a mano."})}catch(x){msg.textContent="Copia non riuscita. Seleziona il testo a mano."}
 };
+// --- Registri locali (idee, sport, canto) ---
+function lget(k){try{return JSON.parse(store(k)||"[]")}catch(e){return []}}
+function lput(k,l){store(k,JSON.stringify(l))}
+function ymd(d){return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function itd(s){var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function obs(file,md){var v=vault.value.trim(),u="obsidian://new?"+(v?"vault="+encodeURIComponent(v)+"&":"")+"file="+encodeURIComponent(file)+"&append=true&content="+encodeURIComponent(md);var a=document.createElement("a");a.href=u;a.target="_top";document.body.appendChild(a);a.click();a.remove()}
+function li(ul,main,sub,onDel){var l=document.createElement("li"),sp=document.createElement("span"),sm=document.createElement("small"),b=document.createElement("button");sp.textContent=main;sm.textContent=sub;sp.appendChild(sm);b.type="button";b.textContent="✕";b.setAttribute("aria-label","Elimina");b.onclick=onDel;l.appendChild(sp);l.appendChild(b);ul.appendChild(l)}
+// Idee
+$("ifile").value=store("ifile")||"";$("ifile").oninput=function(){store("ifile",this.value.trim())};
+function ideas(){var ul=$("ilist"),l=lget("ideas");ul.innerHTML="";if(!l.length){ul.innerHTML="<li>Ancora nessuna idea.</li>";return}
+ l.forEach(function(x,i){li(ul,x.t,(x.tag?"#"+x.tag+" · ":"")+x.d+(x.o?" · in Obsidian":""),function(){var a=lget("ideas");a.splice(i,1);lput("ideas",a);ideas()})})}
+function idea(toObs){var t=$("itxt").value.trim(),tag=$("itag").value.trim().replace(/^#/,"").replace(/\s+/g,"-");
+ if(!t){$("imsg").textContent="Scrivi prima l’idea.";return}
+ var n=new Date(),d=n.toLocaleDateString("it-IT")+" "+n.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+ if(toObs)obs($("ifile").value.trim()||"Idee/Inbox","\n- [ ] "+t.replace(/\s*\n\s*/g," ")+(tag?" #"+tag:"")+" ("+d+")");
+ var l=lget("ideas");l.unshift({t:t,tag:tag,d:d,o:toObs?1:0});lput("ideas",l.slice(0,100));
+ $("itxt").value="";ideas();seq(OK);
+ $("imsg").textContent=toObs?"Idea inviata a Obsidian e salvata qui.":"Idea salvata qui.";}
+$("isend").onclick=function(){idea(1)};$("isave").onclick=function(){idea(0)};
+ideas();
+// Sessioni (attività fisica e canto)
+function logger(o){var K=o.key,P=o.p,msg=$(o.msg);$(P+"date").value=ymd(new Date());
+ function draw(){var l=lget(K),ul=$(P+"list"),w=new Date(),n=0,m=0,days={},st=0;
+  w.setHours(0,0,0,0);w.setDate(w.getDate()-(w.getDay()+6)%7);w=ymd(w);
+  l.forEach(function(x){if(x.date>=w){n++;m+=x.min}days[x.date]=1});
+  for(var d=new Date(),k=0;k<366;k++){if(days[ymd(d)])st++;else if(k>0)break;d.setDate(d.getDate()-1)}
+  $(P+"stats").innerHTML="<div><b>"+n+"</b>sessioni<br>questa settimana</div><div><b>"+m+"</b>minuti<br>questa settimana</div><div><b>"+st+"</b>giorni<br>di fila</div>";
+  ul.innerHTML="";if(!l.length){ul.innerHTML="<li>Ancora nessuna sessione.</li>";return}
+  l.slice(0,30).forEach(function(x,i){li(ul,x.type+" · "+x.min+" min"+(x.song?" · "+x.song:""),itd(x.date)+" · "+x.lv+(x.note?" · "+x.note:""),function(){var a=lget(K);a.splice(i,1);lput(K,a);draw()})})}
+ $(P+"save").onclick=function(){var date=$(P+"date").value,min=parseInt($(P+"min").value,10),type=$(P+"type").value.trim();
+  if(!date||!(min>0)||!type){msg.textContent="Indica data, minuti e "+o.what+".";return}
+  var e={date:date,min:min,type:type,lv:$(P+"int").value,note:$(P+"note").value.trim()};if(o.song)e.song=$(P+"song").value.trim();
+  var l=lget(K);l.push(e);l.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});lput(K,l);
+  $(P+"min").value="";$(P+"note").value="";if(o.song)$(P+"song").value="";draw();seq(OK);msg.textContent="Sessione registrata."};
+ $(P+"csv").onclick=function(){var l=lget(K),q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'};
+  if(!l.length){msg.textContent="Non ci sono ancora sessioni da esportare.";return}
+  var rows=[o.head].concat(l.map(function(x){return o.song?[x.date,x.type,x.min,x.lv,x.song,x.note]:[x.date,x.type,x.min,x.lv,x.note]}));
+  var b=new Blob(["\ufeff"+rows.map(function(r){return r.map(q).join(";")}).join("\r\n")],{type:"text/csv"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download=K+".csv";document.body.appendChild(a);a.click();a.remove()};
+ draw()}
+logger({key:"sport",p:"s",msg:"smsg2",what:"attività",head:["Data","Attività","Minuti","Intensità","Note"]});
+logger({key:"canto",p:"c",msg:"cmsg",what:"cosa hai fatto",song:1,head:["Data","Cosa","Minuti","Voce","Brano","Note"]});
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
