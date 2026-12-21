@@ -23,7 +23,6 @@
 <label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="particelle">Rete di particelle</option><option value="aurora">Aurora</option></select>
 <label>Combinazione di colori</label><div id="pals" class="row" style="margin:0"></div>
 <label>Oppure scegli tu i due colori</label><div class="row" style="margin:0"><input type="color" data-k="c1" aria-label="Colore principale"><input type="color" data-k="c2" aria-label="Colore secondario"></div>
-<label for="ltilt">Inclinazione del disco: <span id="ltv"></span>°</label><input type="range" id="ltilt" data-k="tilt" min="35" max="75">
 <label class="chk"><input type="checkbox" data-k="quips"> Battute spontanee della mascotte</label>
 </section>
 <section id="music" hidden>
@@ -37,13 +36,17 @@
 <audio id="maud" controls loop style="width:100%;margin-top:8px"></audio>
 </section>
 <h1 id="title">Cosa vuoi fare oggi?</h1>
-<p class="sub" id="sub">Ruota il disco e scegli un ambito.</p>
+<p class="sub" id="sub">Scorri le schede e scegli un ambito.</p>
 <div id="home">
 <div class="say" id="say" role="status" aria-live="polite"></div>
 <div class="stage" id="stage">
-<div class="disc" id="disc" role="group" aria-label="Disco degli ambiti"><svg id="discsvg" viewBox="-250 -250 500 500" aria-hidden="true"></svg></div>
+<canvas id="trail" aria-hidden="true"></canvas>
 <canvas id="bot" aria-hidden="true"></canvas>
 <button id="bothit" type="button" aria-label="Parla con la mascotte"></button>
+</div>
+<div class="carw">
+<div class="car" id="car" role="listbox" aria-label="Ambiti"></div>
+<div class="cdots" id="cdots" aria-hidden="true"></div>
 </div>
 <div class="pick"><button id="prev" type="button" aria-label="Ambito precedente">◀</button><button class="main" id="go" type="button"></button><button id="next" type="button" aria-label="Ambito successivo">▶</button></div>
 <details id="chat"><summary>Parla con <span class="bname">BOTO</span></summary>
@@ -65,7 +68,7 @@
 </div>
 
 <section id="panel" hidden>
-<button class="back" type="button">Torna al disco</button>
+<button class="back" type="button">Torna alla home</button>
 <label for="q">Cosa vuoi cercare?</label>
 <input id="q" placeholder="Es. terapia fibrillazione atriale" enterkeyhint="search">
 <div class="row"><button class="main" id="find" type="button">Cerca in Obsidian</button></div>
@@ -91,16 +94,16 @@
 </details>
 <details><summary>Ultimi invii</summary><ul id="recent"></ul></details>
 </section>
-<section id="phil" hidden><button class="back" type="button">Torna al disco</button>
+<section id="phil" hidden><button class="back" type="button">Torna alla home</button>
 <blockquote id="qt" style="margin-left:0;margin-right:0"></blockquote><p id="qa"></p>
 <div class="row"><button class="main" id="qnext" type="button">Un’altra frase</button></div>
 <p style="color:var(--muted);font-size:.85rem">Frasi tradotte liberamente.</p></section>
-<section id="fin" hidden><button class="back" type="button">Torna al disco</button>
+<section id="fin" hidden><button class="back" type="button">Torna alla home</button>
 <p>Qui apri il tuo foglio Google con le spese. Il resto lo costruiamo insieme.</p>
 <label for="furl">Link del tuo foglio Google</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/...">
 <div class="row"><button class="main" id="fopen" type="button">Apri il foglio</button></div>
 <p id="fmsg" role="status" style="color:var(--muted);font-size:.9rem"></p></section>
-<section id="idee" hidden><button class="back" type="button">Torna al disco</button>
+<section id="idee" hidden><button class="back" type="button">Torna alla home</button>
 <label for="itxt">La tua idea</label>
 <textarea id="itxt" style="min-height:110px" placeholder="Scrivi di getto, la sistemi dopo."></textarea>
 <label for="itag">Etichetta (facoltativa)</label>
@@ -115,7 +118,7 @@
 </details>
 <details open><summary>Idee salvate</summary><ul class="log" id="ilist"></ul></details>
 </section>
-<section id="sport" hidden><button class="back" type="button">Torna al disco</button>
+<section id="sport" hidden><button class="back" type="button">Torna alla home</button>
 <div class="stats" id="sstats"></div>
 <div class="two"><div><label for="sdate">Data</label><input id="sdate" type="date"></div><div><label for="smin">Minuti</label><input id="smin" type="number" min="1" max="600" inputmode="numeric" placeholder="45"></div></div>
 <label for="stype">Attività</label>
@@ -129,7 +132,7 @@
 <p class="lmsg" id="smsg2" role="status"></p>
 <details open><summary>Ultime sessioni</summary><ul class="log" id="slist"></ul></details>
 </section>
-<section id="canto" hidden><button class="back" type="button">Torna al disco</button>
+<section id="canto" hidden><button class="back" type="button">Torna alla home</button>
 <div class="stats" id="cstats"></div>
 <div class="two"><div><label for="cdate">Data</label><input id="cdate" type="date"></div><div><label for="cmin">Minuti</label><input id="cmin" type="number" min="1" max="600" inputmode="numeric" placeholder="30"></div></div>
 <label for="ctype">Cosa hai fatto</label>
@@ -145,7 +148,7 @@
 <p class="lmsg" id="cmsg" role="status"></p>
 <details open><summary>Ultime sessioni</summary><ul class="log" id="clist"></ul></details>
 </section>
-<section id="agd" hidden><button class="agback" type="button">Torna al disco</button>
+<section id="agd" hidden><button class="agback" type="button">Torna alla home</button>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="ag">Agenda</button><button type="button" role="tab" data-tab="bk">Backup</button></div>
 <div id="tab-tk">
 <label for="tkt">Nuova attività</label><input id="tkt" placeholder="Es. Rinnovare iscrizione all'Ordine" enterkeyhint="done">
@@ -169,7 +172,7 @@
 <p id="agmsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
 </section>
 <script src="agenda.js" defer></script>
-<section id="diario" hidden><button class="dback" type="button">Torna al disco</button>
+<section id="diario" hidden><button class="dback" type="button">Torna alla home</button>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-dtab="list">Appunti</button><button type="button" role="tab" data-dtab="set">Google ed esporta</button></div>
 <div id="dt-list">
 <label for="dtxt">Nuovo appunto</label><textarea id="dtxt" placeholder="Un fatto, un pensiero, un'idea. Usa #tag per raggruppare. Oppure dillo a BOTO: «nota: …»"></textarea>
@@ -196,7 +199,7 @@
 </main>
 <script src="app.js"></script>
 <script src="bg.js"></script>
-<script src="disc.js"></script>
+<script src="carousel.js"></script>
 <script src="chat.js"></script>
 <script src="boto-ai.js"></script>
 <script type="module" src="mascot.js"></script>

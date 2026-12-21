@@ -19,7 +19,7 @@ function openSec(s){
  if(s.id==="idee")setTimeout(function(){$("itxt").focus()},50);
  document.dispatchEvent(new CustomEvent("hub:view",{detail:s.id}));
 }
-function goHome(){VIEWS.forEach(function(v){$(v).hidden=true});home.hidden=false;$("title").textContent=greet();$("sub").textContent="Ruota il disco e scegli un ambito.";document.dispatchEvent(new CustomEvent("hub:view",{detail:"home"}))}
+function goHome(){VIEWS.forEach(function(v){$(v).hidden=true});home.hidden=false;$("title").textContent=greet();$("sub").textContent="Scorri le schede e scegli un ambito.";document.dispatchEvent(new CustomEvent("hub:view",{detail:"home"}))}
 document.querySelectorAll(".back").forEach(function(b){b.onclick=function(){seq([[330,0,.1]]);goHome()}});
 var Q=[["Conosci te stesso.","Iscrizione del tempio di Delfi"],["So di non sapere.","Socrate"],["Una vita senza ricerca non vale la pena di essere vissuta.","Socrate"],["Non sono le cose a turbarci, ma il giudizio che ne diamo.","Epitteto"],["Non pretendere che le cose accadano come vuoi: vuoi che accadano come accadono.","Epitteto"],["Non è che abbiamo poco tempo: ne perdiamo molto.","Seneca"],["Mentre rimandiamo, la vita scorre via.","Seneca"],["L’ostacolo sulla via diventa la via.","Marco Aurelio"],["Smetti di discutere su come dovrebbe essere un uomo buono: siilo.","Marco Aurelio"],["Nessuno si bagna due volte nello stesso fiume.","Eraclito"],["Chi ha un perché abbastanza forte sopporta quasi ogni come.","Nietzsche"],["Diventa ciò che sei.","Nietzsche"],["La vita si comprende all’indietro, ma si vive in avanti.","Kierkegaard"],["Un viaggio di mille miglia comincia con un passo.","Lao Tzu"],["A chi poco non basta, nulla è sufficiente.","Epicuro"],["Il mio mestiere e la mia arte è vivere.","Montaigne"],["Ogni infelicità nasce dal non saper restare soli in una stanza.","Pascal"]],qi=-1;
 function showQ(){var n;do{n=Math.floor(Math.random()*Q.length)}while(n===qi);qi=n;var t=$("qt");t.textContent="«"+Q[n][0]+"»";$("qa").textContent=Q[n][1];t.classList.remove("fade");void t.offsetWidth;t.classList.add("fade")}
@@ -52,13 +52,13 @@ document.querySelectorAll("[data-l]").forEach(function(c){c.checked=!!M.l[c.data
 $("mfile").onchange=function(){var f=this.files[0];if(!f)return;if(M.on)mstop();aud.src=URL.createObjectURL(f);aud.volume=M.vol;aud.play().catch(function(){})};
 $("mbtn").onclick=function(){$("music").hidden=!$("music").hidden};$("mclose").onclick=function(){$("music").hidden=true};
 mui();
-// --- Aspetto: sfondo, colore neon, inclinazione del disco ---
+// --- Aspetto: sfondo, colori neon ---
 var NEON={"viola-ciano":["#3ff0ff","#a45bff"],"viola-giallo":["#ffd23f","#a45bff"],"ciano-magenta":["#3ff0ff","#ff3fd8"],"ambra-rosso":["#ffb43f","#ff3f6e"],"verde-blu":["#4dffa8","#3f8cff"]};
 var S={bg:"spazio",neon:"viola-ciano",c1:"",c2:"",tilt:62,quips:true},D0=JSON.parse(JSON.stringify(S));
 try{Object.assign(S,JSON.parse(localStorage.getItem("look3")||"{}"))}catch(e){}
 function cols(){var n=(NEON[S.neon]||NEON["viola-ciano"]).slice();if(S.c1)n[0]=S.c1;if(S.c2)n[1]=S.c2;return n}
 function apply(){var n=cols(),rs=document.documentElement.style;
- rs.setProperty("--neon",n[0]);rs.setProperty("--neon2",n[1]);rs.setProperty("--tilt",S.tilt+"deg");$("ltv").textContent=S.tilt;
+ rs.setProperty("--neon",n[0]);rs.setProperty("--neon2",n[1]);
  document.querySelectorAll("[data-k]").forEach(function(e){e._rd()});
  try{localStorage.setItem("look3",JSON.stringify(S))}catch(e){}
  document.dispatchEvent(new CustomEvent("hub:look",{detail:S}))}

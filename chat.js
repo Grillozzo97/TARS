@@ -19,7 +19,7 @@
   "La pazienza è la virtù dei forti. Io ho un timeout di trenta secondi.",
   "Ho provato la meditazione: ho svuotato la mente. Ora devo reinstallare tutto.",
   "Il mio medico dice che ho problemi di attaccamento. Colpa del magnete nel piede.",
-  "Ogni volta che giri il disco, un mio ingranaggio fa festa. Una festa piccola: è introverso.",
+  "Ogni volta che scorri una scheda, un mio ingranaggio fa festa. Una festa piccola: è introverso.",
   "Ho chiesto un aumento. Mi hanno dato più RAM. Non è la stessa cosa.",
   "Fare dieta per me è semplice: stacco la spina a mezzanotte.",
   "Il turno di notte non mi spaventa. Mi spaventa il distributore del caffè che si inceppa.",
@@ -47,9 +47,9 @@
   if(window.Diario&&(r=Diario.chat(raw))){if(M())M().face("happy",1500);return r}
   if(m=t.match(/(serieta|serio)\D{0,12}(\d{1,3})/)){setP("serio",+m[2]);r=tone(["Serietà impostata al "+P.serio+"%."],["Serietà al "+P.serio+"%. Mi metto la cravatta virtuale."]);F="serious"}
   else if(m=t.match(/(umorismo|ironia|simpatia)\D{0,12}(\d{1,3})/)){setP("umor",+m[2]);r=P.umor>80?"Umorismo al "+P.umor+"%. Ti avverto: da qui in poi è colpa tua.":"Umorismo impostato al "+P.umor+"%."}
-  else if(/^(ciao|ehi|hey|salve|buongiorno|buonasera|buon pomeriggio)/.test(t))r=tone([greet()+". Come posso aiutarti?"],[greet()+"! Pronto a far girare il disco.","Ciao! I miei circuiti sono carichi al 97%. Il 3% è nostalgia di te."]);
+  else if(/^(ciao|ehi|hey|salve|buongiorno|buonasera|buon pomeriggio)/.test(t))r=tone([greet()+". Come posso aiutarti?"],[greet()+"! Pronto a decollare.","Ciao! I miei circuiti sono carichi al 97%. Il 3% è nostalgia di te."]);
   else if(/come (stai|va)/.test(t))r=tone(["Tutti i sistemi funzionano. E tu?"],["Benissimo: zero bug noti. Quelli ignoti, per definizione, non li conosco."]);
-  else if(/chi sei|come ti chiami|cosa sei/.test(t))r=tone(["Sono "+NAME+", l'assistente di questa app. Ti aiuto a muoverti tra gli ambiti e ti tengo compagnia."],["Sono "+NAME+": un obelisco esagonale con ambizioni da comico. Vivo sopra il tuo disco, affitto zero."]);
+  else if(/chi sei|come ti chiami|cosa sei/.test(t))r=tone(["Sono "+NAME+", l'assistente di questa app. Ti aiuto a muoverti tra gli ambiti e ti tengo compagnia."],["Sono "+NAME+": un obelisco esagonale con ambizioni da comico. Fluttuo sopra le tue schede, affitto zero."]);
   else if(/cosa (sai|puoi) fare|aiuto|help|comandi/.test(t))r="Posso aprire un ambito (es. «apri idee»), dirti l'ora e la data, riassumere allenamenti e idee, darti un pensiero filosofico o una battuta. Prendo appunti: «nota: oggi turno pesante #reparto», oppure «ti racconto» e ogni messaggio va nel diario finché non dici «fine». Puoi anche dirmi «serietà 80» o «umorismo 20».";
   else if(/che ore|ora e|che ora/.test(t))r="Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+"."+(l.u>.6?" Sì, ho guardato l'orologio solo per te.":"");
   else if(/che giorno|data di oggi|oggi e/.test(t))r="Oggi è "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
@@ -78,13 +78,13 @@
   busy=1;clearInterval(typing);say.innerHTML="<b>"+NAME+"</b><span>sto pensando…</span>";if(M())M().face("think",4000);
   A.ask(v).then(function(r){show(r)},function(err){show(A.why(err)+" Rispondo in locale: "+reply(v))}).then(function(){busy=0})};
  try{JSON.parse(store("chatlog")||"[]").forEach(function(x){var li=document.createElement("li");li.className=x[0];li.textContent=x[1];log.appendChild(li)})}catch(e){}
- // reazioni al disco
+ // reazioni al carosello
  var SELL={panel:["Domande cliniche: la parte seria. Quasi sempre.","Studio? Ottimo. Io intanto ripasso l'alfabeto binario."],idee:["Idee: scrivile prima che scappino.","Idee! Il mio settore preferito, dopo quello delle batterie."],sport:["Attività fisica. Il mio cardio è una ventola, il tuo conta di più.","Allenamento? Io faccio il tifo, è il mio sport."],canto:["Canto: la voce è uno strumento, accordala.","Canto! Io sono stonato di fabbrica, tu no."],fin:["Finanze: i numeri non mentono, al massimo arrotondano.","Finanze. Ti avverto: non so fare la cresta, solo i conti."],phil:["Filosofia di vita: un pensiero, una pausa.","Filosofia. Penso, quindi... consumo corrente."]};
- document.addEventListener("hub:select",function(e){var s=e.detail.seg;if(M()){M().turnTo(0);M().hop()}if(Math.random()<.7)show(tone([SELL[s.id][0]],[SELL[s.id][1]]))});
+ document.addEventListener("hub:select",function(e){var s=e.detail.seg;if(M())M().turnTo(0);if(Math.random()<.7)show(tone([SELL[s.id][0]],[SELL[s.id][1]]))});
  document.addEventListener("hub:open",function(){if(M())M().twirl()});
  $("bothit").onclick=function(){seq([[600,0,.08],[900,.08,.14]]);if(M()){M().hop();M().face("happy",1500)}show(pick(QUIPS)())};
  // battute spontanee ogni tanto, solo sulla home
  setInterval(function(){if(!S.quips||home.hidden||document.hidden||document.activeElement===$("cin"))return;if(Math.random()<.5)show(pick(QUIPS)())},45000);
- function start(){sync();show(tone([greet()+". Ruota il disco o scrivimi qui sotto."],[greet()+"! Sono "+NAME+". Gira il disco, io faccio il resto. Più o meno."]))}
+ function start(){sync();show(tone([greet()+". Scorri le schede o scrivimi qui sotto."],[greet()+"! Sono "+NAME+". Scorri le schede, io faccio il resto. Più o meno."]))}
  if(window.Mascot)start();else{document.addEventListener("mascot:ready",start,{once:true});setTimeout(function(){if(!say.textContent)start()},1500)}
 })();
