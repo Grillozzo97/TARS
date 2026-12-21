@@ -57,7 +57,7 @@ var G=(function(){
  return {show:function(){load();tab(store("tars-tab")||"tk")}};
 })();
 // Apertura e chiusura autonome: non dipende dall'elenco VIEWS dello script principale.
-function agOpen(){seq([[523,0,.1]]);["look","music","panel","phil","fin"].forEach(function(v){var e=$(v);if(e)e.hidden=true});home.hidden=true;$("agd").hidden=false;$("title").textContent="Agenda e attività";$("sub").textContent="Scadenze e impegni del giorno.";G.show()}
+function agOpen(){seq([[523,0,.1]]);["look","music","panel","phil","fin","idee","sport","canto"].forEach(function(v){var e=$(v);if(e)e.hidden=true});home.hidden=true;$("agd").hidden=false;$("title").textContent="Agenda e attività";$("sub").textContent="Scadenze e impegni del giorno.";G.show()}
 function agClose(){seq([[330,0,.1]]);$("agd").hidden=true;home.hidden=false;if(typeof tarsHome==="function")tarsHome();$("title").textContent=greet();$("sub").textContent="Tocca un segmento del disco."}
 $("abtn").onclick=function(){if($("agd").hidden)agOpen();else agClose()};
 document.querySelector("#agd .agback").onclick=agClose;
