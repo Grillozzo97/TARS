@@ -74,12 +74,12 @@ function face(t){
  ftex.needsUpdate=true}
 
 // --- stato e animazione ---
-let targetYaw=0,yaw=0,hop=0,spin=0,running=true,serio=.7,umor=.6;
+let targetYaw=0,yaw=0,hop=0,spin=0,serio=.7,umor=.6;const homeEl=document.getElementById("home");
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(cv);size();
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function frame(t){
- requestAnimationFrame(frame);if(!running||document.hidden)return;
+ requestAnimationFrame(frame);if(homeEl.hidden||document.hidden)return;
  const s=still?.25:1,bob=Math.sin(t*.0016)*.08*s;
  yaw+=(targetYaw-yaw)*.08;bot.rotation.y=yaw+Math.sin(t*.0005)*.18*s+spin;spin*=.93;
  hop*=.9;bot.position.y=bob+hop;
@@ -106,7 +106,6 @@ window.Mascot={
  mood
 };
 document.addEventListener("hub:look",tint);
-document.addEventListener("hub:view",e=>{running=e.detail==="home"});
 document.addEventListener("pointermove",e=>{const b=cv.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height*.35);look=[Math.max(-1,Math.min(1,dx/250)),Math.max(-1,Math.min(1,dy/250))]});
 document.dispatchEvent(new CustomEvent("mascot:ready"));
 }
