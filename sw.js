@@ -1,5 +1,8 @@
 const C="hub-v16",F=["./","index.html","style.css","holo.css","app.js","bg.js","carousel.js","chat.js","boto-ai.js","mascot.js","agenda.js","agenda.css","diario.js","diario.css","musica.js","musica.css","lib/three.module.min.js","lib/three.core.min.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
+F.push("abitudini.js","abitudini.css","scorciatoie.js");
+// Scorciatoie e condivisione aprono "./?azione=…" o "./?c_testo=…": si risponde con la pagina base, così il testo condiviso non esce dal telefono e non finisce in cache.
+self.addEventListener("fetch",e=>{if(e.request.mode!=="navigate"||!/[?&](azione|c_titolo|c_testo|c_url)=/.test(e.request.url))return;e.stopImmediatePropagation();const casa=()=>caches.match("./");e.respondWith(fetch("./").then(async r=>r.ok&&!r.redirected?r:await casa()||r).catch(casa))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // Con Cloudflare Access, a sessione scaduta ogni richiesta viene rimandata alla pagina di login:
 // quelle risposte non vanno mai salvate in cache al posto dei file dell'app.

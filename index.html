@@ -15,6 +15,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="holo.css">
+<link rel="stylesheet" href="abitudini.css">
 </head>
 <body>
 <canvas class="bg" id="bgc" aria-hidden="true"></canvas>
@@ -153,6 +154,22 @@
 <p class="lmsg" id="muamsg" role="status"></p>
 </details>
 </section>
+<section id="abit" hidden><button class="back" type="button">Torna alla home</button>
+<div class="abday"><button type="button" id="abp" aria-label="Giorno precedente">◀</button><input type="date" id="abday" aria-label="Giorno"><button type="button" id="abn" aria-label="Giorno successivo">▶</button><button type="button" id="abt">Oggi</button></div>
+<h2>Come stai?</h2>
+<div class="abmood" id="abmood" role="group" aria-label="Umore"></div>
+<input id="abnote" placeholder="Una nota sulla giornata (facoltativa)" aria-label="Nota sulla giornata" maxlength="300" enterkeyhint="done">
+<h2>Abitudini</h2>
+<ul class="log" id="ablist"></ul>
+<div class="chips" id="absug"></div>
+<div class="abadd"><input id="abname" placeholder="Nuova abitudine" aria-label="Nuova abitudine" maxlength="40" enterkeyhint="done"><select id="abfreq" aria-label="Quante volte a settimana"><option value="7">ogni giorno</option><option value="6">6 a sett.</option><option value="5">5 a sett.</option><option value="4">4 a sett.</option><option value="3">3 a sett.</option><option value="2">2 a sett.</option><option value="1">1 a sett.</option></select><button class="main" id="abadd" type="button" aria-label="Aggiungi abitudine">+</button></div>
+<p class="lmsg" id="abmsg" role="status"></p>
+<h2>Riepilogo di BOTO</h2>
+<div class="row" style="margin:0"><button type="button" id="abw0">Questa settimana</button><button type="button" id="abw1">Settimana scorsa</button></div>
+<p id="abrecap" role="status"></p>
+<table class="abgrid" id="abgrid"></table>
+<div id="abmwrap" hidden><h2>Umore, ultimi 28 giorni</h2><svg id="abmonth" viewBox="0 0 320 112" role="group" aria-label="Andamento dell'umore negli ultimi 28 giorni"></svg><p class="lmsg" id="abmavg"></p></div>
+</section>
 <section id="agd" hidden><button class="agback" type="button">Torna alla home</button>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="ag">Agenda</button><button type="button" role="tab" data-tab="bk">Backup</button></div>
 <div id="tab-tk">
@@ -203,6 +220,8 @@
 <script src="diario.js" defer></script>
 </main>
 <script src="app.js"></script>
+<script src="abitudini.js"></script>
+<script src="scorciatoie.js"></script>
 <script src="bg.js"></script>
 <script src="carousel.js"></script>
 <script src="chat.js"></script>

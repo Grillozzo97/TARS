@@ -37,12 +37,15 @@
   typing=setInterval(function(){i+=2;sp.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typing)},28);
  }
  window.BotoSay=function(t){show(t)};
+ // Comandi locali dei moduli: (window.BotoCmd=window.BotoCmd||[]).push(function(testo){return risposta o null})
+ window.BotoLocal=function(t){if(window.Diario&&Diario.isDict())return null;var l=window.BotoCmd||[];for(var i=0;i<l.length;i++){var r=l[i](t);if(r)return r}return null};
  function add(t,c){var li=document.createElement("li");li.className=c;li.textContent=t;log.appendChild(li);while(log.children.length>40)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
   var h=[];try{h=JSON.parse(store("chatlog")||"[]")}catch(e){}h.push([c,t]);store("chatlog",JSON.stringify(h.slice(-40)))}
  function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
  var SEC=[[/clinic|domand|studi|obsidian|medic/,"panel"],[/ide[ae]/,"idee"],[/sport|allen|palestra|corsa|fisic/,"sport"],[/musica|canzon|playlist|youtube|canto|cantare/,"musica"],[/finanz|soldi|spes|conti/,"fin"],[/filosof|frase|pensiero|citazion/,"phil"]];
  function reply(raw){
   var t=norm(raw),m,l=lvl(),r,F="happy";
+  if(r=BotoLocal(raw)){if(M())M().face("happy",1500);return r}
   // appunti e dettatura nel diario (diario.js)
   if(window.Diario&&(r=Diario.chat(raw))){if(M())M().face("happy",1500);return r}
   if(m=t.match(/(serieta|serio)\D{0,12}(\d{1,3})/)){setP("serio",+m[2]);r=tone(["Serietà impostata al "+P.serio+"%."],["Serietà al "+P.serio+"%. Mi metto la cravatta virtuale."]);F="serious"}
@@ -50,7 +53,7 @@
   else if(/^(ciao|ehi|hey|salve|buongiorno|buonasera|buon pomeriggio)/.test(t))r=tone([greet()+". Come posso aiutarti?"],[greet()+"! Pronto a decollare.","Ciao! I miei circuiti sono carichi al 97%. Il 3% è nostalgia di te."]);
   else if(/come (stai|va)/.test(t))r=tone(["Tutti i sistemi funzionano. E tu?"],["Benissimo: zero bug noti. Quelli ignoti, per definizione, non li conosco."]);
   else if(/chi sei|come ti chiami|cosa sei/.test(t))r=tone(["Sono "+NAME+", l'assistente di questa app. Ti aiuto a muoverti tra gli ambiti e ti tengo compagnia."],["Sono "+NAME+": un obelisco esagonale con ambizioni da comico. Fluttuo sopra le tue schede, affitto zero."]);
-  else if(/cosa (sai|puoi) fare|aiuto|help|comandi/.test(t))r="Posso aprire un ambito (es. «apri idee»), dirti l'ora e la data, riassumere allenamenti e idee, darti un pensiero filosofico o una battuta. Prendo appunti: «nota: oggi turno pesante #reparto», oppure «ti racconto» e ogni messaggio va nel diario finché non dici «fine». Puoi anche dirmi «serietà 80» o «umorismo 20».";
+  else if(/cosa (sai|puoi) fare|aiuto|help|comandi/.test(t))r="Posso aprire un ambito (es. «apri idee»), dirti l'ora e la data, riassumere allenamenti e idee, darti un pensiero filosofico o una battuta. Prendo appunti: «nota: oggi turno pesante #reparto», oppure «ti racconto» e ogni messaggio va nel diario finché non dici «fine». Segno abitudini e umore: «fatto lettura», «umore 4», «riepilogo». Puoi anche dirmi «serietà 80» o «umorismo 20».";
   else if(/che ore|ora e|che ora/.test(t))r="Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+"."+(l.u>.6?" Sì, ho guardato l'orologio solo per te.":"");
   else if(/che giorno|data di oggi|oggi e/.test(t))r="Oggi è "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
   else if(/battut|barzellett|ridere|scherz/.test(t))r=pick(JOKES);
@@ -74,13 +77,14 @@
   // Con l'IA attiva risponde Claude; i comandi locali del diario (dettatura, «nota: …») restano immediati.
   if(busy){show("Un attimo, sto ancora rispondendo.");return}
   if(!A||!A.on()){setTimeout(function(){show(reply(v))},350);return}
+  var c=BotoLocal(v);if(c){show(c);return}
   if(d){var r=Diario.chat(v);if(r){show(r);return}}
   busy=1;clearInterval(typing);say.innerHTML="<b>"+NAME+"</b><span>sto pensando…</span>";if(M())M().face("think",4000);
   A.ask(v).then(function(r){show(r)},function(err){show(A.why(err)+" Rispondo in locale: "+reply(v))}).then(function(){busy=0})};
  try{JSON.parse(store("chatlog")||"[]").forEach(function(x){var li=document.createElement("li");li.className=x[0];li.textContent=x[1];log.appendChild(li)})}catch(e){}
  // reazioni al carosello
  var SELL={panel:["Domande cliniche: la parte seria. Quasi sempre.","Studio? Ottimo. Io intanto ripasso l'alfabeto binario."],idee:["Idee: scrivile prima che scappino.","Idee! Il mio settore preferito, dopo quello delle batterie."],sport:["Attività fisica. Il mio cardio è una ventola, il tuo conta di più.","Allenamento? Io faccio il tifo, è il mio sport."],musica:["Musica: scegli la playlist, io muovo le antenne a tempo.","Musica! Io sono stonato di fabbrica, ma ballo bene."],fin:["Finanze: i numeri non mentono, al massimo arrotondano.","Finanze. Ti avverto: non so fare la cresta, solo i conti."],phil:["Filosofia di vita: un pensiero, una pausa.","Filosofia. Penso, quindi... consumo corrente."]};
- document.addEventListener("hub:select",function(e){var s=e.detail.seg;if(M())M().turnTo(0);if(Math.random()<.7)show(tone([SELL[s.id][0]],[SELL[s.id][1]]))});
+ document.addEventListener("hub:select",function(e){var s=e.detail.seg,x=SELL[s.id]||s.say;if(M())M().turnTo(0);if(x&&Math.random()<.7)show(tone([x[0]],[x[1]]))});
  document.addEventListener("hub:open",function(){if(M())M().twirl()});
  $("bothit").onclick=function(){seq([[600,0,.08],[900,.08,.14]]);if(M()){M().hop();M().face("happy",1500)}show(pick(QUIPS)())};
  // battute spontanee ogni tanto, solo sulla home
