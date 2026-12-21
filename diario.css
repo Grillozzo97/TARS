@@ -1,0 +1,13 @@
+/* Diario e appunti (diario.js) */
+#diario{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--neon,#3ff0ff) 15%,transparent),0 0 30px color-mix(in srgb,var(--neon,#3ff0ff) 18%,transparent)}
+#diario[hidden]{display:none}
+#diario textarea{min-height:90px}
+#diario .tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--neon,#3ff0ff) 22%,transparent);border-color:var(--neon,#3ff0ff);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.chips button{padding:5px 10px;font-size:.82rem;font-weight:600;border-radius:999px}
+.chips button[aria-pressed="true"]{border-color:var(--neon,#3ff0ff);box-shadow:0 0 10px color-mix(in srgb,var(--neon,#3ff0ff) 45%,transparent)}
+.chips.dt button{color:var(--neon2,#ff3fd8)}.chips span{font-size:.8rem;color:var(--muted)}
+#dlist h3{margin:16px 0 0;font-size:.9rem;text-transform:capitalize;color:var(--neon,#3ff0ff)}#dlist h3 small{color:var(--muted);font-weight:400}
+#dlist .log li{align-items:center}#dlist select{width:auto;max-width:9.5em;padding:4px 6px;font-size:.78rem}
+.dtag{font-style:normal;color:var(--neon2,#ff3fd8)}
+#cform #ddict,#cform #dmic{padding:10px}#cform [aria-pressed="true"]{border-color:var(--neon2,#ff3fd8);box-shadow:0 0 12px color-mix(in srgb,var(--neon2,#ff3fd8) 60%,transparent)}
+#dbtn{position:relative}

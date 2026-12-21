@@ -36,18 +36,21 @@
   if(M())M().talk(Math.min(6000,t.length*28));
   typing=setInterval(function(){i+=2;sp.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typing)},28);
  }
+ window.BotoSay=function(t){show(t)};
  function add(t,c){var li=document.createElement("li");li.className=c;li.textContent=t;log.appendChild(li);while(log.children.length>40)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
   var h=[];try{h=JSON.parse(store("chatlog")||"[]")}catch(e){}h.push([c,t]);store("chatlog",JSON.stringify(h.slice(-40)))}
  function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
  var SEC=[[/clinic|domand|studi|obsidian|medic/,"panel"],[/ide[ae]/,"idee"],[/sport|allen|palestra|corsa|fisic/,"sport"],[/canto|cantare|voce/,"canto"],[/finanz|soldi|spes|conti/,"fin"],[/filosof|frase|pensiero|citazion/,"phil"]];
  function reply(raw){
   var t=norm(raw),m,l=lvl(),r,F="happy";
+  // appunti e dettatura nel diario (diario.js)
+  if(window.Diario&&(r=Diario.chat(raw))){if(M())M().face("happy",1500);return r}
   if(m=t.match(/(serieta|serio)\D{0,12}(\d{1,3})/)){setP("serio",+m[2]);r=tone(["Serietà impostata al "+P.serio+"%."],["Serietà al "+P.serio+"%. Mi metto la cravatta virtuale."]);F="serious"}
   else if(m=t.match(/(umorismo|ironia|simpatia)\D{0,12}(\d{1,3})/)){setP("umor",+m[2]);r=P.umor>80?"Umorismo al "+P.umor+"%. Ti avverto: da qui in poi è colpa tua.":"Umorismo impostato al "+P.umor+"%."}
   else if(/^(ciao|ehi|hey|salve|buongiorno|buonasera|buon pomeriggio)/.test(t))r=tone([greet()+". Come posso aiutarti?"],[greet()+"! Pronto a far girare il disco.","Ciao! I miei circuiti sono carichi al 97%. Il 3% è nostalgia di te."]);
   else if(/come (stai|va)/.test(t))r=tone(["Tutti i sistemi funzionano. E tu?"],["Benissimo: zero bug noti. Quelli ignoti, per definizione, non li conosco."]);
   else if(/chi sei|come ti chiami|cosa sei/.test(t))r=tone(["Sono "+NAME+", l'assistente di questa app. Ti aiuto a muoverti tra gli ambiti e ti tengo compagnia."],["Sono "+NAME+": un obelisco esagonale con ambizioni da comico. Vivo sopra il tuo disco, affitto zero."]);
-  else if(/cosa (sai|puoi) fare|aiuto|help|comandi/.test(t))r="Posso aprire un ambito (es. «apri idee»), dirti l'ora e la data, riassumere allenamenti e idee, darti un pensiero filosofico o una battuta. Puoi anche dirmi «serietà 80» o «umorismo 20».";
+  else if(/cosa (sai|puoi) fare|aiuto|help|comandi/.test(t))r="Posso aprire un ambito (es. «apri idee»), dirti l'ora e la data, riassumere allenamenti e idee, darti un pensiero filosofico o una battuta. Prendo appunti: «nota: oggi turno pesante #reparto», oppure «ti racconto» e ogni messaggio va nel diario finché non dici «fine». Puoi anche dirmi «serietà 80» o «umorismo 20».";
   else if(/che ore|ora e|che ora/.test(t))r="Sono le "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+"."+(l.u>.6?" Sì, ho guardato l'orologio solo per te.":"");
   else if(/che giorno|data di oggi|oggi e/.test(t))r="Oggi è "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
   else if(/battut|barzellett|ridere|scherz/.test(t))r=pick(JOKES);
