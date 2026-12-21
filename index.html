@@ -5,6 +5,7 @@
 <title>Hub personale</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="agenda.css">
+<link rel="stylesheet" href="diario.css">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#050914">
 <link rel="icon" href="icon-192.png">
@@ -16,7 +17,7 @@
 <body>
 <canvas class="bg" id="bgc" aria-hidden="true"></canvas>
 <main>
-<div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
+<div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="dbtn" type="button" aria-label="Diario e appunti">📝</button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
 <section id="look" hidden>
 <div class="row" style="margin:0"><button class="main" id="lclose" type="button">Chiudi</button><button id="lreset" type="button">Ripristina</button></div>
 <label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="particelle">Rete di particelle</option><option value="aurora">Aurora</option></select>
@@ -158,6 +159,30 @@
 <p id="agmsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
 </section>
 <script src="agenda.js" defer></script>
+<section id="diario" hidden><button class="dback" type="button">Torna al disco</button>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-dtab="list">Appunti</button><button type="button" role="tab" data-dtab="set">Google ed esporta</button></div>
+<div id="dt-list">
+<label for="dtxt">Nuovo appunto</label><textarea id="dtxt" placeholder="Un fatto, un pensiero, un'idea. Usa #tag per raggruppare. Oppure dillo a BOTO: «nota: …»"></textarea>
+<div class="row"><button class="main" id="dadd" type="button">Salva</button></div>
+<p class="lmsg" id="dmsg" role="status"></p>
+<div class="stats" id="dstats"></div>
+<div class="chips" id="dcats" aria-label="Categorie"></div>
+<div class="chips dt" id="dtags" aria-label="Tag"></div>
+<input id="dq" type="search" placeholder="Cerca negli appunti" aria-label="Cerca" style="margin-top:10px"><div class="f2" style="margin-top:8px"><select id="dper" aria-label="Periodo"><option value="all">Sempre</option><option value="1">Oggi</option><option value="7">7 giorni</option><option value="30">30 giorni</option><option value="365">Un anno</option></select><select id="dby" aria-label="Raggruppa"><option value="day">Per giorno</option><option value="cat">Per categoria</option></select></div>
+<div id="dlist"></div>
+</div>
+<div id="dt-set" hidden>
+<p>Gli appunti possono finire anche in un tuo Google Sheet, una riga per appunto, così li hai sempre nel tuo Drive e li puoi modificare da lì. Le istruzioni per crearlo sono nel file <b>google/LEGGIMI.md</b> del progetto.</p>
+<label for="durl">Link della app web (finisce con /exec)</label><input id="durl" placeholder="https://script.google.com/macros/s/…/exec">
+<label for="dtok">Chiave segreta</label><input id="dtok" placeholder="La trovi nel log dopo aver eseguito setup()" autocomplete="off">
+<div class="row"><button class="main" id="dlink" type="button">Collega</button><button id="dnow" type="button">Sincronizza ora</button><button id="dunlink" type="button">Scollega</button></div>
+<p class="lmsg" id="dlmsg" role="status"></p>
+<label>Esporta gli appunti mostrati</label>
+<div class="row" style="margin-top:6px"><button id="dcsv" type="button">CSV (Excel, Fogli)</button><button id="dmd" type="button">Testo (Word, Documenti)</button></div>
+</div>
+<p class="lmsg" id="dsync" role="status"></p>
+</section>
+<script src="diario.js" defer></script>
 </main>
 <script src="app.js"></script>
 <script src="bg.js"></script>
