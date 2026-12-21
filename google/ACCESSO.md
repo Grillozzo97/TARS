@@ -26,5 +26,5 @@ L'ID client non è un segreto. Scritto nella costante `DEF` di `google.js`, evit
 - I dati partono pochi secondi dopo ogni modifica e si aggiornano quando riapri BOTO. Se due dispositivi cambiano cose diverse, le modifiche si uniscono; se cambiano la stessa voce, vale l'ultima sincronizzata.
 - Il permesso di Google dura **un'ora**. Poi il primo tocco nella home lo rinnova: si apre una finestra di Google che di solito si chiude da sola. Senza rete BOTO funziona lo stesso e sincronizza dopo.
 - Le **chiavi segrete** (Gemini, Claude, collegamento al Foglio) restano sul dispositivo, a meno che non spunti **Porta anche le chiavi segrete** in 📅 → Dati.
-- Gli eventi non passano da qui: stanno su Google Calendar.
+- Gli eventi del calendario non passano da qui: stanno su Google Calendar.
 - Per cancellare i dati da Drive: [drive.google.com](https://drive.google.com) → Impostazioni → **Gestisci app** → BOTO/TARS → **Elimina i dati nascosti dell'app**.
