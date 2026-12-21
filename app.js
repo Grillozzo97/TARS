@@ -53,17 +53,18 @@ $("mfile").onchange=function(){var f=this.files[0];if(!f)return;if(M.on)mstop();
 $("mbtn").onclick=function(){$("music").hidden=!$("music").hidden};$("mclose").onclick=function(){$("music").hidden=true};
 mui();
 // --- Aspetto: sfondo, colore neon, inclinazione del disco ---
-var NEON={ciano:["#3ff0ff","#ff3fd8"],magenta:["#ff3fd8","#7d5bff"],ambra:["#ffb43f","#ff3f6e"],verde:["#4dffa8","#3fb8ff"]};
-var S={bg:"spazio",neon:"ciano",tilt:62,quips:true},D0=JSON.parse(JSON.stringify(S));
+var NEON={"viola-ciano":["#3ff0ff","#a45bff"],"viola-giallo":["#ffd23f","#a45bff"],"ciano-magenta":["#3ff0ff","#ff3fd8"],"ambra-rosso":["#ffb43f","#ff3f6e"],"verde-blu":["#4dffa8","#3f8cff"]};
+var S={bg:"spazio",neon:"viola-ciano",c1:"",c2:"",tilt:62,quips:true},D0=JSON.parse(JSON.stringify(S));
 try{Object.assign(S,JSON.parse(localStorage.getItem("look3")||"{}"))}catch(e){}
-function apply(){var n=NEON[S.neon]||NEON.ciano,rs=document.documentElement.style;
+function cols(){var n=(NEON[S.neon]||NEON["viola-ciano"]).slice();if(S.c1)n[0]=S.c1;if(S.c2)n[1]=S.c2;return n}
+function apply(){var n=cols(),rs=document.documentElement.style;
  rs.setProperty("--neon",n[0]);rs.setProperty("--neon2",n[1]);rs.setProperty("--tilt",S.tilt+"deg");$("ltv").textContent=S.tilt;
  document.querySelectorAll("[data-k]").forEach(function(e){e._rd()});
  try{localStorage.setItem("look3",JSON.stringify(S))}catch(e){}
  document.dispatchEvent(new CustomEvent("hub:look",{detail:S}))}
-$("pals").innerHTML=Object.keys(NEON).map(function(k){var p=NEON[k];return '<button type="button" data-pal="'+k+'" style="border-color:'+p[0]+';box-shadow:0 0 10px '+p[0]+';color:'+p[0]+'">'+k[0].toUpperCase()+k.slice(1)+'</button>'}).join("");
-$("pals").onclick=function(e){var p=e.target.dataset.pal;if(p){S.neon=p;apply()}};
-document.querySelectorAll("[data-k]").forEach(function(el){var k=el.dataset.k;el._rd=function(){if(el.type==="checkbox")el.checked=!!S[k];else el.value=S[k]};el.onchange=el.oninput=function(){S[k]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;apply()}});
+$("pals").innerHTML=Object.keys(NEON).map(function(k){var p=NEON[k];return '<button type="button" data-pal="'+k+'" style="border-color:'+p[0]+';box-shadow:0 0 10px '+p[1]+';background:linear-gradient(90deg,'+p[0]+'33,'+p[1]+'55)">'+k.split("-").map(function(w){return '<span style="color:'+(w===k.split("-")[0]?p[1]:p[0])+'">'+w+'</span>'}).join(" + ")+'</button>'}).join("");
+$("pals").onclick=function(e){var p;if(p=e.target.closest("[data-pal]")){S.neon=p.dataset.pal;S.c1=S.c2="";apply()}};
+document.querySelectorAll("[data-k]").forEach(function(el){var k=el.dataset.k;el._rd=function(){if(el.type==="checkbox")el.checked=!!S[k];else if(k==="c1"||k==="c2")el.value=cols()[k==="c1"?0:1];else el.value=S[k]};el.onchange=el.oninput=function(){S[k]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;apply()}});
 $("lreset").onclick=function(){Object.assign(S,JSON.parse(JSON.stringify(D0)));apply()};
 $("lbtn").onclick=function(){$("look").hidden=!$("look").hidden};$("lclose").onclick=function(){$("look").hidden=true};
 apply();

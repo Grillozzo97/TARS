@@ -19,8 +19,9 @@
 <div class="top"><button id="abtn" type="button" aria-label="Agenda e attività">📅<b id="abadge"></b></button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Musica">🎵</button><button id="mute" type="button"></button></div>
 <section id="look" hidden>
 <div class="row" style="margin:0"><button class="main" id="lclose" type="button">Chiudi</button><button id="lreset" type="button">Ripristina</button></div>
-<label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="griglia">Griglia olografica</option><option value="aurora">Aurora</option></select>
-<label>Colore neon</label><div id="pals" class="row" style="margin:0"></div>
+<label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="particelle">Rete di particelle</option><option value="aurora">Aurora</option></select>
+<label>Combinazione di colori</label><div id="pals" class="row" style="margin:0"></div>
+<label>Oppure scegli tu i due colori</label><div class="row" style="margin:0"><input type="color" data-k="c1" aria-label="Colore principale"><input type="color" data-k="c2" aria-label="Colore secondario"></div>
 <label for="ltilt">Inclinazione del disco: <span id="ltv"></span>°</label><input type="range" id="ltilt" data-k="tilt" min="35" max="75">
 <label class="chk"><input type="checkbox" data-k="quips"> Battute spontanee della mascotte</label>
 </section>
@@ -44,7 +45,7 @@
 <button id="bothit" type="button" aria-label="Parla con la mascotte"></button>
 </div>
 <div class="pick"><button id="prev" type="button" aria-label="Ambito precedente">◀</button><button class="main" id="go" type="button"></button><button id="next" type="button" aria-label="Ambito successivo">▶</button></div>
-<details id="chat"><summary>Parla con <span class="bname">ARGO</span></summary>
+<details id="chat"><summary>Parla con <span class="bname">BOTO</span></summary>
 <div class="two"><div><label for="serio">Serietà <span id="sv"></span>%</label><input type="range" id="serio" min="0" max="100"></div><div><label for="umor">Umorismo <span id="uv"></span>%</label><input type="range" id="umor" min="0" max="100"></div></div>
 <ul class="clog" id="clog"></ul>
 <form id="cform" class="row" autocomplete="off"><input id="cin" placeholder="Scrivi qualcosa…" enterkeyhint="send" aria-label="Messaggio" style="flex:1;width:auto"><button class="main" type="submit">Invia</button></form>

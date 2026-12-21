@@ -1,9 +1,9 @@
-// Chat e battute di ARGO, tutto locale (nessuna chiave API).
+// Chat e battute di BOTO, tutto locale (nessuna chiave API).
 // Serietà e umorismo (0-100) decidono il tono: più serio = più asciutto e preciso,
 // più umorismo = più probabilità di una battuta in coda alla risposta.
 // Opzione futura: sostituire reply() con una chiamata a un LLM tramite un piccolo backend.
 (function(){
- var NAME="ARGO",P={serio:70,umor:60};
+ var NAME="BOTO",P={serio:70,umor:60};
  try{Object.assign(P,JSON.parse(store("persona")||"{}"))}catch(e){}
  var M=function(){return window.Mascot},say=$("say"),log=$("clog"),typing=null;
  function pick(a){return a[Math.floor(Math.random()*a.length)]}

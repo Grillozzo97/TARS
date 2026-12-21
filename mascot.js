@@ -1,4 +1,4 @@
-// ARGO: mascotte 3D originale (three.js, incluso in lib/). Un obelisco esagonale
+// BOTO: mascotte 3D originale (three.js, incluso in lib/). Un obelisco esagonale
 // a tre segmenti articolati che fluttua sopra il disco, con visore espressivo,
 // due "mani" fluttuanti e un cristallo-antenna che cambia colore con l'umore.
 import * as THREE from "./lib/three.module.min.js";
@@ -34,7 +34,8 @@ const segsM=segDefs.map((d,i)=>{const m=edges(new THREE.Mesh(new THREE.CylinderG
 // anelli luminosi tra i segmenti
 [.57,1.13].forEach((y,i)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(i?.5:.41,.025,8,6),glowM);r.rotation.x=Math.PI/2;r.rotation.z=Math.PI/6;r.position.y=y;body.add(r)});
 // punta inferiore e cappello
-const tip=edges(new THREE.Mesh(new THREE.ConeGeometry(.26,.32,6),metalL));tip.rotation.x=Math.PI;tip.rotation.y=Math.PI/6;tip.position.y=-.15;body.add(tip);
+// fondo chiuso con un disco luminoso (niente punta)
+const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.02,6),glowM);base.position.y=0;base.rotation.y=Math.PI/6;body.add(base);
 const cap=edges(new THREE.Mesh(new THREE.CylinderGeometry(.36,.58,.16,6),metalL));cap.position.y=1.94;cap.rotation.y=Math.PI/6;body.add(cap);
 // visore con faccia disegnata su texture
 const fc=document.createElement("canvas");fc.width=256;fc.height=128;const fx=fc.getContext("2d"),ftex=new THREE.CanvasTexture(fc);ftex.colorSpace=THREE.SRGBColorSpace;
@@ -43,6 +44,14 @@ visor.position.set(0,1.53,.5);body.add(visor);
 const vframe=new THREE.Mesh(new THREE.PlaneGeometry(.86,.47),new THREE.MeshStandardMaterial({color:0x05070d,metalness:.4,roughness:.6}));vframe.position.set(0,1.53,.495);body.add(vframe);
 // antenna: cristallo che ruota
 const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshStandardMaterial({color:neon2,emissive:neon2,emissiveIntensity:1.4,metalness:.2,roughness:.2}));gem.position.y=2.28;body.add(gem);
+// anelli che fluttuano intorno al corpo, inclinati e in rotazione
+const ringM=new THREE.MeshBasicMaterial({color:neon,transparent:true,opacity:.85});
+const ringM2=new THREE.MeshBasicMaterial({color:neon2,transparent:true,opacity:.75});
+const rings=[[.98,.016,1.05,.35,0,ringM],[1.12,.012,.75,-.5,1.2,ringM2],[.86,.01,1.45,.2,2.4,ringM]].map(([R,th,y,tx,ph,m])=>{
+ const piv=new THREE.Group();piv.position.y=y;piv.rotation.x=Math.PI/2+tx;piv.rotation.y=ph*.2;
+ const r=new THREE.Mesh(new THREE.TorusGeometry(R,th,8,96),m);piv.add(r);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),new THREE.MeshBasicMaterial({color:m.color}));dot.position.x=R;r.add(dot);
+ bot.add(piv);return {piv,r,ph,y,tx}});
 // mani fluttuanti (piastre esagonali)
 const hands=[-1,1].map(s=>{const h=edges(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.07,6),metalL));h.rotation.z=Math.PI/2;h.position.set(s*.92,1.0,0);bot.add(h);return h});
 // alone sotto i piedi (proiezione olografica)
@@ -86,13 +95,14 @@ function frame(t){
  // segmenti articolati: piccole torsioni sfasate
  segsM.forEach((m,i)=>{m.rotation.y=Math.PI/6+Math.sin(t*.0011+i*1.3)*.12*s*(t<talkUntil?2:1)});
  hands.forEach((h,i)=>{const sd=i?1:-1;h.position.y=1.0+Math.sin(t*.002+i*2)*.1*s+(t<exprUntil&&expr==="happy"?.25:0);h.position.x=sd*(.92+Math.sin(t*.0013+i)*.05);h.rotation.x=t*.001*sd});
+ rings.forEach((o,i)=>{o.r.rotation.z=t*(.0007+i*.0003)*(i%2?-1:1);o.piv.position.y=o.y+Math.sin(t*.0012+o.ph)*.06*s;o.piv.rotation.x=Math.PI/2+o.tx+Math.sin(t*.0008+o.ph)*.12*s});
  gem.rotation.y=t*.002;gem.position.y=2.28+Math.sin(t*.003)*.04;
  halo.material.opacity=.25+Math.sin(t*.004)*.08;halo.scale.setScalar(1-bob*.8);
  face(t);R.render(scene,cam)}
 requestAnimationFrame(frame);
 
 function tint(){const st=css();neon.set(st.getPropertyValue("--neon").trim()||"#3ff0ff");neon2.set(st.getPropertyValue("--neon2").trim()||"#ff3fd8");
- glowM.color.copy(neon);edgeM.color.copy(neon);rimA.color.copy(neon);rimB.color.copy(neon2);halo.material.color.copy(neon);beam.material.color.copy(neon);mood(serio,umor)}
+ glowM.color.copy(neon);edgeM.color.copy(neon);ringM.color.copy(neon);ringM2.color.copy(neon2);rings.forEach(o=>o.r.children[0].material.color.copy(o.r.material.color));rimA.color.copy(neon);rimB.color.copy(neon2);halo.material.color.copy(neon);beam.material.color.copy(neon);mood(serio,umor)}
 // umore: il cristallo va dal colore neon (serio) all'ambra (scherzoso)
 function mood(se,um){serio=se;umor=um;const c=new THREE.Color(neon).lerp(new THREE.Color("#ffb43f"),Math.max(0,Math.min(1,um-se*.5+.3)));gem.material.color.copy(c);gem.material.emissive.copy(c)}
 
