@@ -6,7 +6,7 @@ Il collegamento serve solo per:
 - importare **tutte le tue playlist**, comprese quelle **private** e i **«Video che mi piacciono»**;
 - **cercare** brani direttamente dall'app.
 
-L'app chiede a Google solo il permesso di **lettura** (`youtube.readonly`). Il token resta in memoria finché la pagina è aperta; nel telefono restano salvati solo i nomi delle playlist e gli ID dei video.
+L'app chiede a Google solo il permesso di **lettura** (`youtube.readonly`). L'accesso è lo stesso del calendario (vedi [CALENDARIO.md](CALENDARIO.md)): un solo ID client per tutta l'app. Il token dura un'ora, resta in questo browser e non entra nel backup.
 
 ## Una volta sola: creare l'ID client (gratis, ~10 minuti)
 

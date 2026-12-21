@@ -1,4 +1,4 @@
-const C="hub-v18",F=["./","index.html","style.css","holo.css","app.js","bg.js","carousel.js","chat.js","boto-ai.js","mascot.js","agenda.js","agenda.css","diario.js","diario.css","musica.js","musica.css","finanze.js","finanze.css","lib/three.module.min.js","lib/three.core.min.js","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="hub-v21",F=["./","index.html","style.css","holo.css","app.js","bg.js","carousel.js","chat.js","boto-ai.js","mascot.js","google.js","calendario.js","calendario.css","briefing.js","agenda.js","agenda.css","diario.js","diario.css","musica.js","musica.css","lib/three.module.min.js","lib/three.core.min.js","manifest.webmanifest","icon-192.png","icon-512.png","finanze.js","finanze.css"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 F.push("abitudini.js","abitudini.css","scorciatoie.js");
 // Scorciatoie e condivisione aprono "./?azione=…" o "./?c_testo=…": si risponde con la pagina base, così il testo condiviso non esce dal telefono e non finisce in cache.
@@ -6,7 +6,7 @@ self.addEventListener("fetch",e=>{if(e.request.mode!=="navigate"||!/[?&](azione|
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // Con Cloudflare Access, a sessione scaduta ogni richiesta viene rimandata alla pagina di login:
 // quelle risposte non vanno mai salvate in cache al posto dei file dell'app.
-const API=/script\.google|generativelanguage|youtube|ytimg|googlevideo|accounts\.google|googleapis\.com\/youtube|anthropic\.com|workers\.dev/;
+const API=/script\.google|generativelanguage|youtube|ytimg|googlevideo|accounts\.google|www\.googleapis\.com|anthropic\.com|workers\.dev/;
 self.addEventListener("fetch",e=>{
  const q=e.request,u=new URL(q.url),mio=u.origin===self.location.origin,nav=q.mode==="navigate";
  if(q.method!=="GET"||API.test(q.url)||(mio&&u.pathname.startsWith("/cdn-cgi/")))return;
@@ -17,3 +17,5 @@ self.addEventListener("fetch",e=>{
   return r;
  }).catch(()=>salvata().then(c=>c||Response.error())));
 });
+// Ripasso: su una riga a parte, eseguita prima di "install"
+F.push("flashcard.js","flashcard.css");

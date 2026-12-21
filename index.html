@@ -14,7 +14,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="flashcard.css">
 <link rel="stylesheet" href="holo.css">
+<link rel="stylesheet" href="calendario.css">
 <link rel="stylesheet" href="finanze.css">
 <link rel="stylesheet" href="abitudini.css">
 </head>
@@ -42,6 +44,11 @@
 <h1 id="title">Cosa vuoi fare oggi?</h1>
 <p class="sub" id="sub">Scorri le schede e scegli un ambito.</p>
 <div id="home">
+<section class="brief" id="gcard" aria-labelledby="gch" hidden><h2 id="gch">Collega il tuo Google</h2>
+<p>Si fa una volta sola su questo dispositivo. BOTO usa il tuo Google Calendar per turni e appuntamenti e, se vuoi, le tue playlist di YouTube. Chi apre il link senza il tuo account non vede nulla di tuo.</p>
+<label for="gcid">ID client di Google</label><input id="gcid" placeholder="…apps.googleusercontent.com" autocomplete="off">
+<div class="row"><button class="main" id="gcgo" type="button">Collega</button><button id="gcno" type="button">Più tardi</button><a href="https://github.com/Grillozzo97/TARS/blob/main/google/CALENDARIO.md" target="_blank" rel="noopener">Come ottenerlo</a></div><p id="gcmsg" role="status"></p></section>
+<section class="brief" id="brief" aria-labelledby="brh" hidden><h2 id="brh"></h2><button id="brx" type="button" aria-label="Chiudi il briefing">✕</button><ul id="brl"></ul><blockquote id="brq"></blockquote><div class="row"><button class="main" id="bra" type="button">Apri agenda</button><button id="brs" type="button" hidden>↻ Aggiorna da Google</button></div></section>
 <div class="say" id="say" role="status" aria-live="polite"></div>
 <div class="stage" id="stage">
 <canvas id="trail" aria-hidden="true"></canvas>
@@ -73,6 +80,8 @@
 
 <section id="panel" hidden>
 <button class="back" type="button">Torna alla home</button>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-rtab="cerca" aria-selected="true">Cerca e annota</button><button type="button" role="tab" data-rtab="rip" aria-selected="false">Ripasso<span id="rbadge"></span></button></div>
+<div id="rt-cerca">
 <label for="q">Cosa vuoi cercare?</label>
 <input id="q" placeholder="Es. terapia fibrillazione atriale" enterkeyhint="search">
 <div class="row"><button class="main" id="find" type="button">Cerca in Obsidian</button></div>
@@ -80,7 +89,7 @@
 <details id="newnote"><summary>Aggiungi un nuovo appunto</summary>
 <label for="mat">Materia</label>
 <input id="mat" list="mats" placeholder="Es. Cardiologia">
-<datalist id="mats"><option value="Cardiologia"><option value="Farmacologia"><option value="Anatomia"><option value="Patologia"></datalist>
+<datalist id="mats"><option value="Cardiologia"><option value="Farmacologia"><option value="Anatomia"><option value="Patologia"><option value="Pediatria generale"><option value="Neonatologia"><option value="Infettivologia"><option value="Pneumologia"><option value="Gastroenterologia"><option value="Neurologia"><option value="Urgenze"></datalist>
 <label for="arg">Argomento</label>
 <input id="arg" placeholder="Es. Fibrillazione atriale">
 <label for="txt">Appunti</label>
@@ -88,6 +97,7 @@
 <div class="row">
 <button class="main" id="send" type="button">Invia a Obsidian</button>
 <button id="copy" type="button">Copia testo</button>
+<button id="tocard" type="button">Crea flashcard</button>
 </div>
 <p id="msg" role="status"></p>
 </details>
@@ -97,6 +107,42 @@
 <p>Ogni materia diventa una nota nella cartella Studio. Gli argomenti nuovi si aggiungono in fondo.</p>
 </details>
 <details><summary>Ultimi invii</summary><ul id="recent"></ul></details>
+</div>
+<div id="rt-rip" hidden>
+<p class="lmsg" id="rmsg" role="status"></p>
+<div id="rsess" hidden>
+<div id="rinfo" style="color:var(--muted);font-size:.9rem"></div>
+<div class="fcard"><div id="rq"></div><div id="ra" hidden></div></div>
+<div class="row"><button class="main" id="rshow" type="button" style="flex:1">Mostra risposta</button></div>
+<div class="voti" id="rvoti" hidden></div>
+<div class="row"><button id="rundo" type="button">Annulla ultimo voto</button><button id="rend" type="button">Termina</button></div>
+</div>
+<div id="rhome">
+<div class="stats" id="rstats"></div>
+<label for="rdeck">Materia</label><select id="rdeck"></select>
+<div class="row"><button class="main" id="rstart" type="button"></button></div>
+<details id="rdrafts" open hidden><summary>Bozze da controllare (<span id="rdn"></span>)</summary>
+<div class="row"><button id="dall" type="button">Approva tutte tranne ⚠</button><button id="dnone" type="button">Scarta tutte</button></div>
+<ul class="fdraft" id="dlistf"></ul></details>
+<details id="fgen"><summary>Crea carte dalle tue note</summary>
+<label for="gdeck">Materia</label><input id="gdeck" list="mats" placeholder="Es. Neonatologia">
+<label for="gtxt">Testo</label><textarea id="gtxt" placeholder="Incolla una nota, oppure carica i file .md del vault."></textarea>
+<label for="gfile">Oppure carica note di Obsidian</label><input type="file" id="gfile" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple>
+<label for="gn">Quante carte al massimo</label><select id="gn"><option>5</option><option selected>10</option><option>20</option><option>30</option></select>
+<div class="row"><button class="main" id="ggen" type="button">Genera con BOTO</button><button id="gx" type="button">Estrai «domanda::risposta»</button></div>
+<p>BOTO usa solo il testo che gli dai e lo invia al servizio di IA scelto: togli prima ogni dato dei pazienti. Le carte restano bozze finché non le approvi.</p></details>
+<details id="fman"><summary>Scrivi una carta a mano</summary>
+<label for="fdeck">Materia</label><input id="fdeck" list="mats" placeholder="Es. Cardiologia">
+<label for="fq">Domanda</label><textarea id="fq"></textarea>
+<label for="fa">Risposta</label><textarea id="fa"></textarea>
+<div class="row"><button class="main" id="fsave" type="button">Aggiungi carta</button><button id="fcancel" type="button" hidden>Annulla modifica</button></div></details>
+<details><summary>Tutte le carte</summary><input id="lq" type="search" placeholder="Cerca nelle carte" aria-label="Cerca nelle carte" style="margin-top:10px"><ul class="log" id="rlist"></ul></details>
+<details><summary>Impostazioni del ripasso</summary>
+<label for="cret">Obiettivo di memoria: <span id="cretv"></span>%</label><input type="range" id="cret" min="80" max="95">
+<p>Più è alto, più spesso tornano le carte. 90% è un buon equilibrio.</p>
+<label for="cnew">Carte nuove al giorno</label><input id="cnew" type="number" min="0" max="200" inputmode="numeric"></details>
+</div>
+</div>
 </section>
 <section id="phil" hidden><button class="back" type="button">Torna alla home</button>
 <blockquote id="qt" style="margin-left:0;margin-right:0"></blockquote><p id="qa"></p>
@@ -186,7 +232,7 @@
 <div id="abmwrap" hidden><h2>Umore, ultimi 28 giorni</h2><svg id="abmonth" viewBox="0 0 320 112" role="group" aria-label="Andamento dell'umore negli ultimi 28 giorni"></svg><p class="lmsg" id="abmavg"></p></div>
 </section>
 <section id="agd" hidden><button class="agback" type="button">Torna alla home</button>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="ag">Agenda</button><button type="button" role="tab" data-tab="bk">Backup</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="ag">Agenda</button><button type="button" role="tab" data-tab="tu">Turni</button><button type="button" role="tab" data-tab="bk">Dati</button></div>
 <div id="tab-tk">
 <label for="tkt">Nuova attività</label><input id="tkt" placeholder="Es. Rinnovare iscrizione all'Ordine" enterkeyhint="done">
 <div class="f2"><div><label for="tkd">Scadenza</label><input type="date" id="tkd"></div><div><label for="tkp">Priorità</label><select id="tkp"><option value="2">Alta</option><option value="1" selected>Media</option><option value="0">Bassa</option></select></div><div><label for="tkc">Ambito</label><select id="tkc"><option>Lavoro</option><option>Personale</option><option>Studio</option></select></div></div>
@@ -194,21 +240,49 @@
 <ul class="it" id="tkl"></ul>
 </div>
 <div id="tab-ag" hidden>
-<div class="row" style="align-items:center"><button type="button" id="agp" aria-label="Giorno precedente">◀</button><input type="date" id="agday" style="flex:1;width:auto"><button type="button" id="agn" aria-label="Giorno successivo">▶</button><button type="button" id="agt">Oggi</button></div>
-<p id="agh" style="margin:10px 0 0;font-weight:700"></p>
+<div class="calst"><span id="calst" role="status"></span><button type="button" class="calsync">↻ Sincronizza</button></div>
+<div class="calbar"><button type="button" data-mv="-1" aria-label="Mese precedente">◀</button><span class="calmn"></span><button type="button" data-mv="1" aria-label="Mese successivo">▶</button><button type="button" class="calnow">Oggi</button></div>
+<div class="cg" id="aggrid"></div>
+<p id="agh" style="margin:14px 0 0;font-weight:700"></p>
 <ul class="it" id="agl"></ul>
-<label for="agx">Nuovo impegno</label><div class="f2"><input type="time" id="agtm" aria-label="Ora" style="flex:0 0 110px"><input id="agx" placeholder="Es. Turno in reparto" enterkeyhint="done"></div>
-<div class="row"><button class="main" id="agadd" type="button">Aggiungi all'agenda</button></div>
+<label for="agx" id="agfh">Nuovo evento</label><input id="agx" placeholder="Es. Dentista" enterkeyhint="done">
+<div class="f2"><div><label for="agd1">Giorno</label><input type="date" id="agd1"></div><div><label for="agk">Tipo</label><select id="agk"><option value="a">Appuntamento</option><option value="t">Turno</option></select></div></div>
+<div class="f2"><div><label for="agtm">Inizio</label><input type="time" id="agtm"></div><div><label for="agte">Fine</label><input type="time" id="agte"></div></div>
+<label for="agloc">Luogo (facoltativo)</label><input id="agloc">
+<div class="row"><button class="main" id="agadd" type="button">Aggiungi</button><button id="agcancel" type="button" hidden>Annulla</button></div>
+<p style="color:var(--muted);font-size:.85rem">Senza orario dura tutto il giorno. Puoi anche dirlo a BOTO: «segna dentista giovedì alle 15».</p>
+</div>
+<div id="tab-tu" hidden>
+<div class="calst"><span id="calst2" role="status"></span><button type="button" class="calsync">↻ Sincronizza</button></div>
+<div class="calbar"><button type="button" data-mv="-1" aria-label="Mese precedente">◀</button><span class="calmn"></span><button type="button" data-mv="1" aria-label="Mese successivo">▶</button><button type="button" class="calnow">Oggi</button></div>
+<div class="tupre" id="tupre"></div>
+<p id="tuhint" style="color:var(--muted);font-size:.85rem;margin:8px 0 0">Scegli un tipo di turno, poi tocca i giorni.</p>
+<div class="cg" id="tugrid"></div>
+<div class="stats" id="tust"></div>
+<ul class="it" id="tuby"></ul>
+<details><summary>Tipi di turno e orari</summary><div id="tued"></div><div class="row"><button type="button" id="tuadd">Aggiungi tipo</button></div><p>Senza orari il turno vale tutto il giorno e non conta ore (es. Ferie). Le ore si contano nel mese in cui il turno inizia.</p></details>
 </div>
 <div id="tab-bk" hidden>
-<p>I dati restano solo in questo browser. Scarica un backup ogni tanto, e usalo per spostare tutto su un altro dispositivo.</p>
+<div id="caloff"><label for="calcid">Google Calendar: ID client OAuth</label><input id="calcid" placeholder="…apps.googleusercontent.com" autocomplete="off">
+<p style="color:var(--muted);font-size:.88rem">Una volta collegato, turni e appuntamenti stanno sul tuo Google Calendar, che ti avvisa anche ad app chiusa. Lo stesso ID vale anche per la Musica: passaggi in <a style="color:var(--neon)" href="https://github.com/Grillozzo97/TARS/blob/main/google/CALENDARIO.md" target="_blank" rel="noopener">google/CALENDARIO.md</a>. <span id="calmig"></span></p>
+<div class="row"><button class="main" id="callink" type="button">Collega Google Calendar</button></div></div>
+<div id="calon" hidden><p style="margin:12px 0 0"><b>Google Calendar collegato</b><br><small id="calwho" style="color:var(--muted)"></small></p>
+<div class="f2"><div><label for="calT">Turni in</label><select id="calT"></select></div><div><label for="calA">Appuntamenti in</label><select id="calA"></select></div></div>
+<label>Calendari mostrati</label><div id="calsee"></div>
+<div class="row"><button class="main calsync" type="button">↻ Sincronizza</button><button id="calunlink" type="button">Scollega</button></div></div>
+<div class="f2"><div><label for="remT">Avviso turni</label><select id="remT"><option value="720,60">12 ore e 1 ora prima</option><option value="1440,60">Il giorno prima e 1 ora prima</option><option value="60">1 ora prima</option><option value="30">30 minuti prima</option><option value="default">Come impostato in Google Calendar</option><option value="">Nessuno</option></select></div><div><label for="remA">Avviso appuntamenti</label><select id="remA"><option value="720,60">12 ore e 1 ora prima</option><option value="1440,60">Il giorno prima e 1 ora prima</option><option value="60">1 ora prima</option><option value="30">30 minuti prima</option><option value="default">Come impostato in Google Calendar</option><option value="">Nessuno</option></select></div></div>
+<p style="color:var(--muted);font-size:.85rem">Gli avvisi li manda Google Calendar e valgono per gli eventi creati da qui in avanti.</p>
+<label>Backup</label>
+<p>Gli altri dati restano solo in questo browser. Scarica un backup ogni tanto, e usalo per spostare tutto su un altro dispositivo.</p>
 <div class="row"><button class="main" id="bkex" type="button">Esporta backup (JSON)</button><button id="bkim" type="button">Importa backup</button></div>
 <input type="file" id="bkf" accept="application/json,.json" hidden>
 <p style="color:var(--muted);font-size:.85rem">Il backup comprende attività, agenda e anche le impostazioni dell'app (aspetto, musica, vault Obsidian, link Finanze). Importarlo sostituisce i dati attuali.</p>
 </div>
 <p id="agmsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
 </section>
+<script src="calendario.js" defer></script>
 <script src="agenda.js" defer></script>
+<script src="briefing.js" defer></script>
 <section id="diario" hidden><button class="dback" type="button">Torna alla home</button>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-dtab="list">Appunti</button><button type="button" role="tab" data-dtab="set">Google ed esporta</button></div>
 <div id="dt-list">
@@ -241,6 +315,8 @@
 <script src="carousel.js"></script>
 <script src="chat.js"></script>
 <script src="boto-ai.js"></script>
+<script src="google.js"></script>
+<script src="flashcard.js"></script>
 <script src="musica.js"></script>
 <script src="finanze.js"></script>
 <script type="module" src="mascot.js"></script>
