@@ -188,7 +188,7 @@ window.Accesso=(function(){
 
  $("acout").onclick=function(){
   (GAuth.valid([DRIVE])?sync():Promise.reject(fail("serve un nuovo accesso"))).then(function(){return ""},function(e){return "Attenzione: non sono riuscito a sincronizzare ("+e.message+"). Le ultime modifiche andranno perse.\n\n"}).then(function(w){
-   var c=read("tars-cal"),n=c&&c.ops?c.ops.length:0,q=(read("diario-q")||[]).length+(read("fin-q")||[]).length;
+   var c=read("tars-cal"),n=c&&c.ops?c.ops.length:0,q=(read("diario-q")||[]).length;
    if(n)w+="Ci sono "+n+" modifiche al calendario non ancora inviate a Google.\n\n";
    if(q)w+="Ci sono "+q+" righe non ancora copiate nel tuo Foglio.\n\n";
    if(!confirm(w+"Uscire e svuotare BOTO su questo dispositivo? I dati sincronizzati restano nel tuo Google Drive."))return;

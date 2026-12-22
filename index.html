@@ -149,24 +149,35 @@
 <div class="row"><button class="main" id="qnext" type="button">Un’altra frase</button></div>
 <p style="color:var(--muted);font-size:.85rem">Frasi tradotte liberamente.</p></section>
 <section id="fin" hidden><button class="back" type="button">Torna alla home</button>
-<form id="finform" autocomplete="off"><input id="fintxt" placeholder="Es. 12 € benzina" enterkeyhint="done" aria-label="Nuovo movimento"><button id="finmic" type="button" aria-label="Detta il movimento" aria-pressed="false">🎤</button><button class="main" type="submit">Segna</button></form>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-ftab="add">Segna</button><button type="button" role="tab" data-ftab="sum">Riepilogo</button><button type="button" role="tab" data-ftab="list">Movimenti</button><button type="button" role="tab" data-ftab="bud">Budget</button></div>
+<div id="fincard" class="fcard" hidden><p id="fincardtx"><b>📊 Il tuo Foglio delle spese</b><br>Lo preparo io nel tuo Google Drive, con riepilogo e grafici. Si aggiorna da solo e puoi scriverci anche tu.</p>
+<div id="finapi" hidden><b>Manca un passaggio, una volta sola</b><br>Google chiede di accendere i Fogli per BOTO. <a id="finapilink" target="_blank" rel="noopener">Apri la pagina di Google</a>, premi <b>Abilita</b>, aspetta un minuto e torna qui.</div>
+<button class="main" id="finmake" type="button">Crea il mio Foglio</button></div>
 <p class="lmsg" id="finmsg" role="status"></p>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-ftab="sum">Riepilogo</button><button type="button" role="tab" data-ftab="list">Movimenti</button><button type="button" role="tab" data-ftab="bud">Budget</button><button type="button" role="tab" data-ftab="set">Foglio</button></div>
 <div id="finmon"><button type="button" id="finprev" aria-label="Mese precedente">◀</button><span id="finm"></span><button type="button" id="finnext" aria-label="Mese successivo">▶</button></div>
-<div id="ft-sum"><div class="stats" id="finstats"></div><div id="finchart"></div><div id="fincats"></div></div>
+<div id="ft-add">
+<div class="fseg" id="finseg" role="group" aria-label="Tipo"><button type="button" data-k="out">Spesa</button><button type="button" data-k="in">Entrata</button></div>
+<div class="famt"><input id="finamt" inputmode="none" autocomplete="off" placeholder="0" aria-label="Importo in euro"><span>€</span></div>
+<div class="fpad" id="finpad"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n=",">,</button><button type="button" data-n="0">0</button><button type="button" data-n="del" aria-label="Cancella cifra">⌫</button></div>
+<div class="fday"><button type="button" id="fd0">Oggi</button><button type="button" id="fd1">Ieri</button><input type="date" id="finday" aria-label="Data"></div>
+<input id="finnote" placeholder="Nota (facoltativa), es. pizza con Marco" aria-label="Nota" autocomplete="off">
+<p class="fhint" id="finhint"></p>
+<div class="fgrid" id="fingrid"></div>
+<div class="chips" id="finrip" hidden></div>
+<form id="finform" autocomplete="off"><input id="fintxt" placeholder="Oppure: 12 € benzina" enterkeyhint="done" aria-label="Scrivi il movimento"><button id="finmic" type="button" aria-label="Detta il movimento" aria-pressed="false">🎤</button><button class="main" type="submit">Segna</button></form>
+</div>
+<div id="ft-sum" hidden><div class="stats" id="finstats"></div><div id="finchart"></div><div id="fincats"></div></div>
 <div id="ft-list" hidden><select id="finfilt" aria-label="Categoria" style="margin-top:12px"></select><div id="finlist"></div></div>
 <div id="ft-bud" hidden><p>Quanto vuoi spendere al massimo ogni mese, in euro. BOTO ti avvisa quando arrivi all'80%.</p><div id="finbud"></div></div>
-<div id="ft-set" hidden>
-<p>I movimenti possono finire anche in un tuo Google Sheet, nel foglio «Movimenti». È lo stesso collegamento del Diario: le istruzioni sono in <a href="https://github.com/Grillozzo97/TARS/blob/main/google/LEGGIMI.md" target="_blank" rel="noopener" style="color:var(--neon)">google/LEGGIMI.md</a>.</p>
-<label for="finurl">Link della app web (finisce con /exec)</label><input id="finurl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-<label for="fintok">Chiave segreta</label><input id="fintok" type="password" autocomplete="off">
-<div class="row"><button class="main" id="finlink" type="button">Collega</button><button id="finnow" type="button">Sincronizza ora</button><button id="finunlink" type="button">Scollega</button></div>
-<label for="furl">Il tuo foglio dei conti</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/..." autocomplete="off">
-<div class="row"><button id="fopen" type="button">Apri il foglio</button><button id="fincsv" type="button">Esporta CSV</button></div>
+<div class="row ffoot"><a class="btn" id="finopen" target="_blank" rel="noopener" hidden>📊 Apri il Foglio</a><button id="finnow" type="button" hidden>↻ Aggiorna</button></div>
+<p class="lmsg" id="finsync" role="status"></p>
+<details><summary>Altro</summary>
+<div class="row"><button id="fincsv" type="button">Esporta CSV</button></div>
+<label for="furl">Un altro tuo foglio dei conti</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/..." autocomplete="off">
+<div class="row"><button id="fopen" type="button">Apri</button></div>
 <p class="lmsg" id="fmsg" role="status"></p>
-<p style="color:var(--muted);font-size:.85rem">I dati non finiscono nel codice pubblico: senza accesso Google restano in questo browser, con l'accesso i movimenti seguono anche sugli altri dispositivi tramite il tuo Drive. Link e chiave viaggiano solo se lo scegli in Impostazioni → Account e dati. Se l'intelligenza artificiale è attiva e le chiedi un'analisi delle spese, i movimenti del mese vengono inviati a Gemini o Claude; «12 € benzina» e «quanto ho speso» invece li gestisce il telefono.</p>
-</div>
-<p class="lmsg" id="finsync" role="status"></p></section>
+<p>I dati non finiscono nel codice pubblico: stanno in questo browser e nel tuo Google Drive. BOTO vede solo i file che ha creato lui. Se l'intelligenza artificiale è attiva e le chiedi un'analisi delle spese, i movimenti del mese vengono inviati a Gemini o Claude; «12 € benzina» e «quanto ho speso» invece li gestisce il telefono.</p>
+</details></section>
 <section id="idee" hidden><button class="back" type="button">Torna alla home</button>
 <label for="itxt">La tua idea</label>
 <textarea id="itxt" style="min-height:110px" placeholder="Scrivi di getto, la sistemi dopo."></textarea>
@@ -370,6 +381,7 @@
 <script src="accesso.js"></script>
 <script src="flashcard.js"></script>
 <script src="musica.js"></script>
+<script src="foglio.js"></script>
 <script src="finanze.js"></script>
 <script type="module" src="mascot.js"></script>
 <script src="gioco/avvio.js"></script>
