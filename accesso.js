@@ -123,7 +123,7 @@ window.Accesso=(function(){
 
  // --- applicare i dati arrivati: i moduli li leggono all'avvio, quindi si ricarica la pagina ---
  function quiet(){var e=document.activeElement,c=$("cin");
-  return !home.hidden&&!(e&&e.matches("input,textarea,select"))&&!(c&&c.value)&&!M.on&&aud.paused&&!$("musica").classList.contains("mini")&&!(window.Diario&&Diario.isDict&&Diario.isDict())}
+  return !home.hidden&&!(window.BotoGioco&&BotoGioco.aperto)&&!(e&&e.matches("input,textarea,select"))&&!(c&&c.value)&&!M.on&&aud.paused&&!$("musica").classList.contains("mini")&&!(window.Diario&&Diario.isDict&&Diario.isDict())}
  function loops(){var l=(parse(sessionStorage.getItem("boto-giri"))||[]).filter(function(t){return Date.now()-t<6e4});return l}
  function apply(){if(!wait||lock)return;
   var cur=snap(),j=join(wait.base,cur,wait.rem),old={};

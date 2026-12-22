@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="finanze.css">
 <link rel="stylesheet" href="abitudini.css">
 <link rel="stylesheet" href="accesso.css">
+<link rel="stylesheet" href="gioco/gioco.css">
 <script>try{if(!localStorage.getItem("boto-accesso"))document.documentElement.classList.add("chiuso")}catch(e){}</script>
 </head>
 <body>
@@ -68,7 +69,7 @@
 <div class="stage" id="stage">
 <canvas id="trail" aria-hidden="true"></canvas>
 <canvas id="bot" aria-hidden="true"></canvas>
-<button id="bothit" type="button" aria-label="Parla con la mascotte"></button>
+<button id="bothit" type="button" aria-label="Gioca con BOTO"></button>
 </div>
 <div class="carw">
 <div class="car" id="car" role="listbox" aria-label="Ambiti"></div>
@@ -360,5 +361,6 @@
 <script src="musica.js"></script>
 <script src="finanze.js"></script>
 <script type="module" src="mascot.js"></script>
+<script src="gioco/avvio.js"></script>
 </body>
 </html>
