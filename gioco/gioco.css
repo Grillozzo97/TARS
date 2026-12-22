@@ -13,6 +13,7 @@ html.gioco-su main{visibility:hidden}
 #gioco [hidden]{display:none!important}
 #gioco button{touch-action:manipulation}
 .g-pausa{position:absolute;right:calc(12px + var(--sa-r));top:calc(10px + var(--sa-t));width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;border-color:var(--neon);background:rgba(5,12,28,.6)}
+.g-audio{right:calc(66px + var(--sa-r))}.g-audio.spento{border-color:#ff4560}.g-audio.spento svg{stroke:#ff4560}.g-audio svg .onde{display:block}.g-audio.spento .onde,.g-audio:not(.spento) .croce{display:none}
 .g-pausa svg{width:18px;height:18px;fill:none;stroke:var(--neon);stroke-width:2.4;stroke-linecap:round}
 /* comandi touch */
 .g-leva{position:absolute;left:0;bottom:0;width:44%;height:72%;touch-action:none}

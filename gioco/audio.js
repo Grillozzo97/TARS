@@ -17,9 +17,16 @@ export function sblocca(){
   riv=A.createConvolver();const n=A.sampleRate*1.4|0,b=A.createBuffer(2,n,A.sampleRate);for(let k=0;k<2;k++){const x=b.getChannelData(k);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}riv.buffer=b;const rg=A.createGain();rg.gain.value=.22;riv.connect(rg);rg.connect(mus);
   onda=A.createWaveShaper();const w=new Float32Array(257);for(let i=0;i<257;i++)w[i]=Math.tanh((i-128)/128*2.2);onda.curve=w;onda.connect(mus);
   volumi()}
- if(A.state!=="running")A.resume().catch(()=>{});return A}
-export function volumi(v){if(v)Object.assign(vol,v);if(!A)return vol;const t=A.currentTime;uscita.gain.setTargetAtTime(vol.muto?0:1,t,.02);mus.gain.setTargetAtTime(vol.musica*.75,t,.03);eff.gain.setTargetAtTime(vol.effetti*.9,t,.02);return vol}
-export function sospendi(si){if(!A)return;si?A.suspend():A.resume()}
+ if(A.state!=="running")A.resume().catch(()=>{});sorveglia();return A}
+// Su alcuni PC il contesto resta fermo (scheda appena aperta, uscita audio
+// cambiata): se dopo il tocco il suo orologio non avanza, si ricrea da capo.
+let guardia=0,rifatti=0,voluto=true;
+function sorveglia(){clearTimeout(guardia);if(!A||rifatti>2)return;const t=A.currentTime;guardia=setTimeout(()=>{
+ if(!A||!voluto||document.hidden)return;if(A.state==="running"&&A.currentTime>t){rifatti=0;return}
+ rifatti++;const b=brano,f=fase;ferma();const v=A;A=null;v.close().catch(()=>{});sblocca();if(b)musica(b,f)},700)}
+export const attivo=()=>!!A&&A.state==="running"&&!vol.muto;
+export function volumi(v){if(v)Object.assign(vol,v);if(!A)return vol;const t=A.currentTime;uscita.gain.setTargetAtTime(vol.muto?0:1.35,t,.02);mus.gain.setTargetAtTime(vol.musica*.75,t,.03);eff.gain.setTargetAtTime(vol.effetti*.9,t,.02);return vol}
+export function sospendi(si){voluto=!si;if(!A)return;if(si)A.suspend();else{A.resume().catch(()=>{});sorveglia()}}
 
 // --- voci ---
 function env(g,t,v,a,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}

@@ -50,7 +50,7 @@ export function avvia(box,casa){
    bossMorto(){this.finito=.01;this.punti+=5000;this.avviso("K.O.!",C.oro);Au.ferma()}};
   g.livello=copione();lenti=0}
  function* copione(){g.avviso("PRONTI…",C.n1);yield 1.1;g.avviso("DECOLLO!",C.sole);yield* livello(g);
-  g.nemici.forEach(n=>{n.cad=0});g.avviso("ATTENZIONE",C.rosso);suona("ruggito");Au.ferma();yield 1.6;g.boss=new Boss(g);g.musica("boss");Au.fase_(1);yield 1.2;g.avviso("CAPITAN ABISSO",C.abisso)}
+  g.nemici.forEach(n=>{n.cad=0});g.avviso("ATTENZIONE",C.rosso);suona("ruggito");Au.ferma();yield 1.6;g.boss=new Boss(g);g.musica("boss");Au.fase_(1);yield 1.2;g.avviso("CTATOTOTOT",C.abisso)}
 
  function direzione(){let x=(tasti.dx?1:0)-(tasti.sx?1:0),y=(tasti.giu?1:0)-(tasti.su?1:0);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(leva.id!==null){x=leva.x;y=leva.y}return [x,y]}
  function passo(dt){
@@ -126,8 +126,8 @@ export function avvia(box,casa){
   // energia: cinque celle a losanga
   for(let i=0;i<5;i++){const x=28+x0+i*24,y=82+y0,f=clamp(g.energia-i,0,1),pieno=g.energia>=5;const q=new Path2D(`M${x-4} ${y+8}L${x+4} ${y-8}H${x+18}L${x+10} ${y+8}Z`);c.fillStyle="rgba(6,12,28,.7)";c.fill(q);if(f>0){c.save();c.clip(q);c.fillStyle=pieno&&Math.sin(g.t*10)>0?"#fff6d0":C.sole;c.fillRect(x-4,y-8,22*f,16);c.restore()}c.strokeStyle=C.sole;c.lineWidth=1.4;c.stroke(q)}
   if(g.energia>=5){c.font="700 10px Orbitron,system-ui,sans-serif";c.textAlign="left";c.fillStyle=C.sole;c.fillText(tocco.matches?"RAGGIO":"RAGGIO: E",26+x0,106+y0)}
-  c.font="700 17px Orbitron,system-ui,sans-serif";c.textAlign="right";c.fillStyle="#e6f6ff";c.lineWidth=5;c.strokeStyle="rgba(3,5,13,.8)";const pt=String(Math.round(g.punti)).padStart(6,"0");c.strokeText(pt,X-70/S-x0-8,36+y0);c.fillText(pt,X-70/S-x0-8,36+y0);
-  const b=g.boss;if(b&&b.stato!=="arrivo"){const w=Math.min(380,X*.36),x=X/2-w/2,y=26+y0;c.textAlign="center";c.font="700 11px Orbitron,system-ui,sans-serif";c.fillStyle=b.divo?C.oro:"#c9ffe9";c.lineWidth=4;c.strokeStyle="rgba(3,5,13,.8)";c.strokeText("CAPITAN ABISSO",X/2,y-6);c.fillText("CAPITAN ABISSO",X/2,y-6);
+  c.font="700 17px Orbitron,system-ui,sans-serif";c.textAlign="right";c.fillStyle="#e6f6ff";c.lineWidth=5;c.strokeStyle="rgba(3,5,13,.8)";const pt=String(Math.round(g.punti)).padStart(6,"0");c.strokeText(pt,X-124/S-x0-8,36+y0);c.fillText(pt,X-124/S-x0-8,36+y0);
+  const b=g.boss;if(b&&b.stato!=="arrivo"){const w=Math.min(380,X*.36),x=X/2-w/2,y=26+y0;c.textAlign="center";c.font="700 11px Orbitron,system-ui,sans-serif";c.fillStyle=b.divo?C.oro:"#c9ffe9";c.lineWidth=4;c.strokeStyle="rgba(3,5,13,.8)";c.strokeText("CTATOTOTOT",X/2,y-6);c.fillText("CTATOTOTOT",X/2,y-6);
    const seg=(w-12)/3;for(let i=0;i<3;i++){const f=b.fase>i+1||b.stato==="morte"?0:b.fase===i+1?b.frazione:1,xx=x+i*(seg+6),q=new Path2D();q.roundRect(xx,y,seg,10,5);c.fillStyle="rgba(4,8,20,.8)";c.fill(q);if(f>0){c.save();c.clip(q);c.fillStyle=[C.abisso,C.acido,C.oro][i];c.fillRect(xx,y,seg*f,10);c.restore()}c.strokeStyle=rgba("#ffffff",.55);c.lineWidth=1.2;c.stroke(q)}}
   for(const s of g.scritte){const k=s.t/1.5,e=k<.14?1.7-.7*fuori(k/.14):1,a=k>.75?(1-k)/.25:1,gr=Math.min(54,X/(s.s.length*.95));c.save();c.translate(X/2,B/2-60);c.scale(e,e);c.rotate(-.03);c.globalAlpha=a;c.textAlign="center";c.font=`700 ${gr}px Orbitron,system-ui,sans-serif`;c.lineWidth=9;c.strokeStyle="rgba(3,5,13,.85)";c.strokeText(s.s,0,0);c.lineWidth=2.5;c.strokeStyle=s.col;c.strokeText(s.s,0,0);c.fillStyle="#fff";c.fillText(s.s,0,0);c.restore()}
   c.restore()}
@@ -170,19 +170,24 @@ export function avvia(box,casa){
  const el=(h)=>{const d=document.createElement("div");d.innerHTML=h;return d.firstElementChild};
  const pBtn=el('<button type="button" class="g-pausa" aria-label="Pausa" hidden><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14"/></svg></button>');
  const cmd=el('<div hidden><div class="g-leva"><i><b></b></i></div><button type="button" class="g-tasto g-super" aria-label="Raggio"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 9-12h-6z"/></svg></button><button type="button" class="g-tasto g-scatto" aria-label="Scatto"><svg viewBox="0 0 24 24"><path d="M12 5l7 7-7 7M4 5l7 7-7 7"/></svg></button><button type="button" class="g-tasto g-spara" aria-label="Spara"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg></button></div>');
- box.append(cmd,pBtn);
+ // l'audio del gioco ha un suo interruttore, sempre visibile e indipendente da quello della home
+ const aBtn=el('<button type="button" class="g-pausa g-audio"><svg viewBox="0 0 20 20" stroke-linejoin="round"><path d="M3 8v4h3l4 3V5L6 8z"/><path class="onde" d="M13 7.500q2 2.500 0 5M15.500 5q4 5 0 10"/><path class="croce" d="M13.500 8l4 4M17.500 8l-4 4"/></svg></button>');
+ const segnaAudio=()=>{const m=Au.volumi().muto;aBtn.classList.toggle("spento",m);aBtn.setAttribute("aria-label",m?"Attiva audio":"Disattiva audio");const b=box.querySelector("[data-a=muto]");if(b)b.textContent=m?"Attiva audio":"Disattiva audio"};
+ const cambiaAudio=()=>{const m=!Au.volumi().muto;Au.volumi({muto:m});try{localStorage.setItem("gioco-muto",m?"1":"0")}catch(e){}if(!attesa||stato!=="gioco")Au.sblocca();segnaAudio()};
+ aBtn.onclick=()=>{cambiaAudio();aBtn.blur()};
+ box.append(cmd,pBtn,aBtn);
  const VOL=()=>`<div class="g-vol"><label for="g-mus">Musica</label><input id="g-mus" type="range" min="0" max="100" value="${salvati.mus}"><label for="g-eff">Effetti</label><input id="g-eff" type="range" min="0" max="100" value="${salvati.eff}"></div>`;
  const MUTO=()=>`<button type="button" data-a="muto">${Au.volumi().muto?"Attiva audio":"Disattiva audio"}</button>`;
  const ISTR=()=>'<dl class="g-istr">'+(tocco.matches?[["LEVA","A sinistra: vola in ogni direzione"],["MIRINO","Tieni premuto per sparare"],["FRECCE","Scatto: per un attimo nulla ti colpisce"],["FULMINE","Raggio, quando l'energia è piena"]]:[["FRECCE / WASD","Vola in ogni direzione"],["SPAZIO","Tieni premuto per sparare"],["SHIFT","Scatto: per un attimo nulla ti colpisce"],["E","Raggio, quando l'energia è piena"],["ESC","Pausa"]]).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")+"</dl><p>Attraversa con lo scatto le sfere rosa con la stella: ricaricano l'energia. Hai 3 vite e nessun checkpoint.</p>";
  const tempo=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
- const FRASI=[["Torna a orbitare intorno alle tue schede, latta.","Neanche i miei dischi si sono scaldati."],["Bel volo. Peccato per l'atterraggio.","I miei tentacoli dormivano ancora."],["Ho otto ragioni per batterti. Le vedi?","Bandana uno, robot zero."],["Le mie ventose ricordano il tuo nome.","Verde acido: ti dona."],["Quasi perfetto. Io lo sono già.","Eri a un soffio. Un soffio cosmico."]];
+ const FRASI=[["Il vuoto non ti ha nemmeno notato.","Neanche i miei dischi si sono scaldati."],["Bel volo. Peccato per l'atterraggio.","I miei tentacoli dormivano ancora."],["Più ti agiti, più ti trovo.","Ti guardo con un occhio solo. Basta."],["Le mie ventose ricordano il tuo nome.","Non eri il primo. Non sei stato l'ultimo."],["Quasi perfetto. Io lo sono già.","Eri a un soffio. Un soffio cosmico."]];
  function mostra(q,d){
   togli();const T={
-   titolo:()=>`<div class="g-velo g-titolo"><div class="g-scheda"><h2>BOTO<small>CONTRO CAPITAN ABISSO</small></h2>${salvati.rec?`<p class="g-rec">Record ${salvati.rec}${salvati.tempo?" · miglior tempo "+tempo(salvati.tempo):""}</p>`:""}<div class="g-bott"><button type="button" class="main" data-a="gioca">Gioca</button><button type="button" data-a="istr">Istruzioni</button></div>${VOL()}<div class="g-bott">${MUTO()}<button type="button" data-a="esci">Esci</button></div></div></div>`,
+   titolo:()=>`<div class="g-velo g-titolo"><div class="g-scheda"><h2>BOTO<small>CONTRO CTATOTOTOT</small></h2>${salvati.rec?`<p class="g-rec">Record ${salvati.rec}${salvati.tempo?" · miglior tempo "+tempo(salvati.tempo):""}</p>`:""}<div class="g-bott"><button type="button" class="main" data-a="gioca">Gioca</button><button type="button" data-a="istr">Istruzioni</button></div>${VOL()}<div class="g-bott">${MUTO()}<button type="button" data-a="esci">Esci</button></div></div></div>`,
    istr:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Istruzioni</h2>${ISTR()}<div class="g-bott"><button type="button" class="main" data-a="titolo">Ho capito</button></div></div></div>`,
    pausa:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Pausa</h2>${VOL()}<div class="g-bott"><button type="button" class="main" data-a="riprendi">Riprendi</button><button type="button" data-a="rifai">Ricomincia</button>${MUTO()}<button type="button" data-a="esci">Esci</button></div></div></div>`,
    gira:()=>`<div class="g-velo scuro"><div class="g-scheda g-gira"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="4"/><path d="M22 37h4"/></svg><h2>Gira il telefono</h2><p>Si gioca in orizzontale.</p><div class="g-bott"><button type="button" class="main" data-a="ruota">Lo schermo non gira</button><button type="button" data-a="esci">Esci</button></div></div></div>`,
-   perso:()=>{const f=FRASI[clamp(d.k*5|0,0,4)];return `<div class="g-velo scuro"><div class="g-scheda"><h2>Sconfitta</h2><p>«${f[Math.random()*f.length|0]}»<br><small>Capitan Abisso</small></p><div class="g-via" role="img" aria-label="Sei arrivato al ${Math.round(d.k*100)} per cento"><i style="left:55%"></i><i style="left:70%"></i><i style="left:85%"></i><i style="left:100%"></i><span style="left:0%"></span></div><p>${d.punti} punti${d.rec?" · nuovo record!":" · record "+salvati.rec}</p><div class="g-bott"><button type="button" class="main" data-a="rifai">Riprova</button><button type="button" data-a="esci">Esci</button></div></div></div>`},
+   perso:()=>{const f=FRASI[clamp(d.k*5|0,0,4)];return `<div class="g-velo scuro"><div class="g-scheda"><h2>Sconfitta</h2><p>«${f[Math.random()*f.length|0]}»<br><small>Ctatototot</small></p><div class="g-via" role="img" aria-label="Sei arrivato al ${Math.round(d.k*100)} per cento"><i style="left:55%"></i><i style="left:70%"></i><i style="left:85%"></i><i style="left:100%"></i><span style="left:0%"></span></div><p>${d.punti} punti${d.rec?" · nuovo record!":" · record "+salvati.rec}</p><div class="g-bott"><button type="button" class="main" data-a="rifai">Riprova</button><button type="button" data-a="esci">Esci</button></div></div></div>`},
    vinto:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Vittoria!</h2><div class="g-voto">${d.voto}</div><div class="g-dati"><span>Tempo</span><b>${tempo(d.t)}</b><span>Vite rimaste</span><b>${d.vita} / 3</b><span>Sfere rosa prese</span><b>${d.rosa}</b><span>Nemici abbattuti</span><b>${d.ucc}</b><span>Punti${d.rec?" (nuovo record!)":""}</span><b>${d.punti}</b></div><div class="g-bott"><button type="button" class="main" data-a="rifai">Rigioca</button><button type="button" data-a="esci">Esci</button></div></div></div>`};
   scheda=el(T[q]());scheda.nome=q;box.appendChild(scheda);
   if(q==="perso"){const s=scheda.querySelector(".g-via span"),k=document.createElement("canvas");k.width=56;k.height=68;const z=k.getContext("2d");z.scale(2,2);z.lineCap=z.lineJoin="round";testa(z,14,30,.8,"ok");s.appendChild(k);setTimeout(()=>{s.style.left=d.k*100+"%"},150)}
@@ -191,7 +196,7 @@ export function avvia(box,casa){
  const AZ={
   gioca:lancia,istr:()=>mostra("istr"),titolo:()=>mostra("titolo"),riprendi,esci,
   rifai(){togli();Au.sospendi(false);attesa=false;sf.tinta=0;partenza()},
-  muto(b){const v=Au.volumi({muto:!Au.volumi().muto});b.textContent=v.muto?"Attiva audio":"Disattiva audio"},
+  muto:cambiaAudio,
   ruota(){ruotato=true;box.classList.add("ruota");misura();togli();if(stato==="gioco")riprendi();else partenza()}};
  box.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;Au.sblocca();suona("clic");AZ[b.dataset.a](b)});
  box.addEventListener("input",e=>{if(e.target.id==="g-mus")salvati.mus=+e.target.value;else if(e.target.id==="g-eff")salvati.eff=+e.target.value;else return;Au.volumi({musica:salvati.mus/100,effetti:salvati.eff/100})});
@@ -210,7 +215,7 @@ export function avvia(box,casa){
  function pausa(){if(stato!=="gioco"||attesa||chiuso)return;if(g.finito){return}attesa=true;comandi(false);Au.sospendi(true);mostra(verticale()?"gira":"pausa")}
  function riprendi(){if(verticale()){mostra("gira");return}togli();Au.sospendi(false);attesa=false;ultimo=0;margini();comandi(true)}
  function esito(vinto){comandi(false);attesa=true;const b=g.boss;
-  const k=b?.55+.45*((b.fase-1)+(1-b.frazione))/3:Math.min(.54,g.t/125*.54);
+  const k=b?.55+.45*((b.fase-1)+(1-b.frazione))/3:Math.min(.54,g.t/120*.54);
   if(vinto)g.punti+=g.p.vita*2000+Math.max(0,Math.round((420-g.t)*20));const punti=Math.round(g.punti),rec=punti>salvati.rec;if(rec)salvati.rec=punti;
   if(vinto){salvati.vinte++;if(!salvati.tempo||g.t<salvati.tempo)salvati.tempo=Math.round(g.t);const v=g.p.vita*2+Math.min(3,g.rosa)+(g.t<300?1:0)+(g.colpiti===0?1:0);suona("vittoria");salva();mostra("vinto",{t:g.t,vita:g.p.vita,rosa:g.rosa,ucc:g.uccisi+1,punti,rec,voto:v>=10?"A+":v>=8?"A":v>=6?"B+":v>=4?"B":"C"})}
   else{suona("sconfitta");salva();mostra("perso",{k,punti,rec})}}
@@ -252,7 +257,7 @@ export function avvia(box,casa){
  addEventListener("popstate",()=>{if(chiuso)return;if(stato==="gioco"&&!attesa){history.pushState({gioco:1},"");pausa()}else esci()},op);
 
  // ------------------------------------------------------------ via
- Au.volumi({musica:salvati.mus/100,effetti:salvati.eff/100,muto:!!casa.muto});Au.sblocca();Au.musica("titolo");
+ Au.volumi({musica:salvati.mus/100,effetti:salvati.eff/100,muto:localStorage.getItem("gioco-muto")==="1"});Au.sblocca();Au.musica("titolo");segnaAudio();
  misura();intro=posCasa();if(M)M.gioca(true);sf.prepara();disegna();requestAnimationFrame(ciclo);
  // appigli per le prove automatiche
  return {get g(){return g},get stato(){return stato},get attesa(){return attesa},tasti,leva,avanza,disegna,set prova(v){prova=v}}}
