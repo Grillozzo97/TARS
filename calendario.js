@@ -324,7 +324,7 @@ window.Cal=(function(){
   $("tust").innerHTML="<div><b>"+nh(c.tot)+"</b>ore di turno<br>in "+MO[V.getMonth()]+"</div><div><b>"+nh(c.done)+"</b>ore già<br>fatte</div><div><b>"+nh(k.tot)+"</b>ore questa<br>settimana</div>";
   $("tuby").innerHTML=Object.keys(c.by).sort(function(a,b){return c.by[b].h-c.by[a].h}).map(function(n){return '<li><i class="pr" style="background:'+KC.t.c+'"></i><div class="tx">'+esc(n)+"</div><span>"+c.by[n].n+" × · "+(c.by[n].h?nh(c.by[n].h)+" h":"—")+"</span></li>"}).join("")||'<li class="free">Nessun turno in questo mese.</li>'}
  function opts(id,l,v){$(id).innerHTML=l.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+"</option>"}).join("");$(id).value=v}
- function setup(){$("calcid").value=GAuth.cid();$("caloff").hidden=S.on;$("calon").hidden=!S.on;
+ function setup(){$("calcid").value=GAuth.own();$("caloff").hidden=S.on;$("calon").hidden=!S.on;
   if(S.on){$("calwho").textContent=S.mail;var w=S.cals.filter(function(c){return c.w});
    opts("calT",w.filter(function(c){return !c.p}).map(function(c){return [c.id,c.n]}),S.calT);opts("calA",w.filter(function(c){return c.id!==S.calT}).map(function(c){return [c.id,c.n]}),S.calA);
    $("calsee").innerHTML=S.cals.map(function(c,i){return '<label class="chk"><input type="checkbox" data-c="'+i+'"'+(S.hide[c.id]?"":" checked")+"> "+esc(c.n)+"</label>"}).join("")}
@@ -417,7 +417,7 @@ window.Cal=(function(){
  $("callink").onclick=function(){note("Collegamento…");link($("calcid").value).then(note,function(e){note(e.message)})};
  // Prima apertura: una scheda in home chiede l'ID una volta sola
  $("gcard").hidden=S.on||!!GAuth.later()||!!window.Accesso; // con accesso.js ci pensa la schermata d'ingresso
- $("gcid").value=GAuth.cid();
+ $("gcid").value=GAuth.own();
  $("gcgo").onclick=function(){$("gcmsg").textContent="Collegamento…";link($("gcid").value).then(function(t){$("gcard").hidden=true;if(window.BotoSay)BotoSay(t)},function(e){$("gcmsg").textContent=e.message;if(S.on)$("gcard").hidden=true})};
  $("gcno").onclick=function(){GAuth.later(1);$("gcard").hidden=true;if(window.BotoSay)BotoSay("Va bene. Quando vuoi, lo trovi in ✅ → Dati.")};
  $("calunlink").onclick=function(){var n=S.ops.length;if(!confirm("Scollegare Google da questa app? Gli eventi restano su Google."+(n?" Attenzione: "+n+" modifiche non ancora inviate.":"")))return;

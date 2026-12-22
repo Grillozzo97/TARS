@@ -166,10 +166,10 @@ window.Accesso=(function(){
  $("ackeys").onchange=function(){store(KS,JSON.stringify({chiavi:this.checked}));go()};
  // chi è entrato senza accesso trova il login in cima alla home e in ✅ → Dati
  $("acopen").onclick=$("achome").onclick=function(){say("");gate(true)};
- function gate(on){root.classList.toggle("chiuso",on);$("accesso").hidden=!on;$("accid").value=GAuth.cid();$("accfg").open=on&&!GAuth.okId(GAuth.cid());ui();if(on){GAuth.warm();$("acgo").focus()}}
+ function gate(on){root.classList.toggle("chiuso",on);$("accesso").hidden=!on;$("accid").value=GAuth.own();$("accfg").hidden=GAuth.okId(GAuth.cid())&&!GAuth.own();$("accfg").open=on&&!GAuth.okId(GAuth.cid());ui();if(on){GAuth.warm();$("acgo").focus()}}
  function say(t){$("acmsg").textContent=t}
 
- $("acgo").onclick=function(){var b=this,id=$("accid").value.trim(),prev=me;
+ $("acgo").onclick=function(){var b=this,id=$("accid").value.trim()||GAuth.cid(),prev=me;
   if(!GAuth.okId(id)){$("accfg").open=true;say("Manca l'ID client di Google (finisce con .apps.googleusercontent.com).");return}
   GAuth.cid(id);b.disabled=true;say("Apro Google…");
   GAuth.get([DRIVE],CAL.concat(YT)).then(who).then(function(u){
