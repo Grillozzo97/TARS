@@ -1,6 +1,6 @@
 # Diario di BOTO su Google Sheet
 
-Gli appunti che detti a BOTO (o scrivi nel Diario 📝) restano sempre nel browser. Se vuoi, l'app li copia anche in un **Google Sheet tuo**, una riga per appunto: lo apri da Drive, lo modifichi, lo scarichi in Excel. Ci vogliono circa 5 minuti, una volta sola.
+Gli appunti che detti a BOTO (o scrivi nella scheda Diario) restano sempre nel browser. Se vuoi, l'app li copia anche in un **Google Sheet tuo**, una riga per appunto: lo apri da Drive, lo modifichi, lo scarichi in Excel. Ci vogliono circa 5 minuti, una volta sola.
 
 1. Crea un nuovo Foglio Google (es. "TARS Diario") su https://sheets.new
 2. Menu **Estensioni → Apps Script**. Cancella il codice presente e incolla tutto il contenuto di `google/Codice.gs`. Salva (icona del disco).
@@ -9,7 +9,7 @@ Gli appunti che detti a BOTO (o scrivi nel Diario 📝) restano sempre nel brows
    - Esegui come: **Me**
    - Chi ha accesso: **Chiunque** (serve perché l'app possa scrivere; senza la chiave segreta nessuno legge o scrive nulla)
    - Premi **Esegui il deployment** e copia l'**URL dell'app web** (finisce con `/exec`).
-5. Nell'app: 📝 → scheda **Google ed esporta** → incolla link e chiave → **Collega**. Gli appunti già presenti vengono inviati al foglio.
+5. Nell'app: scheda **Diario** → **Google ed esporta** → incolla link e chiave → **Collega**. Gli appunti già presenti vengono inviati al foglio.
 
 ## Come funziona
 - Colonne: id, quando, giorno, ora, categoria, tag, testo, fonte, aggiornato.

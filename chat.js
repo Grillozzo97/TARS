@@ -42,7 +42,7 @@
  function add(t,c){var li=document.createElement("li");li.className=c;li.textContent=t;log.appendChild(li);while(log.children.length>40)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
   var h=[];try{h=JSON.parse(store("chatlog")||"[]")}catch(e){}h.push([c,t]);store("chatlog",JSON.stringify(h.slice(-40)))}
  function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
- var SEC=[[/calendari|agenda|turni/,"cal"],[/clinic|domand|studi|obsidian|medic/,"panel"],[/ide[ae]/,"idee"],[/sport|allen|palestra|corsa|fisic/,"sport"],[/musica|canzon|playlist|youtube|canto|cantare/,"musica"],[/finanz|soldi|spes|conti/,"fin"],[/filosof|frase|pensiero|citazion/,"phil"]];
+ var SEC=[[/calendari|agenda|turni/,"cal"],[/clinic|domand|studi|obsidian|medic/,"panel"],[/attivita(?! fisic)|cose da fare|scadenz/,"agd"],[/diari/,"diario"],[/ide[ae]/,"idee"],[/sport|allen|palestra|corsa|fisic/,"sport"],[/musica|canzon|playlist|youtube|canto|cantare/,"musica"],[/finanz|soldi|spes|conti/,"fin"],[/filosof|frase|pensiero|citazion/,"phil"]];
  function reply(raw){
   var t=norm(raw),m,l=lvl(),r,F="happy";
   if(r=BotoLocal(raw)){if(M())M().face("happy",1500);return r}
