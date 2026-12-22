@@ -38,26 +38,9 @@
 </div></section>
 <button id="acpill" type="button" hidden></button>
 <main>
-<div class="top"><button id="abtn" type="button" aria-label="Attività e dati">✅<b id="abadge"></b></button><button id="dbtn" type="button" aria-label="Diario e appunti">📝</button><button id="lbtn" type="button" aria-label="Personalizza">🎨</button><button id="mbtn" type="button" aria-label="Generatore musicale">🎵</button><button id="mute" type="button"></button></div>
-<section id="look" hidden>
-<div class="row" style="margin:0"><button class="main" id="lclose" type="button">Chiudi</button><button id="lreset" type="button">Ripristina</button></div>
-<label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="particelle">Rete di particelle</option><option value="aurora">Aurora</option></select>
-<label>Combinazione di colori</label><div id="pals" class="row" style="margin:0"></div>
-<label>Oppure scegli tu i due colori</label><div class="row" style="margin:0"><input type="color" data-k="c1" aria-label="Colore principale"><input type="color" data-k="c2" aria-label="Colore secondario"></div>
-<label class="chk"><input type="checkbox" data-k="quips"> Battute spontanee della mascotte</label>
-</section>
-<section id="music" hidden>
-<div class="row" style="margin:0"><button class="main" id="mplay" type="button"></button><button id="mclose" type="button">Chiudi</button></div>
-<label for="mvol">Volume</label><input type="range" id="mvol" min="0" max="100">
-<label for="mbpm">Velocità: <span id="mbv"></span> BPM</label><input type="range" id="mbpm" min="70" max="140">
-<label for="mkey">Tonalità</label><select id="mkey"></select>
-<label for="mmood">Atmosfera</label><select id="mmood"><option value="minor">Notte (minore)</option><option value="major">Alba (maggiore)</option></select>
-<label>Strumenti</label><div><label class="chk"><input type="checkbox" data-l="bass"> Basso</label><label class="chk"><input type="checkbox" data-l="arp"> Arpeggio</label><label class="chk"><input type="checkbox" data-l="pad"> Pad</label><label class="chk"><input type="checkbox" data-l="drum"> Batteria</label></div>
-<label for="mfile">Oppure un tuo brano</label><input type="file" id="mfile" accept="audio/*">
-<audio id="maud" controls loop style="width:100%;margin-top:8px"></audio>
-</section>
-<h1 id="title">Cosa vuoi fare oggi?</h1>
-<p class="sub" id="sub">Scorri le schede e scegli un ambito.</p>
+<header class="testa"><div><h1 id="title">Cosa vuoi fare oggi?</h1>
+<p class="sub" id="sub">Scegli un ambito.</p></div>
+<div class="top"><button id="mstopb" type="button" aria-label="Ferma la musica" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><button id="abtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><b id="abadge"></b></button><button id="ibtn" type="button" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></header>
 <div id="home">
 <button class="main" id="achome" type="button" hidden>Accedi con Google</button>
 <section class="brief" id="gcard" aria-labelledby="gch" hidden><h2 id="gch">Collega il tuo Google</h2>
@@ -181,7 +164,7 @@
 <label for="furl">Il tuo foglio dei conti</label><input id="furl" placeholder="https://docs.google.com/spreadsheets/..." autocomplete="off">
 <div class="row"><button id="fopen" type="button">Apri il foglio</button><button id="fincsv" type="button">Esporta CSV</button></div>
 <p class="lmsg" id="fmsg" role="status"></p>
-<p style="color:var(--muted);font-size:.85rem">I dati non finiscono nel codice pubblico: senza accesso Google restano in questo browser, con l'accesso i movimenti seguono anche sugli altri dispositivi tramite il tuo Drive. Link e chiave viaggiano solo se lo scegli in ✅ → Dati. Se l'intelligenza artificiale è attiva e le chiedi un'analisi delle spese, i movimenti del mese vengono inviati a Gemini o Claude; «12 € benzina» e «quanto ho speso» invece li gestisce il telefono.</p>
+<p style="color:var(--muted);font-size:.85rem">I dati non finiscono nel codice pubblico: senza accesso Google restano in questo browser, con l'accesso i movimenti seguono anche sugli altri dispositivi tramite il tuo Drive. Link e chiave viaggiano solo se lo scegli in Impostazioni → Account e dati. Se l'intelligenza artificiale è attiva e le chiedi un'analisi delle spese, i movimenti del mese vengono inviati a Gemini o Claude; «12 € benzina» e «quanto ho speso» invece li gestisce il telefono.</p>
 </div>
 <p class="lmsg" id="finsync" role="status"></p></section>
 <section id="idee" hidden><button class="back" type="button">Torna alla home</button>
@@ -224,6 +207,16 @@
 <div class="row"><button class="main" id="musave" type="button">Aggiungi</button><button id="musearch" type="button">Cerca su YouTube</button></div>
 <ul class="log" id="mures" hidden></ul>
 <details open><summary>La mia libreria</summary><ul class="log mulib" id="mulib"></ul></details>
+<details id="music"><summary>Generatore di musica e file dal telefono</summary>
+<div class="row" style="margin:0"><button class="main" id="mplay" type="button"></button></div>
+<label for="mvol">Volume</label><input type="range" id="mvol" min="0" max="100">
+<label for="mbpm">Velocità: <span id="mbv"></span> BPM</label><input type="range" id="mbpm" min="70" max="140">
+<label for="mkey">Tonalità</label><select id="mkey"></select>
+<label for="mmood">Atmosfera</label><select id="mmood"><option value="minor">Notte (minore)</option><option value="major">Alba (maggiore)</option></select>
+<label>Strumenti</label><div><label class="chk"><input type="checkbox" data-l="bass"> Basso</label><label class="chk"><input type="checkbox" data-l="arp"> Arpeggio</label><label class="chk"><input type="checkbox" data-l="pad"> Pad</label><label class="chk"><input type="checkbox" data-l="drum"> Batteria</label></div>
+<label for="mfile">Oppure un tuo brano</label><input type="file" id="mfile" accept="audio/*">
+<audio id="maud" controls loop style="width:100%;margin-top:8px"></audio>
+</details>
 <details><summary>Collega il tuo account YouTube</summary>
 <p class="muhelp">Con il collegamento importi le tue playlist (anche private e i «Mi piace») e puoi cercare brani da qui. Usa lo stesso accesso Google di BOTO; i dettagli sono in <a href="https://github.com/Grillozzo97/TARS/blob/main/google/YOUTUBE.md" target="_blank" rel="noopener">google/YOUTUBE.md</a>. Senza collegamento puoi comunque incollare link di video e playlist pubbliche o non in elenco.</p>
 <label for="mucid">ID client OAuth</label>
@@ -289,16 +282,26 @@
 <div id="calprop" hidden><h2 id="cpt"></h2><ul class="it" id="cpl"></ul><div class="row"><button class="main" id="cpsave" type="button"></button><button id="cpno" type="button">Scarta</button></div></div>
 <div id="calchat"><p class="calhint">Scrivi o detta: «aggiungimi una cena con Marco venerdì alle 20». Con 📷 mandi lo screenshot dei turni: li leggo e te li mostro prima di salvarli.</p></div>
 </section>
-<section id="agd" hidden><button class="agback" type="button">Torna alla home</button>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="tk">Attività</button><button type="button" role="tab" data-tab="bk">Dati</button></div>
-<div id="tab-tk">
+<section id="agd" hidden><button class="back" type="button">Torna alla home</button>
 <label for="tkt">Nuova attività</label><input id="tkt" placeholder="Es. Rinnovare iscrizione all'Ordine" enterkeyhint="done">
 <div class="f2"><div><label for="tkd">Scadenza</label><input type="date" id="tkd"></div><div><label for="tkp">Priorità</label><select id="tkp"><option value="2">Alta</option><option value="1" selected>Media</option><option value="0">Bassa</option></select></div><div><label for="tkc">Ambito</label><select id="tkc"><option>Lavoro</option><option>Personale</option><option>Studio</option></select></div></div>
 <div class="row"><button class="main" id="tkadd" type="button">Aggiungi</button><select id="tkf" aria-label="Filtro" style="width:auto;flex:1"><option value="open">Da fare</option><option value="all">Tutte</option><option value="done">Completate</option></select></div>
 <ul class="it" id="tkl"></ul>
+<p id="agmsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
+</section>
+<section id="imp" hidden><button class="back" type="button">Torna alla home</button>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-itab="as">Aspetto e suoni</button><button type="button" role="tab" data-itab="bk">Account e dati</button></div>
+<div id="tab-as">
+<label for="lbg">Sfondo</label><select id="lbg" data-k="bg"><option value="spazio">Spazio profondo</option><option value="particelle">Rete di particelle</option><option value="aurora">Aurora</option></select>
+<label>Combinazione di colori</label><div id="pals" class="row" style="margin:0"></div>
+<label>Oppure scegli tu i due colori</label><div class="row" style="margin:0"><input type="color" data-k="c1" aria-label="Colore principale"><input type="color" data-k="c2" aria-label="Colore secondario"></div>
+<div class="row"><button id="lreset" type="button">Ripristina l'aspetto</button></div>
+<label>Suoni e battute</label>
+<label class="chk"><input type="checkbox" id="mute"> Suoni dei pulsanti</label>
+<label class="chk"><input type="checkbox" data-k="quips"> Battute spontanee di BOTO</label>
 </div>
 <div id="tab-bk" hidden>
-<label>I tuoi dati su ogni dispositivo</label>
+<label style="margin-top:16px">I tuoi dati su ogni dispositivo</label>
 <div id="acin"><p>Adesso i dati restano solo in questo browser. Con l'accesso Google li ritrovi ovunque.</p><div class="row"><button class="main" id="acopen" type="button">Accedi con Google</button></div></div>
 <div id="acsi" hidden><p>Accesso con <b id="acwho"></b>. <span id="acst" role="status"></span></p>
 <label class="chk"><input type="checkbox" id="ackeys"> Porta anche le chiavi segrete (Gemini, Claude, collegamento al Foglio)</label>
@@ -317,14 +320,15 @@
 <p>Una copia in un file, da conservare dove vuoi.</p>
 <div class="row"><button class="main" id="bkex" type="button">Esporta backup (JSON)</button><button id="bkim" type="button">Importa backup</button></div>
 <input type="file" id="bkf" accept="application/json,.json" hidden>
-<p style="color:var(--muted);font-size:.85rem">Il backup comprende attività, agenda e anche le impostazioni dell'app (aspetto, musica, vault Obsidian, link Finanze). Importarlo sostituisce i dati attuali.</p>
+<p style="color:var(--muted);font-size:.85rem">Il backup comprende attività, agenda, diario e anche le impostazioni dell'app (aspetto, musica, vault Obsidian, link Finanze). Importarlo sostituisce i dati attuali.</p>
 </div>
-<p id="agmsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
+<p id="bkmsg" role="status" style="min-height:1.4em;margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
 </section>
 <script src="calendario.js" defer></script>
 <script src="agenda.js" defer></script>
+<script src="impostazioni.js" defer></script>
 <script src="briefing.js" defer></script>
-<section id="diario" hidden><button class="dback" type="button">Torna alla home</button>
+<section id="diario" hidden><button class="back" type="button">Torna alla home</button>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-dtab="list">Appunti</button><button type="button" role="tab" data-dtab="set">Google ed esporta</button></div>
 <div id="dt-list">
 <label for="dtxt">Nuovo appunto</label><textarea id="dtxt" placeholder="Un fatto, un pensiero, un'idea. Usa #tag per raggruppare. Oppure dillo a BOTO: «nota: …»"></textarea>

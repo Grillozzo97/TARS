@@ -24,7 +24,7 @@ window.GAuth=(function(){
  function get(need,extra){
   if(valid(need)&&!(extra||[]).some(function(x){return tok.sc.indexOf(x)<0}))return Promise.resolve(tok.t);
   if(busy){var all=need.every(function(x){return want.indexOf(x)>=0});return all?busy.then(function(){return get(need)}):busy.catch(function(){}).then(function(){return get(need,extra)})}
-  if(!ok(C.cid))return Promise.reject(fail("Manca l'ID client di Google: inseriscilo in ✅ → Dati."));
+  if(!ok(C.cid))return Promise.reject(fail("Manca l'ID client di Google: inseriscilo in Impostazioni → Account e dati."));
   if(navigator.userActivation&&!navigator.userActivation.isActive)return Promise.reject(fail("Tocca «Sincronizza» per rinnovare l'accesso a Google.",1));
   want=need.concat(extra||[],C.sc).filter(function(x,i,a){return a.indexOf(x)===i});
   var back;

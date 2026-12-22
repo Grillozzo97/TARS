@@ -33,7 +33,7 @@
   P=new YT.Player("ytp",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,modestbranding:1,origin:location.origin},
    events:{onReady:function(){ready=true;if(pend){var f=pend;pend=null;f()}},onStateChange:state,onError:err}})}
  function run(f){if(ready)f();else{pend=f;loadApi()}}
- function state(e){var on=e.data===1;$("muplay").textContent=on?"⏸ Pausa":"▶ Play";
+ function state(e){var on=e.data===1;if(on){if(M.on)mstop();aud.pause()}$("muplay").textContent=on?"⏸ Pausa":"▶ Play";
   if(on||e.data===5||e.data===3){var d=P.getVideoData&&P.getVideoData();if(d&&d.title){$("munow").textContent=d.title+(d.author?" · "+d.author:"");name(d)}}
   if(!on&&sec.hidden&&e.data===0)sec.classList.remove("mini")}
  function name(d){var ch=false;S.lib.forEach(function(x){if(x.k==="v"&&x.id===d.video_id&&x.auto){x.n=d.title;delete x.auto;ch=true}});if(ch){save();draw()}}

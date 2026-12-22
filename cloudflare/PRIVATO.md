@@ -11,7 +11,7 @@ Prima di iniziare unisci a `main` la PR che contiene questa guida.
 Attività, diario, impostazioni e chiavi sono salvati nel browser e **legati all'indirizzo del sito**: sul nuovo indirizzo l'app parte vuota.
 
 1. Apri l'app **dal posto in cui la usi di solito** (l'icona sul telefono, non un altro browser).
-2. **✅ → Dati → Esporta backup (JSON)**.
+2. **Impostazioni → Account e dati → Esporta backup (JSON)**.
 3. Controlla che il file `tars-backup-….json` ci sia davvero. Se usi l'app su più dispositivi, esporta da ognuno: l'importazione sostituisce i dati, non li unisce.
 
 ⚠️ Il backup contiene anche le chiavi API e le password salvate nell'app: non inviarlo a nessuno e cancellalo a lavoro finito.
@@ -76,7 +76,7 @@ Salta quelli che non usi. «Origine» significa NUOVO-INDIRIZZO con `https://` e
 1. Apri NUOVO-INDIRIZZO in Chrome (Android) o Safari (iPhone) e fai il login.
 2. Installa: Chrome **⋮ → Aggiungi a schermata Home / Installa app**; Safari **Condividi → Aggiungi alla schermata Home**.
 3. Apri l'app **dalla nuova icona**. Su iPhone l'app installata ha una memoria separata da Safari, quindi potrebbe richiedere un altro login.
-4. **✅ → Dati → Importa backup** e scegli il file del punto 1.
+4. **Impostazioni → Account e dati → Importa backup** e scegli il file del punto 1.
 5. Controlla attività, diario e una risposta di BOTO. Concedi di nuovo il microfono se richiesto.
 6. Solo adesso elimina la vecchia icona.
 

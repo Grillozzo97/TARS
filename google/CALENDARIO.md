@@ -29,7 +29,7 @@ Se il progetto è «Esterno» in modalità **Test**, Google fa scadere l'autoriz
 
 ## Nell'app
 
-1. Nella scheda all'ingresso (o in ✅ → **Dati**) incolla l'ID client → **Collega** → scegli l'account e lascia spuntati i permessi del calendario. Quello di YouTube è facoltativo.
+1. Nella scheda all'ingresso (o in Impostazioni → **Account e dati**) incolla l'ID client → **Collega** → scegli l'account e lascia spuntati i permessi del calendario. Quello di YouTube è facoltativo.
 2. BOTO usa il calendario «Turni», se esiste già; altrimenti lo crea. Gli appuntamenti vanno nel calendario principale. Entrambi si possono cambiare in **Dati**.
 3. **Sul telefono**: app Google Calendar → menu ☰ → controlla che «Turni» sia spuntato, e in **Impostazioni → Turni** che la **sincronizzazione** sia attiva. Senza questo passaggio gli avvisi dei turni non arrivano.
 
