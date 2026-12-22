@@ -7,7 +7,7 @@ export const TAU=Math.PI*2,PI=Math.PI,
 
 // colori: i primi due seguono la combinazione scelta nell'app
 export const C={n1:"#3ff0ff",n2:"#a45bff",viola:"#b884ff",fuoco:"#ff7d4a",mare:"#3dffb4",sole:"#ffd23f",rosa:"#ff6fd8",acido:"#b4ff2b",abisso:"#38dccb",rosso:"#ff4560",oro:"#ffe29a",buio:"#060a18"};
-export const Q={alone:true}; // qualità: si abbassa da sola se il telefono fatica
+export const Q={alone:true,meta:false}; // qualità: si abbassa da sola se il telefono fatica
 const memo=new Map();
 export function rgba(h,a){const q=Math.round(clamp(a,0,1)*40),k=h+q;let v=memo.get(k);if(!v){const n=parseInt(h.slice(1),16);v=`rgba(${n>>16},${n>>8&255},${n&255},${q/40})`;memo.set(k,v)}return v}
 export function mix(a,b,k){const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),f=s=>Math.round(lerp(x>>s&255,y>>s&255,k));return "#"+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)}

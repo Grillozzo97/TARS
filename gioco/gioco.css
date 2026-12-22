@@ -3,7 +3,8 @@ html.gioco-via,html.gioco-via body{overflow-x:clip}
 .top,#title,#sub,#home>:not(.stage):not(.carw),#car .card,#cdots,#musica.mini,#acpill{transition:translate .75s cubic-bezier(.2,.8,.3,1) var(--rit,0ms)}
 html.gioco-via :is(.top,#title,#sub,#home>:not(.stage):not(.carw),#car .card,#cdots,#musica.mini,#acpill){translate:calc(-100vw - 60px) 0;transition:translate .8s cubic-bezier(.6,-.22,.75,.2) var(--rit,0ms)}
 html.gioco-via #car{overflow:visible}
-html.gioco-via :is(#bot,#trail){visibility:hidden}
+/* finché BOTO è in volo nel gioco, quello della home non si vede: mai due insieme */
+html.gioco-boto :is(#bot,#trail){visibility:hidden}
 html.gioco-su main{visibility:hidden}
 #gioco{position:fixed;inset:0;z-index:60;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;color:var(--ink);
  --sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
@@ -11,7 +12,8 @@ html.gioco-su main{visibility:hidden}
 #gioco.ruota{inset:auto;left:100vw;top:0;width:100vh;height:100vw;width:100dvh;transform-origin:0 0;transform:rotate(90deg);--sa-l:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-bottom,0px);--sa-t:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-left,0px)}
 #gioco canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gioco [hidden]{display:none!important}
-#gioco button{touch-action:manipulation}
+/* niente sfocatura dietro ai pulsanti: va ricalcolata a ogni fotogramma e fa perdere fluidità */
+#gioco button{touch-action:manipulation;backdrop-filter:none;-webkit-backdrop-filter:none}
 .g-pausa{position:absolute;right:calc(12px + var(--sa-r));top:calc(10px + var(--sa-t));width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;border-color:var(--neon);background:rgba(5,12,28,.6)}
 .g-audio{right:calc(66px + var(--sa-r))}.g-audio.spento{border-color:#ff4560}.g-audio.spento svg{stroke:#ff4560}.g-audio svg .onde{display:block}.g-audio.spento .onde,.g-audio:not(.spento) .croce{display:none}
 .g-pausa svg{width:18px;height:18px;fill:none;stroke:var(--neon);stroke-width:2.4;stroke-linecap:round}
