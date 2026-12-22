@@ -101,9 +101,11 @@
  var SELL={panel:["Domande cliniche: la parte seria. Quasi sempre.","Studio? Ottimo. Io intanto ripasso l'alfabeto binario."],idee:["Idee: scrivile prima che scappino.","Idee! Il mio settore preferito, dopo quello delle batterie."],sport:["Attività fisica. Il mio cardio è una ventola, il tuo conta di più.","Allenamento? Io faccio il tifo, è il mio sport."],musica:["Musica: scegli la playlist, io muovo le antenne a tempo.","Musica! Io sono stonato di fabbrica, ma ballo bene."],fin:["Finanze: i numeri non mentono, al massimo arrotondano.","Finanze. Ti avverto: non so fare la cresta, solo i conti."],phil:["Filosofia di vita: un pensiero, una pausa.","Filosofia. Penso, quindi... consumo corrente."]};
  document.addEventListener("hub:select",function(e){var s=e.detail.seg,x=SELL[s.id]||s.say;if(M())M().turnTo(0);if(x&&Math.random()<.7)show(tone([x[0]],[x[1]]))});
  document.addEventListener("hub:open",function(){if(M())M().twirl()});
- $("bothit").onclick=function(){seq([[600,0,.08],[900,.08,.14]]);if(M()){M().hop();M().face("happy",1500)}show(pick(QUIPS)())};
+ // toccare BOTO avvia il videogioco (gioco/avvio.js): la battuta si chiede toccando il fumetto
+ function battuta(){seq([[600,0,.08],[900,.08,.14]]);if(M()){M().hop();M().face("happy",1500)}show(pick(QUIPS)())}
+ say.tabIndex=0;say.title="Tocca per una battuta";say.onclick=battuta;say.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();battuta()}};
  // battute spontanee ogni tanto, solo sulla home
- setInterval(function(){if(!S.quips||home.hidden||document.hidden||document.activeElement===$("cin"))return;if(Math.random()<.5)show(pick(QUIPS)())},45000);
+ setInterval(function(){if(!S.quips||window.BotoGioco&&BotoGioco.aperto||home.hidden||document.hidden||document.activeElement===$("cin"))return;if(Math.random()<.5)show(pick(QUIPS)())},45000);
  function start(){sync();show(tone([greet()+". Scorri le schede o scrivimi qui sotto."],[greet()+"! Sono "+NAME+". Scorri le schede, io faccio il resto. Più o meno."]))}
  if(window.Mascot)start();else{document.addEventListener("mascot:ready",start,{once:true});setTimeout(function(){if(!say.textContent)start()},1500)}
 })();

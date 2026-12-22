@@ -35,7 +35,7 @@
   cx.globalCompositeOperation="source-over"}
  var F={spazio:spazio,particelle:particelle,aurora:aurora};
  function draw(t){(F[mode]||spazio)(t-t0)}
- function loop(t){requestAnimationFrame(loop);if(still||document.hidden||t-last<33)return;last=t;draw(t)}
+ function loop(t){requestAnimationFrame(loop);if(still||document.hidden||window.BotoGioco&&BotoGioco.coperto||t-last<33)return;last=t;draw(t)}
  document.addEventListener("hub:look",function(e){mode=e.detail.bg;col=cols();draw(performance.now())});
  window.addEventListener("resize",rs);
  mode=S.bg;col=cols();rs();requestAnimationFrame(loop);

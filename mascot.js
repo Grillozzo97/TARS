@@ -72,6 +72,10 @@ function face(t){
   if(e==="think"){rr(x-26,y-4+(s>0?-8:4),52,9,4);return}
   if(e==="wow"){fx.beginPath();fx.arc(x,y,20,0,7);fx.fill();return}
   if(e==="serious"){rr(x-26,y-6,52,12,4);return}
+  // espressioni usate nel videogioco: grinta, colpo subito, fuori combattimento
+  if(e==="grinta"){fx.beginPath();fx.moveTo(x-21,y-(s<0?20:4));fx.lineTo(x+21,y-(s<0?4:20));fx.lineTo(x+19,y+15);fx.quadraticCurveTo(x,y+23,x-19,y+15);fx.closePath();fx.fill();return}
+  if(e==="ahi"){fx.beginPath();fx.moveTo(x+s*16,y-17);fx.lineTo(x-s*14,y);fx.lineTo(x+s*16,y+17);fx.stroke();return}
+  if(e==="ko"){fx.beginPath();fx.moveTo(x-16,y-16);fx.lineTo(x+16,y+16);fx.moveTo(x+16,y-16);fx.lineTo(x-16,y+16);fx.stroke();return}
   rr(x-18,y-20,36,40,14)});
  // bocca: onda quando parla
  const talking=t<talkUntil;fx.lineWidth=5;fx.beginPath();
@@ -111,13 +115,14 @@ function drawTrail(t){
 
 // --- stato e animazione ---
 let targetYaw=0,yaw=0,hop=0,spin=0,serio=.7,umor=.6,gl=null,glDir=0,fn=0,lt=0,px=0,py=0,vx=0,vy=0,bank=0;const homeEl=document.getElementById("home");
-function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();tsize()}
+let inGioco=false;
+function size(){if(inGioco)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();tsize()}
 new ResizeObserver(size).observe(cv);size();
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // volo: arco verso il lato della scheda scelta e ritorno al centro, inclinandosi in curva
 function glide(dir){gl={t0:performance.now(),dir:dir||1,dur:still?700:1500};glDir=gl.dir}
 function frame(t){
- requestAnimationFrame(frame);if(homeEl.hidden||document.hidden)return;
+ requestAnimationFrame(frame);if(inGioco||homeEl.hidden||document.hidden)return;
  const s=still?.25:1,bob=Math.sin(t*.0016)*.08*s;
  const dt=Math.min(.05,lt?(t-lt)/1000:.016);lt=t;
  // il percorso del volo è solo un bersaglio: BOTO lo insegue con una molla
@@ -148,7 +153,29 @@ function tint(){const st=css();neon.set(st.getPropertyValue("--neon").trim()||"#
 // umore: il cristallo va dal colore neon (serio) all'ambra (scherzoso)
 function mood(se,um){serio=se;umor=um;const c=new THREE.Color(neon).lerp(new THREE.Color("#ffb43f"),Math.max(0,Math.min(1,um-se*.5+.3)));gem.material.color.copy(c);gem.material.emissive.copy(c)}
 
+// --- videogioco (gioco/) ---
+// Durante il gioco lo stesso BOTO viene disegnato in un riquadro quadrato, con
+// la stessa inquadratura verticale della home, e il gioco lo copia nel suo
+// canvas: così il passaggio dalla home al gioco non ha stacchi.
+let latoG=0;
+function gioca(on){inGioco=on;latoG=0;
+ if(on){ghosts=[];bits=[];drawTrail(0);gl=null;px=py=vx=vy=0;bank=0;spin=0}
+ else{halo.visible=beam.visible=true;hands.forEach(h=>{h.position.z=0});look=[0,0];bot.scale.set(1,1,1);lt=0;size()}}
+// o: lato (pixel), yaw, espr, alone (0..1), mira (0..1 mano che spara), colpo (rinculo)
+function posa(o){
+ const t=performance.now(),l=Math.max(64,Math.round(o.lato/32)*32);
+ if(l!==latoG){latoG=l;const r=R.getPixelRatio();R.setSize(l/r,l/r,false);cam.aspect=1;cam.updateProjectionMatrix()}
+ bot.position.set(0,0,0);bot.rotation.set(0,o.yaw,0);
+ halo.position.x=beam.position.x=0;halo.visible=beam.visible=o.alone>.01;halo.material.opacity=.3*o.alone;beam.material.opacity=.07*o.alone;halo.scale.setScalar(1);
+ segsM.forEach((m,i)=>{m.rotation.y=Math.PI/6+Math.sin(t*.003+i*1.3)*.1});
+ hands.forEach((h,i)=>{const sd=i?1:-1,m=o.mira,y=1+Math.sin(t*.004+i*2)*.08;
+  h.position.set(sd*(.92-(i?.1:.55)*m),y-(i?.1:.05)*m,(i?-.35:1.15-o.colpo*.3)*m);h.rotation.x=t*.001*sd*(1-m)});
+ gem.rotation.y=t*.004;gem.position.y=2.28+Math.sin(t*.005)*.04;
+ if(o.espr){expr=o.espr;exprUntil=t+60}
+ look=o.sguardo||[0,0];face(t);R.render(scene,cam);return cv}
+
 window.Mascot={
+ gioca,posa,
  face(e,ms){expr=e;exprUntil=performance.now()+(ms||1500)},
  talk(ms){talkUntil=performance.now()+ms},
  hop(){hop=.35},
