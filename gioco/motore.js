@@ -1,6 +1,7 @@
 // Motore del videogioco di BOTO: ciclo, comandi, regole e schermate.
 // Il mondo è alto 540 unità; la larghezza segue lo schermo. La simulazione
-// avanza a passi fissi di 1/120 s, quindi la velocità non dipende dagli FPS.
+// avanza a passetti di circa 1/120 s che riempiono esattamente il fotogramma: la
+// velocità non dipende dagli FPS e il moto resta liscio con qualunque schermo.
 import * as Arte from "./arte.js";
 import {PI,TAU,C,Q,clamp,lerp,rnd,liscio,fuori,rgba,alone,Effetti,Sfondo,testa,boto2D,colpo,sparo,svuota,via,neon} from "./arte.js";
 import * as Au from "./audio.js";
@@ -8,18 +9,20 @@ import {suona} from "./audio.js";
 import {livello,Cura,dseg} from "./nemici.js";
 import {Boss} from "./boss.js";
 
-const PASSO=1/120,V=390,CHIAVE="gioco";
+const PASSO=1/120,RIENTRO=.8,V=390,CHIAVE="gioco";
 const fermo=matchMedia("(prefers-reduced-motion: reduce)").matches,tocco=matchMedia("(pointer:coarse)");
 let salvati={rec:0,tempo:0,vinte:0,mus:70,eff:80};
 try{Object.assign(salvati,JSON.parse(localStorage.getItem(CHIAVE)||"{}"))}catch(e){}
 const salva=()=>{try{localStorage.setItem(CHIAVE,JSON.stringify(salvati))}catch(e){}};
 
+let qual=1; // resta fra una partita e l'altra
 export function avvia(box,casa){
  [C.n1,C.n2]=casa.colori;svuota();
  const cv=document.createElement("canvas"),c=cv.getContext("2d");box.appendChild(cv);
- let scheda=null,W=0,H=0,S=1,oy=0,dens=1,qual=1,chiuso=false;
+ let sprB=null,sprE="",sprN=0,scheda=null,W=0,H=0,S=1,oy=0,dens=1,chiuso=false;
  const M=window.Mascot,sf=new Sfondo();
- let stato="entra",tS=0,g=null,ultimo=0,resto=0,lenti=0,attesa=false,velo=0,intro=null,ruotato=false,prova=false;
+ let stato="entra",tS=0,g=null,ultimo=0,lenti=0,attesa=false,velo=0,intro=null,ruotato=false,prova=false;
+ if(tocco.matches)Q.meta=true;
  const tasti={},leva={id:null,x:0,y:0},puls={};
  // posizione di BOTO sullo schermo, in pixel: usata fuori dalla partita
  const bs={x:0,y:0,l:300,yaw:0,rot:0,sq:1,alone:1,espr:""};
@@ -98,13 +101,25 @@ export function avvia(box,casa){
  // BOTO: x,y centro del corpo in pixel logici, l lato del riquadro
  function boto(x,y,l,o={}){
   c.save();c.translate(x,y);c.rotate(o.rot||0);const q=o.sq||1;c.scale(q,1/q);c.globalAlpha*=o.a===undefined?1:o.a;
-  if(M){const s=M.posa({lato:clamp(l*dens*(l<200?1.9:1),256,900),yaw:o.yaw||0,espr:o.espr,alone:o.alone||0,mira:o.mira||0,colpo:o.colpo||0,sguardo:o.sguardo});c.drawImage(s,-l/2,-l/2+l*.09,l,l)}
+  if(M){let s=sprB;const px=clamp(l*dens*(o.gioco?S*1.15:1),160,900);
+   // in partita il 3D si ridisegna un fotogramma sì e uno no; posizione e rotazione restano fluide
+   if(!o.gioco||!s||o.espr!==sprE||++sprN%2===0){const t=M.posa({lato:px,yaw:o.yaw||0,espr:o.espr,alone:o.alone||0,mira:o.mira||0,colpo:o.colpo||0,sguardo:o.sguardo,casa:o.casa,arrivo:o.arrivo});
+    if(o.gioco){sprE=o.espr;if(!s)s=sprB=document.createElement("canvas");if(s.width!==t.width)s.width=s.height=t.width;const z=s.getContext("2d");z.globalCompositeOperation="copy";z.drawImage(t,0,0)}else s=t}
+   c.drawImage(s,-l/2,-l/2+l*.09,l,l)}
   else{c.scale(l/141,l/141);boto2D(c,performance.now()/1000)}
   c.restore()}
+ // il boss ha decine di tentacoli: sui dispositivi lenti si ridisegna un fotogramma
+ // sì e uno no su un foglio a parte, che segue comunque la sua posizione
+ let fB=null,nB=0,xB=0,yB=0;
+ function disegnaBoss(){const b=g.boss,X=g.VW-580;if(!Q.meta||b.luce>0||b.ban||b.stato==="morte"){fB=null;b.disegna(c,g);return}
+  const z=S*dens,w=Math.ceil(700*z),h=Math.ceil(620*z);
+  if(!fB||fB.width!==w||fB.height!==h||++nB%2===0){if(!fB||fB.width!==w||fB.height!==h){fB=document.createElement("canvas");fB.width=w;fB.height=h}
+   const k=fB.getContext("2d");k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,w,h);k.setTransform(z,0,0,z,-X*z,40*z);k.lineCap=k.lineJoin="round";b.disegna(k,g);xB=b.x;yB=b.y}
+  c.drawImage(fB,X+b.x-xB,-40+b.y-yB,700,620)}
  function disegnaPartita(k){
   const p=g.p,X=g.VW;c.save();c.scale(S,S);c.translate(0,oy);
   const sc=g.scossaV;if(sc>.1)c.translate(rnd(-sc,sc),rnd(-sc,sc));c.lineCap=c.lineJoin="round";
-  for(const f of g.fruste)f.disegna(c,g);if(g.boss)g.boss.disegna(c,g);for(const n of g.nemici)n.disegna(c,g);for(const b of g.bonus)b.disegna(c);
+  for(const f of g.fruste)f.disegna(c,g);if(g.boss)disegnaBoss();for(const n of g.nemici)n.disegna(c,g);for(const b of g.bonus)b.disegna(c);
   for(const s of g.spari)sparo(c,s);
   if(g.raggio>0){const x=p.x+44,z=Math.min(1,g.raggio*6,(1.5-g.raggio)*9),h=(34+Math.sin(g.t*60)*4)*z,l=c.createLinearGradient(0,p.y-h,0,p.y+h);l.addColorStop(0,rgba(C.n1,.1));l.addColorStop(.25,C.n1);l.addColorStop(.5,"#ffffff");l.addColorStop(.75,C.n1);l.addColorStop(1,rgba(C.n1,.1));c.fillStyle=l;c.beginPath();c.moveTo(x-6,p.y);c.quadraticCurveTo(x+6,p.y-h,x+50,p.y-h);c.lineTo(X+40,p.y-h);c.lineTo(X+40,p.y+h);c.lineTo(x+50,p.y+h);c.quadraticCurveTo(x+6,p.y+h,x-6,p.y);c.fill();c.strokeStyle=rgba(C.n2,.9);c.lineWidth=2;for(let i=0;i<2;i++){c.beginPath();for(let a=x+20;a<X+40;a+=16){const y=p.y+Math.sin(a*.035-g.t*30+i*PI)*h*1.12;a===x+20?c.moveTo(a,y):c.lineTo(a,y)}c.stroke()}alone(c,x,p.y,80,C.n1,z)}
   // scia dello scatto: copie di BOTO a pixel, come la scia olografica della home
@@ -112,8 +127,8 @@ export function avvia(box,casa){
   if(k>0){const l=clamp(p.vx/V,-1,1),lampeggia=p.inv>.34&&!p.ko&&Math.sin(g.t*38)>.35;p.ahi=Math.max(0,(p.ahi||0)-1/60);
    const espr=p.ko?"ko":p.ahi>0?"ahi":g.finito?"happy":p.sc>0?"wow":g.raggio>0||tasti.spara||g.boss?"grinta":"";
    if(p.inv>0&&p.sc<=0&&p.inv<.34)alone(c,p.x,p.y,60,C.n1,.4);
-   const sq=p.sq*(1-p.rinc*.05);alone(c,p.x,p.y,78,C.n1,p.ko?0:.22);boto(p.x-p.rinc*3,p.y,158,{yaw:p.ko?g.t*7:.92-(l<0?-l*.35:0),rot:p.ko?Math.sin(g.t*5)*.5:l*.2+clamp(p.vy/V,-1,1)*.1+.06,sq,a:lampeggia?.3:1,espr,mira:p.ko?0:p.mira,colpo:p.rinc,sguardo:[.5,clamp(p.vy/V,-1,1)*.7]});
-   const n=p.scia.find(s=>s.nuova);if(n&&M){n.nuova=false;const q=document.createElement("canvas");q.width=q.height=44;const z=q.getContext("2d");z.drawImage(document.getElementById("bot"),0,0,44,44);z.globalCompositeOperation="source-atop";z.fillStyle=p.scia.length%2?C.n1:C.n2;z.globalAlpha=.75;z.fillRect(0,0,44,44);n.img=q}}
+   const sq=p.sq*(1-p.rinc*.05);alone(c,p.x,p.y,78,C.n1,p.ko?0:.22);boto(p.x-p.rinc*3,p.y,158,{gioco:true,yaw:p.ko?g.t*7:.92-(l<0?-l*.35:0),rot:p.ko?Math.sin(g.t*5)*.5:l*.2+clamp(p.vy/V,-1,1)*.1+.06,sq,a:lampeggia?.3:1,espr,mira:p.ko?0:p.mira,colpo:p.rinc,sguardo:[.5,clamp(p.vy/V,-1,1)*.7]});
+   const n=p.scia.find(s=>s.nuova);if(n&&M){n.nuova=false;const q=document.createElement("canvas");q.width=q.height=44;const z=q.getContext("2d");z.drawImage(sprB,0,0,44,44);z.globalCompositeOperation="source-atop";z.fillStyle=p.scia.length%2?C.n1:C.n2;z.globalAlpha=.75;z.fillRect(0,0,44,44);n.img=q}}
   for(const b of g.colpi)colpo(c,b,g.t);g.fx.disegna(c);
   c.restore();
   if(g.rosso>.01){const l=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);l.addColorStop(0,"rgba(255,50,80,0)");l.addColorStop(1,`rgba(255,50,80,${g.rosso*.5})`);c.fillStyle=l;c.fillRect(0,0,W,H)}
@@ -140,12 +155,12 @@ export function avvia(box,casa){
   if(chiuso)return;
   c.setTransform(dens,0,0,dens,0,0);
   if(stato==="entra"||stato==="esce"){
-   const D=stato==="entra"?1.5:1.35,k=clamp(tS/D,0,1);velo=stato==="entra"?liscio(clamp((tS-.25)/.9,0,1)):1-liscio(clamp((tS-.1)/.9,0,1));
+   const D=stato==="entra"?1.5:RIENTRO,k=clamp(tS/D,0,1);velo=stato==="entra"?liscio(clamp((tS-.25)/.9,0,1)):1-liscio(clamp((tS-.05)/.5,0,1));
    c.clearRect(0,0,W,H);c.globalAlpha=velo;sf.disegna(c,W,H,stato==="entra"?Math.sin(k*PI)*.8:0);c.globalAlpha=1;
    const A=stato==="entra"?intro:bs.da,B=stato==="entra"?posTitolo(tS):posCasa();
    // anticipazione: si accuccia, poi parte in volo con una giravolta
-   const a=clamp(tS/.28,0,1),q=liscio(clamp((tS-.24)/(D-.24),0,1)),v=Math.sin(q*PI);
-   boto(lerp(A.x,B.x,q),lerp(A.y,B.y,q)-v*Math.min(H,W)*.1+Math.sin(a*PI)*A.l*.03,lerp(A.l,B.l,q),{yaw:stato==="entra"?.45*q+TAU*q*(fermo?0:1):lerp(.45,0,q)-TAU*q*(fermo?0:1),rot:v*(B.x>=A.x?.24:-.24),sq:1+Math.sin(a*PI)*.13-v*.08,alone:stato==="entra"?1-clamp(tS/.5,0,1):clamp((q-.8)*5,0,1),espr:stato==="entra"&&tS<.5?"wow":"happy"});return}
+   const T0=stato==="entra"?.24:.08,a=clamp(tS/(T0+.04),0,1),q=liscio(clamp((tS-T0)/(D-T0),0,1)),casa_=stato==="entra"?1-clamp(tS/.5,0,1):clamp((q-.6)*2.5,0,1),v=Math.sin(q*PI);
+   boto(lerp(A.x,B.x,q),lerp(A.y,B.y,q)-v*Math.min(H,W)*.1+Math.sin(a*PI)*A.l*.03,lerp(A.l,B.l,q),{yaw:stato==="entra"?.45*q+TAU*q*(fermo?0:1):lerp(.45,0,q)-TAU*q*(fermo?0:1),rot:v*(B.x>=A.x?.24:-.24),sq:1+Math.sin(a*PI)*.13-v*.08,alone:stato==="entra"?1-clamp(tS/.5,0,1):clamp((q-.8)*5,0,1),espr:stato==="entra"&&tS<.5?"wow":"happy",casa:casa_,arrivo:stato==="esce"});return}
   if(stato==="titolo"){sf.disegna(c,W,H);const p=posTitolo(tS+1.5);boto(p.x,p.y,p.l,{yaw:.45+Math.sin(tS*.8)*.12,rot:Math.sin(tS*1.1)*.03,sq:1+Math.sin(tS*3.2)*.012,espr:tS%7>5.4?"happy":""});return}
   if(stato==="lancio"){const k=clamp(tS/1,0,1),q=liscio(k),A=posTitolo(1.5),B=posGioco();sf.disegna(c,W,H,Math.sin(k*PI));boto(lerp(A.x,B.x,q)+Math.sin(k*PI)*W*.06,lerp(A.y,B.y,q),lerp(A.l,B.l,q),{yaw:lerp(.45,.92,q),rot:Math.sin(k*PI)*.3,sq:1+Math.sin(k*PI)*.18,espr:"grinta",mira:q*.55});return}
   if(!g)return;sf.disegna(c,W,H);disegnaPartita(1)}
@@ -153,18 +168,18 @@ export function avvia(box,casa){
  function ciclo(t){
   if(chiuso)return;requestAnimationFrame(ciclo);if(prova)return;let dt=ultimo?(t-ultimo)/1000:.016;ultimo=t;
   if(document.hidden)return;
-  // se per un paio di secondi non regge, riduce prima la risoluzione e poi gli aloni
-  if(stato==="gioco"&&!attesa){lenti=dt>.0215?lenti+1:Math.max(0,lenti-.5);if(lenti>70){lenti=0;if(qual>.55){qual-=.2;misura()}else Q.alone=false}}
+  // se per circa un secondo non regge: boss a fotogrammi alterni, poi risoluzione, poi aloni
+  if(stato==="gioco"&&!attesa){lenti=dt>.0215?lenti+1:Math.max(0,lenti-.5);if(lenti>50){lenti=0;if(!Q.meta)Q.meta=true;else if(qual>.55){qual-=.2;misura()}else Q.alone=false}}
   avanza(Math.min(dt,.05));disegna()}
  function avanza(dt){
   if(attesa)return;tS+=dt;
   if(stato==="entra"){sf.passo(dt,90);if(tS>1.05&&!intro.coperto){intro.coperto=true;casa.coperto()}if(tS>=1.5){vai("titolo");mostra("titolo")}}
-  else if(stato==="esce"){if(tS>=1.35){fine()}}
+  else if(stato==="esce"){if(tS>=RIENTRO)fine()}
   else if(stato==="titolo")sf.passo(dt,60);
   else if(stato==="lancio"){sf.passo(dt,60+Math.sin(clamp(tS,0,1)*PI)*900);if(tS>=1){vai("gioco");g.p.x=180;comandi(true)}}
   else if(stato==="gioco"){let k=dt;if(g.lento>0){g.lento-=dt;k*=.3}g.scossaV*=Math.exp(-dt*7);g.lampo=Math.max(0,g.lampo-dt*2.6);g.rosso=Math.max(0,g.rosso-dt*1.6);
-   resto+=k;while(resto>=PASSO&&stato==="gioco"&&!attesa){resto-=PASSO;passo(PASSO)}}}
- function vai(s){stato=s;tS=0;resto=0}
+   const n=Math.max(1,Math.round(k/PASSO));for(let i=0;i<n&&stato==="gioco"&&!attesa;i++)passo(k/n)}}
+ function vai(s){stato=s;tS=0}
 
  // ------------------------------------------------------------ schermate
  const el=(h)=>{const d=document.createElement("div");d.innerHTML=h;return d.firstElementChild};
@@ -222,7 +237,7 @@ export function avvia(box,casa){
 
  // ------------------------------------------------------------ uscita
  function esci(){
-  if(stato==="esce"||chiuso)return;togli();comandi(false);Au.ferma();Au.sospendi(false);
+  if(stato==="esce"||chiuso)return;togli();comandi(false);aBtn.hidden=true;Au.ferma();Au.sospendi(false);
   // punto da cui BOTO rientra, in coordinate dello schermo non ruotato
   let da=stato==="titolo"?posTitolo(tS):g?{x:g.p.x*S,y:(g.p.y+oy)*S,l:158*S}:posGioco();
   if(ruotato){da={x:W?H-da.y:0,y:da.x,l:da.l};ruotato=false;box.classList.remove("ruota")}

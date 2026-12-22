@@ -11,10 +11,8 @@ class Nemico{
  tocca(x,y,r){return Math.hypot(x-this.x,y-this.y)<this.r+r}
  colpito(g,d){this.vita-=d;this.lampo=.09;this.vs+=1.6;if(this.vita<=0&&!this.via){this.via=true;this.muore(g)}}
  muore(g){g.fx.scoppio(this.x,this.y,this.r*1.1,this.col);g.fx.scritta(this.x,this.y-30,"+"+this.punti,this.col);g.punti+=this.punti;g.uccisi++;g.scossa(3);suona("scoppio")}
- disegna(c,g){c.save();c.translate(this.x,this.y);c.rotate(this.inc);const s=clamp(this.sx,.6,1.5);c.scale(s,1/s);if(this.lampo>0)c.filter=LAMPO;const [a,b]=this.sguardo(g);this.figura(c,a,b);c.restore()}
+ disegna(c,g){c.save();c.translate(this.x,this.y);c.rotate(this.inc);const s=clamp(this.sx,.6,1.5);c.scale(s,1/s);const [a,b]=this.sguardo(g);this.figura(c,a,b);if(this.lampo>0){alone(c,0,0,this.r*1.9,"#ffffff",.75);alone(c,0,0,this.r*1.3,"#ffffff",.6)}c.restore()}
 }
-// il lampo bianco usa filter dove esiste, altrimenti resta il sobbalzo
-const LAMPO="brightness(2.2) saturate(.6)";
 
 // Disco volante classico: ondeggia e spara un colpo mirato
 export class Disco extends Nemico{

@@ -12,7 +12,7 @@
   if(document.activeElement)document.activeElement.blur();
   // la musica della home si ferma e riprende all'uscita
   riprendi=M.on;if(M.on)mstop();if(!aud.paused)aud.pause();if($("musica").classList.contains("mini"))$("mux").click();
-  ritardi();root.classList.add("gioco-via")}
+  ritardi();root.classList.add("gioco-via","gioco-boto")}
  hit.onclick=function(){
   if(G.aperto)return;G.aperto=true;seq([[523,0,.08],[784,.07,.1],[1047,.14,.16]]);if(window.Mascot)Mascot.face("wow",900);
   carica().then(function(m){
@@ -23,7 +23,7 @@
     coperto:function(){G.coperto=true;main.inert=true;root.classList.add("gioco-su")},
     // il motore chiama "torna" quando BOTO comincia a rientrare e "fine" quando è al suo posto
     torna:function(){G.coperto=false;root.classList.remove("gioco-su");void main.offsetWidth;root.classList.remove("gioco-via")},
-    fine:function(){main.inert=false;box.remove();box=null;G.aperto=false;G.motore=null;hit.focus({preventScroll:true});if(window.Mascot)Mascot.face("happy",1200);if(riprendi)mstart()}})
-  }).catch(function(e){console.error(e);G.aperto=false;G.coperto=false;root.classList.remove("gioco-via","gioco-su");document.querySelector("main").inert=false;if(box){box.remove();box=null}
+    fine:function(){main.inert=false;root.classList.remove("gioco-boto");box.remove();box=null;G.aperto=false;G.motore=null;hit.focus({preventScroll:true});if(window.Mascot)Mascot.face("happy",1200);if(riprendi)mstart()}})
+  }).catch(function(e){console.error(e);G.aperto=false;G.coperto=false;root.classList.remove("gioco-via","gioco-su","gioco-boto");document.querySelector("main").inert=false;if(box){box.remove();box=null}
    if(window.BotoSay)BotoSay("Il videogioco non si è caricato. Riprova quando c'è rete: dopo la prima volta funziona anche senza.")})};
 })();
