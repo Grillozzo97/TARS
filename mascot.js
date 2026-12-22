@@ -58,18 +58,20 @@ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.62,.25,1.0,24,1,true),new 
 beam.position.y=-.05;scene.add(beam);
 
 // --- faccia ---
+// volto a riposo: sguardo severo se è molto serio e senza umorismo, sorridente se è l'opposto
+function riposo(){return inGioco?"idle":serio>.8&&umor<.35?"serious":umor>.8&&serio<.35?"happy":"idle"}
 let expr="idle",exprUntil=0,talkUntil=0,blinkAt=performance.now()+2500,look=[0,0];
 function rr(x,y,w,h,r){fx.beginPath();fx.roundRect(x,y,w,h,r);fx.fill()}
 let faceK="";
 function face(t){
  // ridisegnare la faccia costa (sfocature e texture): si fa solo quando cambia qualcosa
- const dorme=t>blinkAt&&t<blinkAt+130,K=t<talkUntil?"":[t<exprUntil?expr:"idle",dorme,Math.round(look[0]*12),Math.round(look[1]*12),neon.getHex()].join();
+ const dorme=t>blinkAt&&t<blinkAt+130,K=t<talkUntil?"":[t<exprUntil?expr:riposo(),dorme,Math.round(look[0]*12),Math.round(look[1]*12),neon.getHex()].join();
  if(K&&K===faceK&&t<=blinkAt+130)return;faceK=K;
  fx.clearRect(0,0,FW,FH);fx.fillStyle="#04101c";rr(36,6,FW-72,FH-12,40);
  fx.save();fx.translate(128,0);
  const c="#"+neon.getHexString();fx.fillStyle=c;fx.strokeStyle=c;fx.shadowColor=c;fx.shadowBlur=14;fx.lineWidth=9;fx.lineCap="round";
  const blink=t>blinkAt&&t<blinkAt+130;if(t>blinkAt+130)blinkAt=t+2500+Math.random()*3500;
- const ex=look[0]*10,ey=look[1]*6,e=t<exprUntil?expr:"idle";
+ const ex=look[0]*10,ey=look[1]*6,e=t<exprUntil?expr:riposo();
  [[78,-1],[178,1]].forEach(([x,s])=>{x+=ex;const y=52+ey;
   if(blink){rr(x-26,y-3,52,7,3);return}
   if(e==="happy"){fx.beginPath();fx.arc(x,y+12,22,Math.PI*1.15,Math.PI*1.85);fx.stroke();return}
@@ -120,6 +122,8 @@ function drawTrail(t){
 // --- stato e animazione ---
 let targetYaw=0,yaw=0,hop=0,spin=0,serio=.7,umor=.6,gl=null,glDir=0,fn=0,lt=0,px=0,py=0,vx=0,vy=0,bank=0;const homeEl=document.getElementById("home");
 let inGioco=false;
+// vivacità dei movimenti (1 con i cursori predefiniti): quasi fermo se è serio, ondeggia di più se è scherzoso
+let viv=1;const vivacita=()=>Math.max(.25,Math.min(1.85,1+(umor-.6)*.9-(serio-.7)*.7));
 function size(){if(inGioco)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();tsize()}
 new ResizeObserver(size).observe(cv);size();
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -127,8 +131,8 @@ const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function glide(dir){gl={t0:performance.now(),dir:dir||1,dur:still?700:1500};glDir=gl.dir}
 function frame(t){requestAnimationFrame(frame);if(!inGioco&&!homeEl.hidden&&!document.hidden)passo(t)}
 function passo(t){
- const s=still?.25:1,bob=Math.sin(t*.0016)*.08*s;
- const dt=Math.min(.05,lt?(t-lt)/1000:.016);lt=t;
+ const s=(still?.25:1)*viv,bob=Math.sin(t*.0016)*.08*s;
+ const dt=Math.min(.05,lt?(t-lt)/1000:.016);lt=t;viv+=(vivacita()-viv)*(1-Math.exp(-dt*3));
  // il percorso del volo è solo un bersaglio: BOTO lo insegue con una molla
  // smorzata, così ogni partenza, curva e arrivo risulta morbido anche se si
  // cambia scheda a metà volo
@@ -170,7 +174,7 @@ function gioca(on){inGioco=on;latoG=0;
 function posa(o){
  const t=performance.now(),l=Math.max(64,Math.round(o.lato/32)*32);
  if(l!==latoG){latoG=l;const r=R.getPixelRatio();R.setSize(l/r,l/r,false);cam.aspect=1;cam.updateProjectionMatrix()}
- const q=o.casa||0,s=still?.25:1,mix=(a,b)=>a+(b-a)*q,bob=Math.sin(t*.0016)*.08*s;
+ const q=o.casa||0,s=(still?.25:1)*viv,mix=(a,b)=>a+(b-a)*q,bob=Math.sin(t*.0016)*.08*s;
  bot.position.set(0,bob*q,0);bot.rotation.set(0,o.yaw+((o.arrivo?targetYaw:partenza)+Math.sin(t*.0005)*.18*s)*q,0);
  halo.position.x=beam.position.x=0;halo.visible=beam.visible=o.alone>.01;halo.material.opacity=mix(.3,.25+Math.sin(t*.004)*.08)*o.alone;beam.material.opacity=.07*o.alone;halo.scale.setScalar(1-bob*.8*q);
  segsM.forEach((m,i)=>{m.rotation.y=Math.PI/6+mix(Math.sin(t*.003+i*1.3)*.1,Math.sin(t*.0011+i*1.3)*.12*s)});

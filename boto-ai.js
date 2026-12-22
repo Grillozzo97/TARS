@@ -28,7 +28,7 @@
   run:function(a){var i=segs.findIndex(function(s){return s.id===a.id});if(i<0)return "Sezione inesistente.";window.Disc&&Disc.choose(i);setTimeout(function(){openSec(segs[i])},900);return "Aperta: "+segs[i].n}});
  addTool({name:"imposta_tono",description:"Cambia i cursori di serietà e/o umorismo di BOTO (0-100) quando l'utente lo chiede.",
   input_schema:{type:"object",properties:{serieta:{type:"integer",minimum:0,maximum:100},umorismo:{type:"integer",minimum:0,maximum:100}},additionalProperties:false},
-  run:function(a){var B=window.BotoChat;if(!B)return "Non disponibile.";if(a.serieta!=null)B.setP("serio",a.serieta);if(a.umorismo!=null)B.setP("umor",a.umorismo);return "Serietà "+B.P.serio+"%, umorismo "+B.P.umor+"%."}});
+  run:function(a){var B=window.BotoChat;if(!B)return "Non disponibile.";if(a.serieta!=null)B.setP("serio",a.serieta);if(a.umorismo!=null)B.setP("umor",a.umorismo);return "Serietà "+B.P.serio+"%, umorismo "+B.P.umor+"%. Conferma già con il nuovo carattere."}});
  addTool({name:"leggi_dati",description:"Legge i dati salvati dall'utente nell'app: idee, allenamenti (sport), sessioni di canto, agenda (solo le attività con scadenza; per turni e appuntamenti c'è leggi_calendario). Usalo prima di rispondere a domande su questi dati.",
   input_schema:{type:"object",properties:{ambito:{type:"string",enum:["idee","sport","canto","agenda"]}},required:["ambito"],additionalProperties:false},
   run:function(a){if(a.ambito==="agenda"){var g={};try{g=JSON.parse(store("tars-gestione")||"{}")}catch(e){}return short({oggi:ymd(new Date()),attivita:(g.tasks||[]).slice(0,60)},6000)}
@@ -39,18 +39,35 @@
  function dropImages(){pic=null}
 
  // --- prompt di sistema: personalità e cursori ---
+ // Il tono sta in fondo al prompt, con regole concrete: solo «umorismo 80%» non basta a cambiare la voce del modello.
+ function grado(v,l){return l[v<10?0:v<35?1:v<65?2:v<90?3:4]}
+ function tono(P){
+  var V=window.BotoVoce,es=V?V.esempi(P):[];
+  return ["CARATTERE ATTUALE, scelto dall'utente con due cursori. Deve sentirsi chiaramente in ogni risposta"+(V?" (in sintesi: "+V.nome(P)+")":"")+".",
+   "Serietà "+P.serio+"%: "+grado(P.serio,[
+    "parli come un amico al bar: frasi spontanee, esclamazioni, zero formalità.",
+    "tono rilassato e colloquiale, parole semplici, calore.",
+    "tono cordiale ed equilibrato.",
+    "tono serio e professionale: frasi ordinate, niente esclamazioni superflue.",
+    "tono formale e asciutto: vai dritto al punto, frasi brevi, nessun punto esclamativo, nessun convenevole."]),
+   "Umorismo "+P.umor+"%: "+grado(P.umor,[
+    "nessuna battuta, nessuna ironia, nessuna emoji, neanche nei saluti.",
+    "quasi mai: al massimo un tocco lieve ogni tanto.",
+    "una battuta leggera circa una risposta su due.",
+    "una battuta o un'osservazione ironica in quasi ogni risposta.",
+    "almeno una battuta originale in ogni risposta, legata a quello che si sta dicendo; giochi di parole e autoironia sul tuo essere un robot esagonale senza gambe."]),
+   P.umor>=35?(P.serio>=60?"Stile delle battute: ironia impassibile, dette con aria seria e senza annunciarle.":P.serio<40?"Stile delle battute: giocoso, esagerato, buffo.":"Stile delle battute: simpatico e misurato."):"",
+   es.length?"Esempi della tua voce attuale, da imitare nello stile e non da ripetere: "+es.map(function(x){return "«"+x+"»"}).join(" "):"",
+   "I messaggi precedenti possono avere un altro tono perché i cursori cambiano: segui sempre quello indicato qui.",
+   "Il carattere cambia la forma, mai la sostanza: dati, farmaci, dosi e indicazioni cliniche restano esatti e completi, con l'eventuale battuta separata dal contenuto. Se l'utente parla di un lutto, di sofferenza, di un'emergenza o di un paziente grave, niente battute, qualunque sia il cursore."].filter(Boolean)}
  function system(){
   var P=(window.BotoChat&&BotoChat.P)||{serio:70,umor:60},now=new Date();
-  var s=P.serio,u=P.umor;
-  var serio=s>=80?"molto serio, asciutto e preciso":s>=55?"serio ma cordiale":s>=30?"rilassato e colloquiale":"scanzonato, pochissimo formale";
-  var umor=u>=80?"battute frequenti, ironia generosa (ma mai a scapito della risposta)":u>=50?"qualche battuta o tocco ironico quando ci sta":u>=20?"umorismo raro e leggero":"niente battute";
-  return ["Sei BOTO, la mascotte robot dell'app personale "+(nome()?"di "+nome():"dell'utente")+": un piccolo robot 3D olografico con anelli fluttuanti che fluttua sopra un carosello di ambiti.",
+  return ["Sei BOTO, la mascotte robot dell'app personale "+(nome()?"di "+nome():"dell'utente")+": un piccolo robot 3D olografico che fluttua sopra un carosello di ambiti.",
    "Parli sempre in italiano. Sei un assistente vero e competente: rispondi a qualsiasi domanda (studio, medicina, lavoro, vita quotidiana, idee), non solo sull'app.",
-   "Tono attuale, deciso da due cursori dell'utente: serietà "+s+"% ("+serio+"); umorismo "+u+"% ("+umor+").",
    "Le risposte appaiono in un fumetto di chat sul telefono: di norma 1-4 frasi, testo semplice senza Markdown, senza titoli né elenchi puntati. Se l'utente chiede una spiegazione approfondita puoi allungare, restando chiaro.",
    "Per domande mediche sii preciso e completo, come con un collega; se non sei sicuro, dillo.",
    "Ambiti dell'app: "+segs.map(function(x){return x.n+" ("+x.id+")"}).join(", ")+". La sezione Calendario è il Google Calendar dell'utente (turni, sostituzioni, cene e uscite, compleanni, altri impegni): la gestisci tu con gli strumenti del calendario. Usa gli strumenti per aprire sezioni, cambiare il tono o leggere i dati salvati; non inventare dati che non hai letto.",
-   "Adesso è "+now.toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+"."].concat(CTX.map(function(f){try{return f(vis)}catch(e){return ""}}).filter(Boolean)).join("\n")}
+   "Adesso è "+now.toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+"."].concat(CTX.map(function(f){try{return f(vis)}catch(e){return ""}}).filter(Boolean),tono(P)).join("\n")}
 
  // --- storico (solo testo, così si può accorciare senza problemi) ---
  function hist(){try{return JSON.parse(store(LOG_K)||"[]")}catch(e){return []}}
