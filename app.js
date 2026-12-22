@@ -1,4 +1,4 @@
-var segs=[{id:"panel",n:"Domande cliniche",c:"#a66bff",ic:"✚",on:1},{id:"cal",n:"Calendario",c:"#4d8dff",ic:"▦",on:1,d:"Turni, cene e compleanni",say:["Calendario: turni e impegni, tutti in ordine.","Il calendario. Io non ho weekend, ma tengo d'occhio i tuoi."]},{id:"idee",n:"Idee",c:"#ff3fa4",ic:"✦",on:1},{id:"sport",n:"Attività fisica",c:"#ff8a3d",ic:"⚡",on:1},{id:"musica",n:"Musica",c:"#2fe0ff",ic:"♫",on:1},{id:"fin",n:"Finanze",c:"#ffd23f",ic:"€",on:1},{id:"phil",n:"Filosofia di vita",c:"#7d8bff",ic:"∞",on:1}];
+var segs=[{id:"panel",n:"Domande cliniche",c:"#a66bff",ic:"✚",on:1},{id:"cal",n:"Calendario",c:"#4d8dff",ic:"▦",on:1,d:"Turni, cene e compleanni",say:["Calendario: turni e impegni, tutti in ordine.","Il calendario. Io non ho weekend, ma tengo d'occhio i tuoi."]},{id:"agd",n:"Cose da fare",c:"#ff5f6b",ic:"☰",on:1,d:"Attività, scadenze e priorità",say:["Cose da fare: una alla volta, partendo da quella che scade prima.","Cose da fare. Spuntarne una dà più soddisfazione di un aggiornamento firmware."]},{id:"diario",n:"Diario",c:"#c6f24e",ic:"✎",on:1,d:"Fatti, pensieri e appunti",say:["Diario: scrivi qui, oppure dettalo a me.","Il diario. Leggo tutto e non racconto niente a nessuno."]},{id:"idee",n:"Idee",c:"#ff3fa4",ic:"✦",on:1},{id:"sport",n:"Attività fisica",c:"#ff8a3d",ic:"⚡",on:1},{id:"musica",n:"Musica",c:"#2fe0ff",ic:"♫",on:1},{id:"fin",n:"Finanze",c:"#ffd23f",ic:"€",on:1},{id:"phil",n:"Filosofia di vita",c:"#7d8bff",ic:"∞",on:1}];
 var muted=false,AC=null,PEN=[392,440,523,587,659,784],OK=[[523,0,.1],[659,.1,.1],[784,.2,.2]];
 try{muted=localStorage.getItem("muted")==="1"}catch(e){}
 function seq(a){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();a.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+n[1];o.type="triangle";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+n[2]+.02)})}catch(e){}}
@@ -6,12 +6,12 @@ function greet(){var o=new Date().getHours();return (o<12?"Buongiorno":o<18?"Buo
 // Nome preso dall'account Google (accesso.js); senza accesso il saluto resta generico
 function nome(){try{return JSON.parse(localStorage.getItem("boto-accesso")||"{}").n||""}catch(e){return ""}}
 var mb=document.getElementById("mute");
-function mset(){mb.textContent=muted?"\uD83D\uDD07":"\uD83D\uDD0A";mb.setAttribute("aria-label",muted?"Attiva i suoni":"Disattiva i suoni")}
-mb.onclick=function(){muted=!muted;try{localStorage.setItem("muted",muted?"1":"0")}catch(e){}mset();seq(OK)};mset();
+mb.checked=!muted;
+mb.onchange=function(){muted=!mb.checked;try{localStorage.setItem("muted",muted?"1":"0")}catch(e){}seq(OK)};
 var home=document.getElementById("home"),panel=document.getElementById("panel"),msg=document.getElementById("msg");
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function $(i){return document.getElementById(i)}
-var VIEWS=["panel","cal","phil","fin","idee","sport","musica"],INFO={cal:["Calendario","Il tuo Google Calendar, con BOTO."],idee:["Idee","Annotala prima che scappi."],sport:["Attività fisica","Registra il tuo allenamento."],musica:["Musica","Le tue canzoni e playlist di YouTube."],panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Spese, entrate e budget."]};
+var VIEWS=["agd","diario","imp","panel","cal","phil","fin","idee","sport","musica"],INFO={agd:["Cose da fare","Le tue attività, in ordine di scadenza."],diario:["Diario","Fatti, pensieri e idee, in ordine."],imp:["Impostazioni","Aspetto, suoni, account e backup."],cal:["Calendario","Il tuo Google Calendar, con BOTO."],idee:["Idee","Annotala prima che scappi."],sport:["Attività fisica","Registra il tuo allenamento."],musica:["Musica","Le tue canzoni e playlist di YouTube."],panel:["Domande cliniche","Scrivi una domanda o una parola chiave."],phil:["Filosofia di vita","Un pensiero per oggi."],fin:["Finanze","Spese, entrate e budget."]};
 // Apre una sezione (prima si chiamava open() e copriva window.open)
 function openSec(s){
  if(!s.on){$("sub").textContent=s.n+" arriverà presto.";return}
@@ -21,7 +21,7 @@ function openSec(s){
  if(s.id==="idee")setTimeout(function(){$("itxt").focus()},50);
  document.dispatchEvent(new CustomEvent("hub:view",{detail:s.id}));
 }
-function goHome(){VIEWS.forEach(function(v){$(v).hidden=true});home.hidden=false;$("title").textContent=greet();$("sub").textContent="Scorri le schede e scegli un ambito.";document.dispatchEvent(new CustomEvent("hub:view",{detail:"home"}))}
+function goHome(){VIEWS.forEach(function(v){$(v).hidden=true});home.hidden=false;$("title").textContent=greet();$("sub").textContent="Scegli un ambito.";document.dispatchEvent(new CustomEvent("hub:view",{detail:"home"}))}
 document.querySelectorAll(".back").forEach(function(b){b.onclick=function(){seq([[330,0,.1]]);goHome()}});
 var Q=[["Conosci te stesso.","Iscrizione del tempio di Delfi"],["So di non sapere.","Socrate"],["Una vita senza ricerca non vale la pena di essere vissuta.","Socrate"],["Non sono le cose a turbarci, ma il giudizio che ne diamo.","Epitteto"],["Non pretendere che le cose accadano come vuoi: vuoi che accadano come accadono.","Epitteto"],["Non è che abbiamo poco tempo: ne perdiamo molto.","Seneca"],["Mentre rimandiamo, la vita scorre via.","Seneca"],["L’ostacolo sulla via diventa la via.","Marco Aurelio"],["Smetti di discutere su come dovrebbe essere un uomo buono: siilo.","Marco Aurelio"],["Nessuno si bagna due volte nello stesso fiume.","Eraclito"],["Chi ha un perché abbastanza forte sopporta quasi ogni come.","Nietzsche"],["Diventa ciò che sei.","Nietzsche"],["La vita si comprende all’indietro, ma si vive in avanti.","Kierkegaard"],["Un viaggio di mille miglia comincia con un passo.","Lao Tzu"],["A chi poco non basta, nulla è sufficiente.","Epicuro"],["Il mio mestiere e la mia arte è vivere.","Montaigne"],["Ogni infelicità nasce dal non saper restare soli in una stanza.","Pascal"]],qi=-1;
 function showQ(){var n;do{n=Math.floor(Math.random()*Q.length)}while(n===qi);qi=n;var t=$("qt");t.textContent="«"+Q[n][0]+"»";$("qa").textContent=Q[n][1];t.classList.remove("fade");void t.offsetWidth;t.classList.add("fade")}
@@ -42,8 +42,11 @@ function sched(s,t){var b=Math.floor(s/16)%4,st=s%16,m=M.mood==="minor",R=m?[0,-
  if(M.l.pad&&st==0)ch.forEach(function(x){nt(t,mhz(base+12+x),sp*15,"sawtooth",.04,1100,M.out,.6);nt(t,mhz(base+12+x)*1.006,sp*15,"sawtooth",.04,1100,M.out,.6)});
  if(M.l.drum){if(st%4==0)kick(t);if(st==4||st==12){ns(t,.3,.18,1500);nt(t,190,.1,"triangle",.2,900,M.out)}if(st%2==0)ns(t,st%4==2?.12:.06,.05,7000)}}
 function tick(){var sp=60/M.bpm/4;while(M.next<AC.currentTime+.15){sched(M.step,M.next);M.next+=sp;M.step++}}
-function mui(){$("mplay").textContent=M.on?"⏸ Ferma musica":"▶ Avvia musica";$("mbv").textContent=M.bpm}
-function mstart(){var c=ac();M.out=c.createGain();M.out.gain.value=M.vol;M.out.connect(c.destination);var d=c.createDelay(1),fb=c.createGain();d.delayTime.value=60/M.bpm*.75;fb.gain.value=.35;d.connect(fb);fb.connect(d);d.connect(M.out);M.dl=d;M.ai=c.createGain();M.ai.connect(M.out);M.ai.connect(d);M.step=0;M.next=c.currentTime+.1;M.timer=setInterval(tick,25);M.on=true;aud.pause();mui()}
+function mui(){$("mplay").textContent=M.on?"⏸ Ferma musica":"▶ Avvia musica";$("mbv").textContent=M.bpm;mtop()}
+// Fuori dalla sezione Musica resta in alto un pulsante per fermare il generatore o il proprio brano
+function mtop(){$("mstopb").hidden=!M.on&&aud.paused}
+aud.onplay=aud.onpause=mtop;$("mstopb").onclick=function(){if(M.on)mstop();aud.pause()};
+function mstart(){var c=ac();M.out=c.createGain();M.out.gain.value=M.vol;M.out.connect(c.destination);var d=c.createDelay(1),fb=c.createGain();d.delayTime.value=60/M.bpm*.75;fb.gain.value=.35;d.connect(fb);fb.connect(d);d.connect(M.out);M.dl=d;M.ai=c.createGain();M.ai.connect(M.out);M.ai.connect(d);M.step=0;M.next=c.currentTime+.1;M.timer=setInterval(tick,25);M.on=true;aud.pause();if(window.Musica)Musica.pause();mui()}
 function mstop(){clearInterval(M.timer);if(M.out)M.out.gain.setTargetAtTime(0,AC.currentTime,.05);M.on=false;mui()}
 $("mplay").onclick=function(){M.on?mstop():mstart()};
 $("mvol").value=M.vol*100;$("mvol").oninput=function(){M.vol=this.value/100;aud.volume=M.vol;if(M.out&&M.on)M.out.gain.value=M.vol;msave()};
@@ -52,7 +55,6 @@ $("mkey").innerHTML=KEYS.map(function(k){return '<option value="'+k[1]+'">'+k[0]
 $("mmood").value=M.mood;$("mmood").onchange=function(){M.mood=this.value;msave()};
 document.querySelectorAll("[data-l]").forEach(function(c){c.checked=!!M.l[c.dataset.l];c.onchange=function(){M.l[c.dataset.l]=c.checked?1:0;msave()}});
 $("mfile").onchange=function(){var f=this.files[0];if(!f)return;if(M.on)mstop();aud.src=URL.createObjectURL(f);aud.volume=M.vol;aud.play().catch(function(){})};
-$("mbtn").onclick=function(){$("music").hidden=!$("music").hidden};$("mclose").onclick=function(){$("music").hidden=true};
 mui();
 // --- Aspetto: sfondo, colori neon ---
 var NEON={"viola-ciano":["#3ff0ff","#a45bff"],"viola-giallo":["#ffd23f","#a45bff"],"ciano-magenta":["#3ff0ff","#ff3fd8"],"ambra-rosso":["#ffb43f","#ff3f6e"],"verde-blu":["#4dffa8","#3f8cff"]};
@@ -68,7 +70,6 @@ $("pals").innerHTML=Object.keys(NEON).map(function(k){var p=NEON[k];return '<but
 $("pals").onclick=function(e){var p;if(p=e.target.closest("[data-pal]")){S.neon=p.dataset.pal;S.c1=S.c2="";apply()}};
 document.querySelectorAll("[data-k]").forEach(function(el){var k=el.dataset.k;el._rd=function(){if(el.type==="checkbox")el.checked=!!S[k];else if(k==="c1"||k==="c2")el.value=cols()[k==="c1"?0:1];else el.value=S[k]};el.onchange=el.oninput=function(){S[k]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;apply()}});
 $("lreset").onclick=function(){Object.assign(S,JSON.parse(JSON.stringify(D0)));apply()};
-$("lbtn").onclick=function(){$("look").hidden=!$("look").hidden};$("lclose").onclick=function(){$("look").hidden=true};
 apply();
 var vault=document.getElementById("vault");vault.value=store("vault")||"";
 vault.oninput=function(){store("vault",vault.value)};

@@ -16,7 +16,7 @@
 .tupre button{padding:6px 10px;border-color:#4d8dff;line-height:1.2;font-size:.9rem}.tupre small{display:block;font-weight:400;font-size:.7rem;color:var(--muted)}
 .tupre button[aria-pressed="true"]{background:#4d8dff;color:#0a0f1e;box-shadow:0 0 14px #4d8dff}.tupre button[aria-pressed="true"] small{color:#0a0f1e}
 .tur{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.tur input{padding:8px 6px;min-width:0;flex:1 1 84px}.tur input[data-f=n]{flex:1 1 calc(100% - 100px)}.tur button{padding:6px 10px}
-#cal .tabs button,#agd .tabs button{padding:8px 4px;font-size:.9rem}
+#cal .tabs button,#imp .tabs button{padding:8px 4px;font-size:.9rem}
 .brief{position:relative;margin:10px 0;padding:12px 14px;border:1px solid var(--neon);border-radius:16px;background:var(--panel);backdrop-filter:blur(10px);box-shadow:0 0 24px color-mix(in srgb,var(--neon) 25%,transparent)}
 .brief[hidden]{display:none}
 .brief h2{margin:0 34px 6px 0;font:700 .85rem/1.4 Orbitron,system-ui,sans-serif;letter-spacing:.05em;color:var(--neon)}

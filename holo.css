@@ -6,9 +6,14 @@ h1{text-shadow:0 0 12px var(--neon),0 0 28px color-mix(in srgb,var(--neon) 40%,t
 button{background:rgba(8,18,36,.6);border-color:var(--line);backdrop-filter:blur(6px)}
 button.main{background:color-mix(in srgb,var(--neon) 22%,transparent);border-color:var(--neon);color:var(--ink);box-shadow:0 0 12px color-mix(in srgb,var(--neon) 45%,transparent),inset 0 0 10px color-mix(in srgb,var(--neon) 25%,transparent);text-shadow:0 0 6px var(--neon)}
 input,textarea,select{background:rgba(3,10,22,.7)}
-#panel,#phil,#fin,#music,#look,#idee,#sport,#musica{background:var(--panel);backdrop-filter:blur(10px);border-color:var(--line);box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 15%,transparent),0 0 30px color-mix(in srgb,var(--neon) 18%,transparent)}
+#panel,#phil,#fin,#imp,#idee,#sport,#musica{background:var(--panel);backdrop-filter:blur(10px);border-color:var(--line);box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 15%,transparent),0 0 30px color-mix(in srgb,var(--neon) 18%,transparent)}
 #qt{text-shadow:0 0 10px color-mix(in srgb,var(--neon2) 55%,transparent)}
-.top button{padding:6px 10px;font-size:1.1rem;line-height:1}
+/* testata: saluto a sinistra, a destra solo ciò che serve adesso e le impostazioni */
+.testa{display:flex;align-items:flex-start;gap:12px}.testa>div:first-child{flex:1;min-width:0}
+.testa h1{margin:2px 0 0;font-size:1.2rem;line-height:1.3;text-align:left}.testa .sub{margin:2px 0 8px;text-align:left}
+.top{display:flex;gap:8px;flex:none}.top button{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:14px}.top [hidden]{display:none}
+.top svg{width:22px;height:22px;fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#abtn b{position:absolute;top:-6px;right:-6px;min-width:20px;padding:0 5px;background:#ff2e93;color:#fff;border-radius:10px;font-size:.75rem;line-height:20px}
 
 /* palcoscenico: BOTO ha tutta la parte alta per sé */
 .stage{position:relative;width:100%;height:clamp(230px,38vh,380px);margin-top:4px;user-select:none;-webkit-user-select:none}

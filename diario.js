@@ -1,7 +1,7 @@
 // TARS: diario e appunti dettati a BOTO.
 // Gli appunti stanno in localStorage ("diario") e, se configurato, vengono copiati in un
 // Google Sheet personale tramite una app web Apps Script (vedi google/LEGGIMI.md).
-// Usa $, store, seq, OK, home, greet, goHome, VIEWS dello script principale: va caricato dopo app.js.
+// Usa $, store, seq, OK, home, segs, openSec dello script principale: va caricato dopo app.js.
 var Diario=(function(){
  var K="diario",KQ="diario-q",KC="diario-cfg",N=[],Q=[],C={url:"",token:""},busy=false,F={cat:"",tag:"",q:"",per:"all",by:"day"};
  var CATS=[
@@ -90,12 +90,11 @@ var Diario=(function(){
 
  // --- interfaccia ---
  function tab(t){document.querySelectorAll("#diario [data-dtab]").forEach(function(b){var on=b.dataset.dtab===t;b.setAttribute("aria-selected",on);$("dt-"+b.dataset.dtab).hidden=!on})}
- function open(){seq([[523,0,.1]]);["look","music","agd"].concat(VIEWS).forEach(function(v){var e=$(v);if(e)e.hidden=true});home.hidden=true;$("diario").hidden=false;$("title").textContent="Diario";$("sub").textContent="Fatti, pensieri e idee, in ordine.";load();tab("list");render();sync()}
- function close(){seq([[330,0,.1]]);$("diario").hidden=true;goHome()}
+ function open(){seq([[523,0,.1]]);var i=segs.findIndex(function(s){return s.id==="diario"});if(window.Disc)Disc.choose(i);openSec(segs[i])}
+ function show(){load();tab("list");render();sync()}
  function init(){
   load();
-  $("dbtn").onclick=function(){if($("diario").hidden)open();else close()};
-  document.querySelector("#diario .dback").onclick=close;
+  document.addEventListener("hub:view",function(e){if(e.detail==="diario")show()});
   document.querySelectorAll("#diario [data-dtab]").forEach(function(b){b.onclick=function(){tab(b.dataset.dtab)}});
   function addFromBox(){if(add($("dtxt").value,"app")){$("dtxt").value="";seq(OK);msg("Salvato.")}else msg("Scrivi qualcosa.")}
   $("dadd").onclick=addFromBox;$("dtxt").onkeydown=function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))addFromBox()};
@@ -141,7 +140,7 @@ var Diario=(function(){
  function reply(n){var r=["Annotato in "+n.cat+".","Scritto. Categoria: "+n.cat+".","Fatto, è nel diario sotto "+n.cat+"."];return r[Math.floor(Math.random()*r.length)]+(linked()?"":" Per ora resta su questo dispositivo.")}
  function chat(raw){
   var t=norm(raw.trim());
-  if(/^(fine|stop|chiudi|basta)( (diario|dettatura|appunti))?\.?$/.test(t)&&dict){dict=false;mode();return "Dettatura chiusa. Trovi tutto nel Diario (📝 in alto)."}
+  if(/^(fine|stop|chiudi|basta)( (diario|dettatura|appunti))?\.?$/.test(t)&&dict){dict=false;mode();return "Dettatura chiusa. Trovi tutto nella scheda Diario."}
   if(/^(modalita diario|dettatura|inizia (il )?diario|ti racconto|ti detto|prendi appunti)/.test(t)){dict=true;mode();return "Ti ascolto. Ogni messaggio finisce nel diario finché non scrivi «fine»."}
   if(/(apri|mostra|vedi|fammi vedere) (il )?(diario|appunti|note)/.test(t)){setTimeout(open,700);return "Apro il diario."}
   var m=t.match(/(cosa|che) (ho scritto|ho annotato|ho detto)( (oggi|ieri))?/);

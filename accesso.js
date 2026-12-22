@@ -116,7 +116,7 @@ window.Accesso=(function(){
   err=null;clearTimeout(timer);timer=null;
   busy=GAuth.get([DRIVE]).then(function(tk){ui();
    // il controllo dell'account si fa una volta per ogni nuovo accesso
-   return tk===seen?null:who().then(function(u){if(u.permissionId!==me.id){GAuth.forget();throw fail("Questo dispositivo è collegato a "+me.mail+": accedi con quell'account, oppure esci da ✅ → Dati.",{tap:1})}seen=tk})
+   return tk===seen?null:who().then(function(u){if(u.permissionId!==me.id){GAuth.forget();throw fail("Questo dispositivo è collegato a "+me.mail+": accedi con quell'account, oppure esci da Impostazioni → Account e dati.",{tap:1})}seen=tk})
   }).then(function(){return cycle(0)});
   var d=function(){busy=null;ui();document.dispatchEvent(new Event("boto:sync"))};
   busy.then(d,function(e){err=e;d()});return busy}
@@ -164,7 +164,7 @@ window.Accesso=(function(){
  $("acpill").onclick=function(){if(wait)apply();else go(true)};
  $("acnow").onclick=function(){if(wait)apply();else go(true)};
  $("ackeys").onchange=function(){store(KS,JSON.stringify({chiavi:this.checked}));go()};
- // chi è entrato senza accesso trova il login in cima alla home e in ✅ → Dati
+ // chi è entrato senza accesso trova il login in cima alla home e in Impostazioni → Account e dati
  $("acopen").onclick=$("achome").onclick=function(){say("");gate(true)};
  function gate(on){root.classList.toggle("chiuso",on);$("accesso").hidden=!on;$("accid").value=GAuth.own();$("accfg").hidden=GAuth.okId(GAuth.cid())&&!GAuth.own();$("accfg").open=on&&!GAuth.okId(GAuth.cid());ui();if(on){GAuth.warm();$("acgo").focus()}}
  function say(t){$("acmsg").textContent=t}

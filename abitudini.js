@@ -107,7 +107,7 @@ var Abitudini=(function(){
  function msg(t){$("abmsg").textContent=t}
  function go(d){if(!d||d>today())d=today();sel=d;msg("");draw()}
  function addBox(){var n=$("abname").value.trim();if(!n){msg("Scrivi il nome dell'abitudine.");return}if(!add(n,+$("abfreq").value)){msg("Questa abitudine c'è già.");return}$("abname").value="";seq(OK);msg("Aggiunta.");draw()}
- function open(){if(window.Disc)Disc.choose(segs.findIndex(function(s){return s.id==="abit"}));["agd","diario"].forEach(function(v){$(v).hidden=true});openSec(segs.find(function(s){return s.id==="abit"}))}
+ function open(){if(window.Disc)Disc.choose(segs.findIndex(function(s){return s.id==="abit"}));openSec(segs.find(function(s){return s.id==="abit"}))}
  load();
  document.addEventListener("hub:view",function(e){if(e.detail==="abit"){load();go(today())}});
  $("abp").onclick=function(){go(plus(sel,-1))};$("abn").onclick=function(){go(plus(sel,1))};$("abt").onclick=function(){go(today())};$("abday").onchange=function(){go(this.value)};
