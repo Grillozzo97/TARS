@@ -145,7 +145,11 @@ const FX={
  plop(){E(260,.12,.12,{tipo:"sine",giu:2.6})},
  ruggito(){const t=A.currentTime;[58,87,61].forEach((f,i)=>voce(t,f,1.4,.26,{tipo:"sawtooth",det:30,taglio:300,fine:1100,q:6,a:.12,giu:.6,vib:90,dest:[eff]}));soffio(t,1.3,.32,500,"bandpass",eff,1300,1.2)},
  divino(){[262,330,392,523,659,784,1047].forEach((f,i)=>E(f,1.8-i*.12,.09,{tipo:"triangle",dopo:i*.09}))},
+ cristallo(k=0){const f=784*Math.pow(2,[0,2,4,7,9][k%5]/12+(k/5|0));E(f,.09,.07,{tipo:"triangle"});E(f*2,.12,.03,{tipo:"sine",dopo:.03})},
+ salto(){E(230,.2,.14,{tipo:"triangle",giu:2.6})},
+ scivola(){soffio(A.currentTime,.4,.2,2600,"bandpass",eff,700,1.6)},
+ fruscio(){soffio(A.currentTime,.13,.16,900,"bandpass",eff,2600,1.5)},
  clic(){E(660,.06,.1,{giu:1.4})},
  vittoria(){[[523,0],[523,.14],[523,.28],[659,.42],[587,.63],[659,.77],[784,.95]].forEach(([f,d],i)=>[1,1.26,1.5].forEach(k=>E(f*k,i===6?1.1:.17,.08,{tipo:"sawtooth",taglio:2600,det:10,dopo:d})))},
  sconfitta(){[392,370,349,330].forEach((f,i)=>E(f,i===3?1.1:.3,.17,{tipo:"sawtooth",taglio:900,q:4,vib:i===3?70:0,dopo:i*.34}))}};
-export function suona(n){if(A&&A.state==="running"&&!vol.muto)FX[n]()}
+export function suona(n,k){if(A&&A.state==="running"&&!vol.muto)FX[n](k)}
