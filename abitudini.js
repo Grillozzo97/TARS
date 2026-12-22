@@ -3,8 +3,7 @@
 // t = volte a settimana (7 = ogni giorno), m = umore da 1 a 5.
 // Va caricato dopo app.js (usa $, store, seq, OK, ymd, lget, segs, VIEWS, INFO) e prima di carousel.js,
 // perché aggiunge da solo la propria scheda al carosello.
-segs.push({id:"abit",n:"Abitudini",c:"#4dffa8",ic:"✓",on:1,d:"Il tuo giorno, l'umore, la settimana",
- say:["Abitudini: poche, ma tutti i giorni.","Abitudini! La mia è orbitare sopra le schede. Costanza impeccabile."]});
+segs.push({id:"abit",n:"Abitudini",c:"#4dffa8",ic:"✓",on:1,d:"Il tuo giorno, l'umore, la settimana"});
 VIEWS.push("abit");INFO.abit=["Abitudini e umore","Due tocchi al giorno, poi ci pensa BOTO."];
 
 var Abitudini=(function(){

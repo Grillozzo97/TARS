@@ -61,6 +61,7 @@
 <div class="pick"><button id="prev" type="button" aria-label="Ambito precedente">◀</button><button class="main" id="go" type="button"></button><button id="next" type="button" aria-label="Ambito successivo">▶</button></div>
 <details id="chat"><summary>Parla con <span class="bname">BOTO</span></summary>
 <div class="two"><div><label for="serio">Serietà <span id="sv"></span>%</label><input type="range" id="serio" min="0" max="100"></div><div><label for="umor">Umorismo <span id="uv"></span>%</label><input type="range" id="umor" min="0" max="100"></div></div>
+<p class="hint" id="tono" role="status"></p>
 <ul class="clog" id="clog"></ul>
 <form id="cform" class="row" autocomplete="off"><input id="cin" placeholder="Scrivi qualcosa…" enterkeyhint="send" aria-label="Messaggio"><button type="button" id="cpic" aria-label="Allega foto o screenshot">📷</button><input type="file" id="cfile" accept="image/*" multiple hidden><button class="main" type="submit">Invia</button></form>
 <div id="cimgs" hidden></div>
@@ -374,6 +375,7 @@
 <script src="scorciatoie.js"></script>
 <script src="bg.js"></script>
 <script src="carousel.js"></script>
+<script src="battute.js"></script>
 <script src="chat.js"></script>
 <script src="boto-ai.js"></script>
 <script src="google.js"></script>
