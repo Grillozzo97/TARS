@@ -40,7 +40,9 @@ Tutto sta nella scheda **Calendario** del carosello.
 - **Settimana**: riassunto breve e impegni giorno per giorno. Tocca un evento per modificarlo, **+** per aggiungerne uno.
 - **Mese**: griglia, elenco completo e mesi successivi con ▶.
 - **Turni**: scegli il tipo (Mattina, Notte, Guardia…) e tocca i giorni. Ritoccando un giorno il turno si toglie. Qui trovi il conteggio delle ore.
-- **Colori**: turni blu, cene e uscite verde, compleanni giallo, il resto viola. Gli eventi creati da BOTO hanno lo stesso colore anche in Google Calendar (gli «altri» tengono quello del calendario).
+- **Colori**: turni blu, sostituzioni arancione, cene e uscite verde, compleanni giallo, il resto viola. Gli eventi creati da BOTO hanno lo stesso colore anche in Google Calendar (gli «altri» tengono quello del calendario).
+- **Cambiare categoria o colore**: tocca il pallino colorato accanto all'evento, poi scegli il tipo o una tinta. «A» torna al colore del tipo. Per un evento ricorrente vale per tutta la serie. Gli eventi dei calendari in sola lettura non si possono cambiare.
+- **Sostituzioni**: stanno nel calendario «Turni» e hanno gli stessi avvisi, ma le ore sono contate a parte.
 - **Chat con BOTO**, scritta o a voce: «aggiungimi una cena con Marco venerdì alle 20», «domani guardia 8-20», «guardia il 3, 7 e 12 gennaio», «segna compleanno di Anna il 14 febbraio», «riassunto della settimana», «quante ore questo mese».
 - **Screenshot dei turni**: 📷 nella chat → scegli l'immagine → Invia. BOTO mostra i turni letti; puoi correggerli lì o scrivendogli. Vanno in calendario solo quando tocchi **Salva**. Serve Gemini o Claude attivo.
 

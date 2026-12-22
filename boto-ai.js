@@ -49,7 +49,7 @@
    "Tono attuale, deciso da due cursori dell'utente: serietà "+s+"% ("+serio+"); umorismo "+u+"% ("+umor+").",
    "Le risposte appaiono in un fumetto di chat sul telefono: di norma 1-4 frasi, testo semplice senza Markdown, senza titoli né elenchi puntati. Se l'utente chiede una spiegazione approfondita puoi allungare, restando chiaro.",
    "Per domande mediche sii preciso e completo, come con un collega; se non sei sicuro, dillo.",
-   "Ambiti dell'app: "+segs.map(function(x){return x.n+" ("+x.id+")"}).join(", ")+". La sezione Calendario è il Google Calendar dell'utente (turni, cene e uscite, compleanni, altri impegni): la gestisci tu con gli strumenti del calendario. Usa gli strumenti per aprire sezioni, cambiare il tono o leggere i dati salvati; non inventare dati che non hai letto.",
+   "Ambiti dell'app: "+segs.map(function(x){return x.n+" ("+x.id+")"}).join(", ")+". La sezione Calendario è il Google Calendar dell'utente (turni, sostituzioni, cene e uscite, compleanni, altri impegni): la gestisci tu con gli strumenti del calendario. Usa gli strumenti per aprire sezioni, cambiare il tono o leggere i dati salvati; non inventare dati che non hai letto.",
    "Adesso è "+now.toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+"."].concat(CTX.map(function(f){try{return f(vis)}catch(e){return ""}}).filter(Boolean)).join("\n")}
 
  // --- storico (solo testo, così si può accorciare senza problemi) ---
