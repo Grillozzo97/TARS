@@ -28,5 +28,6 @@ Se il progetto Google è «Esterno» in modalità **Test**: entrano solo gli ute
 - I dati partono pochi secondi dopo ogni modifica e si aggiornano quando riapri BOTO. Se due dispositivi cambiano cose diverse, le modifiche si uniscono; se cambiano la stessa voce, vale l'ultima sincronizzata.
 - Il permesso di Google dura **un'ora**. Poi il primo tocco nella home lo rinnova: si apre una finestra di Google che di solito si chiude da sola. Senza rete BOTO funziona lo stesso e sincronizza dopo.
 - Le **chiavi segrete** (Gemini, Claude, collegamento al Foglio) restano sul dispositivo, a meno che non spunti **Porta anche le chiavi segrete** in Impostazioni → Account e dati.
+- Oltre al file nascosto, BOTO crea nel tuo Drive una cartella **BOTO** con file leggibili (per ora il Documento «BOTO – Diario e idee», riscritto a ogni modifica). Per questi chiede il permesso «file creati da questa app» (`drive.file`): non vede gli altri tuoi file. Chi era già entrato prima lo concede con un tocco su **Crea il Documento** nel Diario.
 - Gli eventi del calendario non passano da qui: stanno su Google Calendar.
 - Per cancellare i dati da Drive: [drive.google.com](https://drive.google.com) → Impostazioni → **Gestisci app** → BOTO/TARS → **Elimina i dati nascosti dell'app**.
