@@ -334,6 +334,12 @@ insisti:{
  a:["Ehi, ti stai annoiando? Se vuoi, facciamo qualcosa insieme."],
  i:["Continuare a toccarmi non migliora la qualità del materiale.","Questo è un fumetto, non un ascensore: premere più volte non accelera."],
  b:["Ahah, smettila, soffro il solletico al firmware!","Ancora? Va bene, ma poi voglio la merenda!"]},
+// nel giardino zen, quando lo si tocca (gioco/giardino.js)
+zen:{
+ f:["Il giardino è in ordine. Proseguo con l'innaffiatura.","Un solco alla volta. È sufficiente.","La ghiaia si può sempre rifare. È il suo pregio.","Le piante crescono anche mentre siamo altrove.","Tre sassi, uno spazio vuoto. L'equilibrio sta nel vuoto."],
+ a:["Si sta bene qui. Resta quanto vuoi.","Non c'è niente da finire. È questo il bello.","Mi piace l'angolo che hai preparato.","Respira con calma. Alle piante penso io.","Quando torni, qui trovi tutto come l'hai lasciato."],
+ i:["Ho rastrellato un cerchio perfetto. L'ho guardato. Ha guardato me.","Medito sul nulla. Finora procede benissimo.","Il sasso non ha detto una parola tutto il giorno. Lo stimo molto.","Il bambù cresce in silenzio. Alcuni colleghi potrebbero imparare.","Ho raggiunto la pace interiore. Poi è passato il gatto."],
+ b:["Il kimono mi sfina, vero? Dimmi di sì!","Ommm… ommm… oh no, ho dimenticato di annaffiare!","Ho dato un nome a ogni sasso. Quello è Gianfranco.","Cintura nera di innaffiatoio, piacere!","Shhh! La carpa sta per dire qualcosa. …No, falso allarme."]},
 // quando si spostano i cursori
 tono:{
  f:["Impostazione registrata. Sarò preciso ed essenziale.","D'accordo. Solo informazioni utili."],

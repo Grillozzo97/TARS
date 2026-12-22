@@ -76,3 +76,30 @@ html.gioco-su main{visibility:hidden}
 @media (orientation:portrait){.g-titolo{align-items:flex-end}.g-titolo .g-scheda{margin:auto auto 3vh}}
 @media (max-height:460px){.g-giochi{gap:6px;margin-top:10px}#gioco .g-giochi button{min-height:54px;padding:5px 12px}.g-giochi svg{width:36px;height:36px}#gioco .g-titolo h2{font-size:1.9rem}.scuro .g-scheda{padding:14px 20px;width:min(560px,100%)}.g-istr{font-size:.84rem;gap:3px 12px;margin-top:8px}.g-bott{margin-top:10px}.g-vol{margin-top:8px}#gioco p{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){.g-velo,.g-super.pronto,.g-gira svg{animation:none}}
+/* giardino zen */
+.zen{position:absolute;inset:0;opacity:0;transition:opacity .7s;--carta:#efe6d2;--inch:rgba(20,18,24,.86);--filo:rgba(239,230,210,.24)}
+.zen.on{opacity:1}.zen.via{opacity:0;transition-duration:.35s;pointer-events:none}
+#gioco .z-tela{position:absolute;inset:0;touch-action:none;outline:none;cursor:grab}
+#gioco :where(.zen) button{background:none;border:1px solid transparent;color:var(--carta);box-shadow:none;text-shadow:none;touch-action:manipulation}
+#gioco .zen button:focus-visible{outline:2px solid #ffd06a;outline-offset:1px}
+.z-su{position:absolute;left:calc(12px + var(--sa-l));top:calc(10px + var(--sa-t));display:flex;gap:10px}
+#gioco .z-tondo{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--inch);border-color:var(--filo)}
+.z-tondo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#gioco .z-tondo:disabled{opacity:.4}
+.z-giu{position:absolute;left:0;right:0;bottom:0;padding:0 calc(8px + var(--sa-r)) calc(8px + var(--sa-b)) calc(8px + var(--sa-l));display:grid;gap:6px;justify-items:center;pointer-events:none}
+.z-barra,.z-vassoio{pointer-events:auto;background:var(--inch);border:1px solid var(--filo);border-radius:14px;max-width:100%;box-sizing:border-box}
+.z-barra{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(520px,100%);padding:4px}
+.z-vassoio{display:flex;gap:2px;overflow-x:auto;padding:4px;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:var(--filo) transparent}
+#gioco .z-barra button,#gioco .z-vassoio button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:4px 2px;min-height:58px;border-radius:10px;font:600 .72rem/1.15 system-ui,sans-serif}
+#gioco .z-vassoio button{flex:none;width:78px;min-height:70px}#gioco .z-vassoio .z-testo{width:auto;min-height:44px;padding:4px 12px;justify-content:center;align-self:center;border-color:var(--filo);font-size:.82rem}
+#gioco .z-vassoio .z-no{color:#ffa394}
+#gioco .zen [aria-pressed=true]{background:rgba(255,208,106,.17);border-color:#ffd06a}
+#gioco .zen .z-px{position:static;inset:auto;width:auto;height:auto;max-width:64px;max-height:34px;min-height:20px;image-rendering:pixelated;object-fit:contain}
+#gioco .z-vassoio .z-px{max-height:44px}
+#gioco .z-vassoio p{margin:0;padding:4px 10px;align-self:center;color:var(--carta);white-space:nowrap;line-height:1.25}.z-vassoio small{display:block;font-size:.78rem;opacity:.8}
+.z-dico{position:absolute;left:50%;top:calc(64px + var(--sa-t));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:8px 14px;border-radius:12px;background:var(--inch);color:var(--carta);font-size:.92rem;line-height:1.35;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}.z-dico.on{opacity:1}
+.z-fumetto{position:absolute;left:0;top:0;width:max-content;max-width:min(270px,78vw);box-sizing:border-box;padding:9px 13px;background:#f6efdd;color:#231f26;border-radius:4px;box-shadow:0 -3px 0 #f6efdd,0 3px 0 #f6efdd,3px 0 0 #f6efdd,-3px 0 0 #f6efdd,0 7px 0 rgba(20,18,24,.35);font-size:.92rem;line-height:1.35;pointer-events:none}
+.z-scatto{display:none;position:absolute;left:0;right:0;bottom:calc(14px + var(--sa-b));justify-content:center;gap:10px}
+#gioco .z-scatto button{min-height:46px;padding:6px 18px;border-radius:12px;background:var(--inch);border-color:var(--filo)}
+.zen.foto :is(.z-su,.z-giu){display:none}.zen.foto .z-scatto{display:flex}
+.zen.lampo::after{content:"";position:absolute;inset:0;background:#fff;opacity:.7;pointer-events:none}
+@media (max-height:460px){#gioco .z-barra button{min-height:46px}#gioco .z-barra .z-px{max-height:24px}#gioco .z-vassoio button{min-height:46px;width:70px;padding:3px 2px;font-size:.66rem;line-height:1.05}#gioco .z-vassoio .z-px{max-height:24px}#gioco .z-vassoio .z-testo{min-height:38px}}

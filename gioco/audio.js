@@ -65,7 +65,15 @@ const BOS={bpm:138,sw:.64,
   Gb5.3 Eb5 C5 - Eb5 Gb5   F5.2 D5 B4 Ab4.2 B4 D5   C5.2 - G5 F#5 F5 Eb5 C5   D5.2 F5 Ab5 G5.3 -
   C6.2 - G5 Bb5.2 A5 G5   F#5 G5 - Eb5.2 C5 - G4   C5 F5 Ab5 C6 B5.2 Bb5 Ab5   F5.4 - Ab5 G5 F5
   Eb5 Gb5 Bb5 C6.3 Bb5 Gb5   B5.2 G5 F5 D5.2 Ab5.2   G5 F#5 F5 Eb5 D5 Eb5 C5.2   B4 D5 F5 Ab5 C6.2 B5.2`)};
-const TEMI={boss:BOS,outrun:OUT};
+// Giardino zen: scala giapponese "in" su re, lenta, con molti silenzi
+const ZEN={bpm:56,sw:.5,bassi:[38,38,43,38,45,43,38,38],
+ mel:leggi(`- A4.3 Bb4 A4.3   G4.2 Eb4.2 D4.4   - - D5.3 Eb5 D5.2   A4.6 -.2
+  - G4.2 A4 Bb4.4   A4.2 G4 Eb4 D4.4   - - - D4 Eb4.2 G4.2   A4.6 -.2
+  D5.4 Eb5.2 D5.2   Bb4.2 A4.6   - G4 A4.2 G4 Eb4.3   D4.6 -.2
+  - - A4.2 D5.4   Eb5 D5 Bb4.2 A4.4   G4.2 A4 G4 Eb4.4   D4.7 -`)};
+let amb={acqua:0,notte:false,stagione:1};
+export function ambiente(o){amb=o}
+const TEMI={boss:BOS,outrun:OUT,giardino:ZEN};
 let brano=null,fase=0,passo=0,pross=0,timer=0,piano=1;
 export function musica(nome,f=1){
  fase=f;if(!A){brano=nome;return}
@@ -79,7 +87,7 @@ function batti(){
  if(A.state!=="running")return;
  const P=TEMI[brano]||LIV,bpm=P.bpm+(brano==="boss"?(fase-1)*8:0),q=60/bpm;
  if(pross<A.currentTime-.3)pross=A.currentTime+.05; // dopo una sospensione non recupera le note perse
- while(pross<A.currentTime+.16){const dispari=passo%2;(brano==="boss"?suonaBoss:brano==="outrun"?suonaOut:suonaLiv)(P,passo,pross,q);pross+=q*(dispari?1-P.sw:P.sw);passo++}}
+ while(pross<A.currentTime+.16){const dispari=passo%2;(brano==="boss"?suonaBoss:brano==="outrun"?suonaOut:brano==="giardino"?suonaZen:suonaLiv)(P,passo,pross,q);pross+=q*(dispari?1-P.sw:P.sw);passo++}}
 function suonaLiv(P,s,t,q){
  const b=s>>3,o=s%8,[r,ac]=P.acc[b%8],tit=brano==="titolo",v=piano,giro=b%32,mel=!tit&&giro>=8;
  // basso pulsante a ottavi con salto d'ottava
@@ -124,6 +132,26 @@ function suonaBoss(P,s,t,q){
  // forma perfetta: coro e campane
  if(fase===3){if(o===0)ac.forEach(n=>{voce(t,hz(n+12+tr),q*3.8,.05*v,{det:16,taglio:1300,fine:2400,a:.4,dest:[mus,riv]})});if(o%4===0)voce(t,hz(ac[(b+o)%4]+24+tr),1.1,.07*v,{tipo:"sine",dest:[mus,eco,riv]})}}
 
+// koto pizzicato, flauto di bambù ogni tanto, e i rumori del giardino: acqua
+// in proporzione ai laghetti, uccelli di giorno, grilli nelle notti calde
+const SCALA=[50,51,55,57,58,62,63,67,69,70,74];
+function koto(t,n,v){voce(t,hz(n),1.5,v,{tipo:"triangle",taglio:3800,fine:500,a:.003,da:1.012,sci:.05,dest:[mus,riv]});voce(t,hz(n)*2,.5,v*.3,{tipo:"sawtooth",taglio:3000,fine:600,a:.002,dest:[mus,eco]})}
+function suonaZen(P,s,t,q){
+ const b=s>>3,o=s%8,r=P.bassi[b%8],giro=(b>>4)%3,v=piano,c=Math.random;
+ if(o===0){koto(t,r,.17*v);koto(t+.05,r+12,.07*v)}
+ if(o===4&&c()<.6)koto(t,r+7,.09*v);
+ // in un giro su tre suona solo il koto, a caso sulla scala
+ const n=P.mel.n[s%P.mel.l];
+ if(giro===2){if(c()<.34)koto(t,SCALA[2+c()*9|0]+(c()<.2?12:0),.11*v)}
+ else if(n){const f=hz(n[0]),d=n[1]*q*.5;if(giro===0){koto(t,n[0],.15*v);if(n[1]>2&&c()<.5)koto(t+q*.25,n[0]+12,.05*v)}
+  else{voce(t,f,d*1.02,.1*v,{tipo:"triangle",taglio:1700,fine:1100,a:.09,vib:n[1]>1?24:6,da:.965,sci:.12,dest:[mus,riv,eco]});soffio(t,d*.8,.02*v,f*2.1,"bandpass",riv,f*2,5)}}
+ if(b%8===0&&o===0)voce(t,hz(62),4.5,.045*v,{tipo:"sine",a:.01,dest:[mus,riv,eco]});
+ // acqua
+ const a=amb.acqua;if(a>0){if(o%4===0)soffio(t,q*2.6,.02+.045*a,620,"bandpass",eff,900,.5);for(let k=0;k<3;k++)if(c()<.22+a*.4)voce(t+c()*q*.5,500+c()*900,.06,.012+.022*a,{tipo:"sine",giu:1.7,dest:[eff]})}
+ if(o%4===0)soffio(t,q*2.4,.012,340,"bandpass",eff,300+c()*300,.6);
+ if(!amb.notte&&amb.stagione<3&&c()<.05){const f=2300+c()*1500,k=2+c()*4|0;for(let i=0;i<k;i++)voce(t+i*.13,f*(1+(i%2)*.12),.07,.018,{tipo:"sine",giu:.8+c()*.5,dest:[eff,riv]})}
+ if(amb.notte&&amb.stagione!==3&&c()<.55)for(let i=0;i<4;i++)voce(t+i*.045,4300,.025,.007,{tipo:"sine",dest:[eff]})}
+
 // --- effetti ---
 const E=(f,d,v,o)=>voce(A.currentTime+(o&&o.dopo||0),f,d,v,Object.assign({tipo:"square",dest:[eff]},o));
 let ultSparo=0;
@@ -149,6 +177,16 @@ const FX={
  salto(){E(230,.2,.14,{tipo:"triangle",giu:2.6})},
  scivola(){soffio(A.currentTime,.4,.2,2600,"bandpass",eff,700,1.6)},
  fruscio(){soffio(A.currentTime,.13,.16,900,"bandpass",eff,2600,1.5)},
+ raschio(){soffio(A.currentTime,.16,.09,1500+Math.random()*900,"bandpass",eff,1100,.9)},
+ posa(){E(190,.09,.2,{tipo:"triangle",giu:.6});soffio(A.currentTime,.07,.12,900,"lowpass",eff,300)},
+ goccia(){E(620+Math.random()*300,.1,.1,{tipo:"sine",giu:2.2});soffio(A.currentTime,.16,.07,1400,"bandpass",eff,700,1)},
+ annaffia(){for(let i=0;i<16;i++){soffio(A.currentTime+i*.12,.12,.045,2600+Math.random()*1600,"bandpass",eff,2000,1);E(900+Math.random()*900,.04,.018,{tipo:"sine",giu:1.6,dopo:i*.12+Math.random()*.1})}},
+ tok(){E(430,.09,.2,{tipo:"triangle",giu:.75});E(1150,.05,.06,{tipo:"sine"});soffio(A.currentTime,.03,.1,2200,"bandpass",eff,900,2)},
+ campana(){[523,1412,2210].forEach((f,i)=>E(f,2.6-i*.8,.08/(i+1),{tipo:"sine",dest:[eff,riv]}))},
+ accendi(){soffio(A.currentTime,.25,.08,900,"bandpass",eff,2600,1);E(880,.4,.05,{tipo:"sine",dopo:.08,dest:[eff,riv]})},
+ miao(){E(560,.42,.12,{tipo:"sawtooth",da:.78,sci:.16,giu:.72,taglio:1500,q:4,a:.05})},
+ ali(){for(let i=0;i<5;i++)soffio(A.currentTime+i*.17,.13,.08,500,"bandpass",eff,260,1)},
+ scattofoto(){soffio(A.currentTime,.04,.2,3500,"highpass",eff);soffio(A.currentTime+.09,.05,.16,2600,"highpass",eff)},
  clic(){E(660,.06,.1,{giu:1.4})},
  vittoria(){[[523,0],[523,.14],[523,.28],[659,.42],[587,.63],[659,.77],[784,.95]].forEach(([f,d],i)=>[1,1.26,1.5].forEach(k=>E(f*k,i===6?1.1:.17,.08,{tipo:"sawtooth",taglio:2600,det:10,dopo:d})))},
  sconfitta(){[392,370,349,330].forEach((f,i)=>E(f,i===3?1.1:.3,.17,{tipo:"sawtooth",taglio:900,q:4,vib:i===3?70:0,dopo:i*.34}))}};
