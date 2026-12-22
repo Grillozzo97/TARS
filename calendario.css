@@ -45,3 +45,8 @@
 #cform #cin{flex:1 1 100%}#cform #cpic{padding:10px}#cform [type=submit]{margin-left:auto}
 #cimgs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#cimgs[hidden]{display:none}#cimgs button{position:relative;padding:0;width:64px;height:64px;overflow:hidden}#cimgs img{width:100%;height:100%;object-fit:cover;display:block}#cimgs button::after{content:"✕";position:absolute;top:0;right:0;padding:1px 6px;background:rgba(0,0,0,.75);font-size:.75rem;border-radius:0 0 0 8px}
 .clog li.wait{opacity:.7;font-style:italic}
+.it li.cev .cdot{flex:none;width:34px;height:34px;padding:0;border:0;background:radial-gradient(circle,var(--k) 0 8px,transparent 9px)}.cdot[aria-expanded="true"]{outline:2px solid var(--k);outline-offset:-3px;border-radius:50%}
+.it li.cpick{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 6px;background:rgba(3,10,22,.6)}
+.ckt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.ckt button{padding:6px 10px;font-size:.85rem;border-color:var(--k)}.ckt button[aria-pressed="true"]{background:var(--k);color:#08101f}
+.csw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;justify-items:center}.csw button{width:100%;max-width:36px;min-width:0;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid transparent;background:var(--k);color:#08101f;font-weight:700}.csw button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--k)}
+#agcol{margin-top:8px}.cpe select{grid-column:1/-1;padding:7px}

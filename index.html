@@ -254,13 +254,13 @@
 <div id="cv-w">
 <div class="calbar"><button type="button" data-wv="-1" aria-label="Settimana precedente">◀</button><span id="calwn"></span><button type="button" data-wv="1" aria-label="Settimana successiva">▶</button><button type="button" data-wv="0">Oggi</button></div>
 <p class="calsum" id="calsum" role="status"></p>
-<div class="calleg" aria-label="Legenda"><span style="--k:#4d8dff">Turni</span><span style="--k:#3ddc84">Cene e uscite</span><span style="--k:#ffd23f">Compleanni</span><span style="--k:#a66bff">Altro</span></div>
+<div class="calleg" aria-label="Legenda"><span style="--k:#4d8dff">Turni</span><span style="--k:#ff8a3d">Sostituzioni</span><span style="--k:#3ddc84">Cene e uscite</span><span style="--k:#ffd23f">Compleanni</span><span style="--k:#a66bff">Altro</span></div>
 <div id="calweek"></div>
 </div>
 <div id="cv-m" hidden>
 <div class="calbar"><button type="button" data-mv="-1" aria-label="Mese precedente">◀</button><span class="calmn"></span><button type="button" data-mv="1" aria-label="Mese successivo">▶</button><button type="button" class="calnow">Oggi</button></div>
 <p class="calsum" id="calmsum" role="status"></p>
-<div class="calleg" aria-label="Legenda"><span style="--k:#4d8dff">Turni</span><span style="--k:#3ddc84">Cene e uscite</span><span style="--k:#ffd23f">Compleanni</span><span style="--k:#a66bff">Altro</span></div>
+<div class="calleg" aria-label="Legenda"><span style="--k:#4d8dff">Turni</span><span style="--k:#ff8a3d">Sostituzioni</span><span style="--k:#3ddc84">Cene e uscite</span><span style="--k:#ffd23f">Compleanni</span><span style="--k:#a66bff">Altro</span></div>
 <div class="cg" id="aggrid"></div>
 <h2 id="agh"></h2>
 <ul class="it" id="agl"></ul>
@@ -273,15 +273,16 @@
 <div class="cg" id="tugrid"></div>
 <div class="stats" id="tust"></div>
 <ul class="it" id="tuby"></ul>
-<details><summary>Tipi di turno e orari</summary><div id="tued"></div><div class="row"><button type="button" id="tuadd">Aggiungi tipo</button></div><p>Senza orari il turno vale tutto il giorno e non conta ore (es. Ferie). Le ore si contano nel mese in cui il turno inizia.</p></details>
+<details><summary>Tipi di turno e orari</summary><div id="tued"></div><div class="row"><button type="button" id="tuadd">Aggiungi tipo</button></div><p>Senza orari il turno vale tutto il giorno e non conta ore (es. Ferie). Le ore si contano nel mese in cui il turno inizia; quelle delle sostituzioni sono contate a parte.</p></details>
 </div>
 <div class="row"><button class="main" id="calnew" type="button">+ Nuovo evento</button></div>
 <div id="calform" hidden><h2 id="agfh">Nuovo evento</h2>
-<div class="f2"><div><label for="agk">Tipo</label><select id="agk"><option value="u">Cena o uscita</option><option value="t">Turno di lavoro</option><option value="b">Compleanno</option><option value="a">Altro</option></select></div><div><label for="agd1">Giorno</label><input type="date" id="agd1"></div></div>
+<div class="f2"><div><label for="agk">Tipo</label><select id="agk"><option value="u">Cena o uscita</option><option value="t">Turno di lavoro</option><option value="s">Sostituzione</option><option value="b">Compleanno</option><option value="a">Altro</option></select></div><div><label for="agd1">Giorno</label><input type="date" id="agd1"></div></div>
 <div class="tupre" id="agpre" hidden></div>
 <label for="agx">Titolo</label><input id="agx" placeholder="Es. Cena con Marco" enterkeyhint="done">
 <p class="calhint" id="agbd" hidden>Dura tutto il giorno e si ripete ogni anno.</p>
 <div class="f2" id="agtr"><div><label for="agtm">Inizio</label><input type="time" id="agtm"></div><div><label for="agte">Fine</label><input type="time" id="agte"></div></div>
+<p class="calhint">Colore: «A» è quello del tipo scelto.</p><div id="agcol"></div>
 <label for="agloc">Luogo (facoltativo)</label><input id="agloc">
 <div class="row"><button class="main" id="agadd" type="button">Aggiungi</button><button id="agcancel" type="button">Annulla</button></div></div>
 <p class="lmsg" id="calmsg" role="status"></p>
