@@ -340,7 +340,7 @@
 <script src="impostazioni.js" defer></script>
 <script src="briefing.js" defer></script>
 <section id="diario" hidden><button class="back" type="button">Torna alla home</button>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-dtab="list">Appunti</button><button type="button" role="tab" data-dtab="set">Google ed esporta</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-dtab="list">Appunti</button><button type="button" role="tab" data-dtab="set">Drive ed esporta</button></div>
 <div id="dt-list">
 <label for="dtxt">Nuovo appunto</label><textarea id="dtxt" placeholder="Un fatto, un pensiero, un'idea. Usa #tag per raggruppare. Oppure dillo a BOTO: «nota: …»"></textarea>
 <div class="row"><button class="main" id="dadd" type="button">Salva</button></div>
@@ -352,11 +352,16 @@
 <div id="dlist"></div>
 </div>
 <div id="dt-set" hidden>
-<p>Gli appunti possono finire anche in un tuo Google Sheet, una riga per appunto, così li hai sempre nel tuo Drive e li puoi modificare da lì. Le istruzioni per crearlo sono nel file <b>google/LEGGIMI.md</b> del progetto.</p>
+<p>Diario e idee si copiano da soli in un <b>Documento Google</b>, «BOTO – Diario e idee», nella cartella <b>BOTO</b> del tuo Drive: ordinati per mese e per giorno, con la categoria. Lo apri da Drive o da Documenti, anche dal telefono.</p>
+<div class="row"><button class="main" id="ddgo" type="button" hidden>Crea il Documento</button><a id="ddopen" class="btnlink" target="_blank" rel="noopener" hidden>Apri il Documento</a></div>
+<p class="lmsg" id="ddoc" role="status"></p>
+<details><summary>Avanzato: copia in un Google Sheet con Apps Script</summary>
+<p>Solo se l'avevi già configurato: una riga per appunto, istruzioni in <b>google/LEGGIMI.md</b>.</p>
 <label for="durl">Link della app web (finisce con /exec)</label><input id="durl" placeholder="https://script.google.com/macros/s/…/exec">
 <label for="dtok">Chiave segreta</label><input id="dtok" placeholder="La trovi nel log dopo aver eseguito setup()" autocomplete="off">
 <div class="row"><button class="main" id="dlink" type="button">Collega</button><button id="dnow" type="button">Sincronizza ora</button><button id="dunlink" type="button">Scollega</button></div>
 <p class="lmsg" id="dlmsg" role="status"></p>
+</details>
 <label>Esporta gli appunti mostrati</label>
 <div class="row" style="margin-top:6px"><button id="dcsv" type="button">CSV (Excel, Fogli)</button><button id="dmd" type="button">Testo (Word, Documenti)</button></div>
 </div>

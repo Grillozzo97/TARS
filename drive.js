@@ -21,5 +21,15 @@ window.GDrive=(function(){
  function find(tag){return call("drive/v3/files?"+q({q:"appProperties has { key='boto' and value='"+tag+"' } and trashed=false",orderBy:"createdTime",fields:"files(id,name,webViewLink,appProperties)"})).then(function(r){return r.files[0]||null})}
  // cartella «BOTO» nel Drive, creata alla prima richiesta
  function folder(){return dir=dir||find("cartella").then(function(f){return f||call("drive/v3/files?fields=id",{json:{name:"BOTO",mimeType:"application/vnd.google-apps.folder",appProperties:{boto:"cartella"}}})}).then(function(f){return f.id}).catch(function(e){dir=null;throw e})}
- return {SCOPE:SCOPE,ready:function(){return GAuth.valid([SCOPE])},call:call,find:find,folder:folder,q:q}
+ // Crea o aggiorna il file con quell'etichetta: contenuto HTML → Documento Google (as:"doc"), CSV → Foglio (as:"sheet", mime:"text/csv").
+ // Ogni salvataggio sostituisce tutto il contenuto. Restituisce {id, webViewLink}.
+ var AS={doc:"application/vnd.google-apps.document",sheet:"application/vnd.google-apps.spreadsheet"};
+ function save(tag,name,data,o){o=o||{};var mime=(o.mime||"text/html")+"; charset=UTF-8",F="&fields=id,webViewLink";
+  function create(){return folder().then(function(p){var s="boto"+Math.random().toString(36).slice(2);
+   return call("upload/drive/v3/files?uploadType=multipart"+F,{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+s},
+    body:"--"+s+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:name,parents:[p],mimeType:AS[o.as],appProperties:{boto:tag}})+"\r\n--"+s+"\r\nContent-Type: "+mime+"\r\n\r\n"+data+"\r\n--"+s+"--"})})}
+  function put(id){return call("upload/drive/v3/files/"+id+"?uploadType=media"+F,{method:"PATCH",headers:{"Content-Type":mime},body:data})}
+  // find() salta i file nel cestino: se l'utente lo cestina, se ne crea uno nuovo
+  return find(tag).then(function(f){return f?put(f.id):create()})}
+ return {SCOPE:SCOPE,save:save,ready:function(){return GAuth.valid([SCOPE])},call:call,find:find,folder:folder,q:q}
 })();
