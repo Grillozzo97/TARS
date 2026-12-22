@@ -1,4 +1,4 @@
-const C="hub-v31",F=["./","index.html","style.css","holo.css","app.js","bg.js","carousel.js","chat.js","boto-ai.js","mascot.js","google.js","accesso.js","accesso.css","calendario.js","calendario.css","briefing.js","agenda.js","agenda.css","diario.js","diario.css","musica.js","musica.css","lib/three.module.min.js","lib/three.core.min.js","manifest.webmanifest","icon-192.png","icon-512.png","finanze.js","finanze.css"];
+const C="hub-v32",F=["./","index.html","style.css","holo.css","app.js","bg.js","carousel.js","chat.js","boto-ai.js","mascot.js","google.js","accesso.js","accesso.css","calendario.js","calendario.css","briefing.js","agenda.js","agenda.css","diario.js","diario.css","musica.js","musica.css","lib/three.module.min.js","lib/three.core.min.js","manifest.webmanifest","icon-192.png","icon-512.png","finanze.js","finanze.css"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 F.push("impostazioni.js","abitudini.js","abitudini.css","scorciatoie.js");
 // Scorciatoie e condivisione aprono "./?azione=…" o "./?c_testo=…": si risponde con la pagina base, così il testo condiviso non esce dal telefono e non finisce in cache.
@@ -20,4 +20,4 @@ self.addEventListener("fetch",e=>{
 // Ripasso: su una riga a parte, eseguita prima di "install"
 F.push("flashcard.js","flashcard.css");
 // Videogioco di BOTO: caricato solo quando lo si apre, ma salvato subito per giocare senza rete
-F.push("gioco/gioco.css","gioco/avvio.js","gioco/motore.js","gioco/arte.js","gioco/nemici.js","gioco/boss.js","gioco/audio.js");
+F.push("gioco/gioco.css","gioco/avvio.js","gioco/motore.js","gioco/arte.js","gioco/nemici.js","gioco/boss.js","gioco/infinito.js","gioco/jet.js","gioco/corsa.js","gioco/audio.js");

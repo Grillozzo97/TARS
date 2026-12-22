@@ -18,6 +18,7 @@ html.gioco-su main{visibility:hidden}
 .g-audio{right:calc(66px + var(--sa-r))}.g-audio.spento{border-color:#ff4560}.g-audio.spento svg{stroke:#ff4560}.g-audio svg .onde{display:block}.g-audio.spento .onde,.g-audio:not(.spento) .croce{display:none}
 .g-pausa svg{width:18px;height:18px;fill:none;stroke:var(--neon);stroke-width:2.4;stroke-linecap:round}
 /* comandi touch */
+.g-zona{position:absolute;inset:0;touch-action:none;cursor:pointer}
 .g-leva{position:absolute;left:0;bottom:0;width:44%;height:72%;touch-action:none}
 .g-leva i{position:absolute;left:calc(26px + var(--sa-l));bottom:calc(24px + var(--sa-b));width:112px;height:112px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--neon) 60%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--neon) 12%,transparent),transparent 70%);pointer-events:none}
 .g-leva b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;border:2px solid var(--neon);background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--neon) 60%,transparent),color-mix(in srgb,var(--neon) 14%,rgba(5,12,28,.8)));box-shadow:0 0 14px color-mix(in srgb,var(--neon) 50%,transparent)}
@@ -36,12 +37,23 @@ html.gioco-su main{visibility:hidden}
 .g-scheda{width:min(440px,100%);margin:auto;text-align:center}
 .scuro .g-scheda{background:rgba(6,14,32,.88);border:1px solid var(--neon);border-radius:22px;padding:20px 22px;box-shadow:0 0 40px color-mix(in srgb,var(--neon) 26%,transparent)}
 #gioco h2{margin:0;font:700 clamp(1.6rem,7vh,2.7rem)/1.05 Orbitron,system-ui,sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 0 14px var(--neon),0 0 36px var(--neon2)}
-.g-titolo h2{font-size:clamp(2.6rem,15vh,5rem)}
+.g-titolo h2{font-size:clamp(2rem,12vh,4.4rem)}
 #gioco h2 small{display:block;font-size:.27em;letter-spacing:.2em;margin-top:.7em;color:var(--neon);text-shadow:0 0 10px var(--neon)}
 #gioco p{margin:10px 0 0;line-height:1.4}
 .g-bott{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .g-bott button{min-width:112px;min-height:44px}
 .g-bott .main{min-width:150px;font-size:1.05rem}
+/* scelta del gioco */
+.g-giochi{display:grid;gap:8px;margin-top:16px}
+#gioco .g-giochi button{display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 14px;text-align:left;border-radius:16px;background:rgba(6,14,32,.82);color:var(--ink);font-size:1rem}
+#gioco .g-giochi button.main{border-color:var(--neon);box-shadow:0 0 18px color-mix(in srgb,var(--neon) 40%,transparent)}
+.g-giochi svg{flex:none;width:42px;height:42px;fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.g-giochi span{flex:1;min-width:0}.g-giochi b{display:block;font:700 1.02rem/1.2 Orbitron,system-ui,sans-serif}
+.g-giochi small{display:block;font-size:.82rem;font-weight:400;color:var(--muted);line-height:1.3}
+.g-giochi em{flex:none;font-style:normal;font-weight:700;text-align:right;font-size:.86rem;color:#ffd23f;font-variant-numeric:tabular-nums}
+.g-tab{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#gioco .g-tab button{min-height:44px;padding:4px 12px;font-size:.86rem}#gioco .g-tab [aria-pressed=true]{border-color:var(--neon);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--neon) 40%,transparent)}
+.g-nuovo{color:#ffd23f;font-weight:700}
 .g-vol{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;margin-top:12px;font-size:.9rem}
 #gioco .g-vol label{margin:0;font-weight:600}
 .g-vol input{min-height:32px}
@@ -62,5 +74,5 @@ html.gioco-su main{visibility:hidden}
 /* orizzontale: BOTO a sinistra, menu a destra; verticale: BOTO sopra, menu sotto */
 @media (orientation:landscape){.g-titolo{justify-content:flex-end;padding-right:max(6vw,calc(16px + var(--sa-r)))}.g-titolo .g-scheda{margin:auto 0;width:min(430px,48vw)}}
 @media (orientation:portrait){.g-titolo{align-items:flex-end}.g-titolo .g-scheda{margin:auto auto 3vh}}
-@media (max-height:460px){.scuro .g-scheda{padding:14px 20px;width:min(560px,100%)}.g-istr{font-size:.84rem;gap:3px 12px;margin-top:8px}.g-bott{margin-top:10px}.g-vol{margin-top:8px}#gioco p{margin-top:6px}}
+@media (max-height:460px){.g-giochi{gap:6px;margin-top:10px}#gioco .g-giochi button{min-height:54px;padding:5px 12px}.g-giochi svg{width:36px;height:36px}#gioco .g-titolo h2{font-size:1.9rem}.scuro .g-scheda{padding:14px 20px;width:min(560px,100%)}.g-istr{font-size:.84rem;gap:3px 12px;margin-top:8px}.g-bott{margin-top:10px}.g-vol{margin-top:8px}#gioco p{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){.g-velo,.g-super.pronto,.g-gira svg{animation:none}}
