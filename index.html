@@ -225,7 +225,7 @@
 <ul class="log" id="mures" hidden></ul>
 <details open><summary>La mia libreria</summary><ul class="log mulib" id="mulib"></ul></details>
 <details><summary>Collega il tuo account YouTube</summary>
-<p class="muhelp">Con il collegamento importi le tue playlist (anche private e i «Mi piace») e puoi cercare brani da qui. Serve un «ID client OAuth» gratuito di Google, da creare una volta sola: i passaggi sono in <a href="https://github.com/Grillozzo97/TARS/blob/main/google/YOUTUBE.md" target="_blank" rel="noopener">google/YOUTUBE.md</a>. Senza collegamento puoi comunque incollare link di video e playlist pubbliche o non in elenco.</p>
+<p class="muhelp">Con il collegamento importi le tue playlist (anche private e i «Mi piace») e puoi cercare brani da qui. Usa lo stesso accesso Google di BOTO; i dettagli sono in <a href="https://github.com/Grillozzo97/TARS/blob/main/google/YOUTUBE.md" target="_blank" rel="noopener">google/YOUTUBE.md</a>. Senza collegamento puoi comunque incollare link di video e playlist pubbliche o non in elenco.</p>
 <label for="mucid">ID client OAuth</label>
 <input id="mucid" placeholder="…apps.googleusercontent.com" autocomplete="off">
 <div class="row"><button class="main" id="mulink" type="button">Collega e importa playlist</button><button id="muunlink" type="button">Scollega</button></div>
@@ -304,7 +304,7 @@
 <p style="color:var(--muted);font-size:.85rem">I dati stanno in una cartella nascosta del tuo Google Drive, leggibile solo da BOTO con il tuo account.</p>
 <div class="row"><button class="main" id="acnow" type="button">↻ Sincronizza i dati</button><button id="acout" type="button">Esci e svuota questo dispositivo</button></div></div>
 <div id="caloff"><label for="calcid">Google Calendar: ID client OAuth</label><input id="calcid" placeholder="…apps.googleusercontent.com" autocomplete="off">
-<p style="color:var(--muted);font-size:.88rem">Una volta collegato, turni e appuntamenti stanno sul tuo Google Calendar, che ti avvisa anche ad app chiusa. Lo stesso ID vale anche per la Musica: passaggi in <a style="color:var(--neon)" href="https://github.com/Grillozzo97/TARS/blob/main/google/CALENDARIO.md" target="_blank" rel="noopener">google/CALENDARIO.md</a>. <span id="calmig"></span></p>
+<p style="color:var(--muted);font-size:.88rem">Una volta collegato, turni e appuntamenti stanno sul tuo Google Calendar, che ti avvisa anche ad app chiusa. Dettagli in <a style="color:var(--neon)" href="https://github.com/Grillozzo97/TARS/blob/main/google/CALENDARIO.md" target="_blank" rel="noopener">google/CALENDARIO.md</a>. <span id="calmig"></span></p>
 <div class="row"><button class="main" id="callink" type="button">Collega Google Calendar</button></div></div>
 <div id="calon" hidden><p style="margin:12px 0 0"><b>Google Calendar collegato</b><br><small id="calwho" style="color:var(--muted)"></small></p>
 <div class="f2"><div><label for="calT">Turni in</label><select id="calT"></select></div><div><label for="calA">Appuntamenti in</label><select id="calA"></select></div></div>

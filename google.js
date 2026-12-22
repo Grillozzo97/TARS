@@ -10,6 +10,9 @@ window.GAuth=(function(){
  try{tok=JSON.parse(store(TK)||"null")}catch(e){}
  if(!C.cid)try{C.cid=JSON.parse(store("musica")||"{}").cid||""}catch(e){} // chi l'aveva già messo in Musica
  if(!C.cid)C.cid=DEF;
+ // Con l'ID predefinito i campi per inserirlo non servono: si nascondono e restano vuoti
+ function own(){return C.cid===DEF?"":C.cid}
+ if(DEF&&!own())["accid","calcid","mucid"].forEach(function(i){var e=$(i);e.hidden=true;document.querySelector('label[for="'+i+'"]').hidden=true});
  function save(){store(K,JSON.stringify(C))}
  function fail(t,tap){var e=new Error(t);if(tap)e.tap=1;return e}
  function ok(id){return /^[\w-]+\.apps\.googleusercontent\.com$/.test(id)}
@@ -40,7 +43,7 @@ window.GAuth=(function(){
  function forget(){tok=null;try{localStorage.removeItem(TK)}catch(e){}}
  if(ok(C.cid)&&C.sc.length)gis().catch(function(){}); // pronto in anticipo: il tocco non deve aspettare lo script
  return {get:get,warm:function(){gis().catch(function(){})},valid:valid,forget:forget,tokenKey:TK,okId:ok,busy:function(){return !!busy},
-  cid:function(v){if(v!=null&&v!==C.cid){C.cid=v;C.sc=[];C.mail="";forget();save()}return C.cid},
+  own:own,cid:function(v){if(v!=null)v=v||DEF;if(v!=null&&v!==C.cid){C.cid=v;C.sc=[];C.mail="";forget();save()}return C.cid},
   mail:function(v){if(v!=null){C.mail=v;save()}return C.mail},
   later:function(v){if(v!=null){C.later=v;save()}return C.later},
   revoke:function(){if(tok&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(tok.t,function(){})}catch(e){}forget();C.sc=[];C.mail="";save()}}

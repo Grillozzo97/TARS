@@ -90,8 +90,8 @@
  document.addEventListener("hub:view",function(e){if(e.detail==="musica")loadApi()});
 
  // --- Account YouTube (facoltativo) ---
- $("mucid").value=GAuth.cid();$("mucid").onchange=function(){GAuth.cid(this.value.trim())};
- document.addEventListener("hub:view",function(e){if(e.detail==="musica")$("mucid").value=GAuth.cid()});
+ $("mucid").value=GAuth.own();$("mucid").onchange=function(){GAuth.cid(this.value.trim())};
+ document.addEventListener("hub:view",function(e){if(e.detail==="musica")$("mucid").value=GAuth.own()});
  function token(cb){GAuth.cid($("mucid").value.trim());
   GAuth.get(["https://www.googleapis.com/auth/youtube.readonly"]).then(function(t){tok=t;cb()},function(e){amsg(e.message)})}
  function api(path,q){var u="https://www.googleapis.com/youtube/v3/"+path+"?"+new URLSearchParams(q);
@@ -112,7 +112,7 @@
   tok=null;S.lib=S.lib.filter(function(x){return !x.acc});save();draw();amsg("Account scollegato e playlist importate rimosse.")};
  $("musearch").onclick=function(){var q=$("muadd").value.trim();
   if(!q||parse(q)){msg("Scrivi nel campo qui sopra cosa cercare (titolo, artista).");return}
-  if(!$("mucid").value.trim()){window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank","noopener");msg("Per cercare da qui collega l'account (sotto). Intanto ho aperto la ricerca su YouTube: copia il link del brano e incollalo qui.");return}
+  if(!GAuth.cid()){window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank","noopener");msg("Per cercare da qui collega l'account (sotto). Intanto ho aperto la ricerca su YouTube: copia il link del brano e incollalo qui.");return}
   token(function(){api("search",{part:"snippet",type:"video",videoEmbeddable:"true",maxResults:10,q:q}).then(function(j){
    var ul=$("mures");ul.innerHTML="";ul.hidden=false;
    (j.items||[]).forEach(function(x){var id=x.id.videoId,t=document.createElement("div");t.innerHTML=x.snippet.title;var title=t.textContent,l=document.createElement("li"),sp=document.createElement("span"),sm=document.createElement("small"),a=document.createElement("button");
