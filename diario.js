@@ -1,6 +1,7 @@
 // TARS: diario e appunti dettati a BOTO.
-// Gli appunti stanno in localStorage ("diario") e, se configurato, vengono copiati in un
-// Google Sheet personale tramite una app web Apps Script (vedi google/LEGGIMI.md).
+// Gli appunti stanno in localStorage ("diario"). Con l'accesso Google, diario e idee vengono copiati in un
+// Documento Google leggibile, «BOTO – Diario e idee», nella cartella BOTO del Drive (GDrive in drive.js).
+// Resta, per chi l'aveva già, la copia facoltativa in un Google Sheet tramite Apps Script (google/LEGGIMI.md).
 // Usa $, store, seq, OK, home, segs, openSec dello script principale: va caricato dopo app.js.
 var Diario=(function(){
  var K="diario",KQ="diario-q",KC="diario-cfg",N=[],Q=[],C={url:"",token:""},busy=false,F={cat:"",tag:"",q:"",per:"all",by:"day"};
@@ -35,9 +36,9 @@ var Diario=(function(){
  function add(text,src){
   text=text.trim();if(!text)return null;
   var n={id:uid(),at:new Date().toISOString(),cat:guess(text),tags:tagsOf(text),text:text,src:src||"app"};
-  N.push(n);Q.push({op:"put",note:n});save();render();sync();return n}
- function update(id,ch){var n=N.find(function(x){return x.id===id});if(!n)return;Object.assign(n,ch);Q=Q.filter(function(o){return !(o.op==="put"&&o.note.id===id)});Q.push({op:"put",note:n});save();render();sync()}
- function del(id){N=N.filter(function(x){return x.id!==id});Q=Q.filter(function(o){return !(o.op==="put"&&o.note.id===id)});Q.push({op:"del",id:id});save();render();sync()}
+  N.push(n);Q.push({op:"put",note:n});save();render();sync();later();return n}
+ function update(id,ch){var n=N.find(function(x){return x.id===id});if(!n)return;Object.assign(n,ch);Q=Q.filter(function(o){return !(o.op==="put"&&o.note.id===id)});Q.push({op:"put",note:n});save();render();sync();later()}
+ function del(id){N=N.filter(function(x){return x.id!==id});Q=Q.filter(function(o){return !(o.op==="put"&&o.note.id===id)});Q.push({op:"del",id:id});save();render();sync();later()}
 
  // --- Google Sheet ---
  // POST con corpo text/plain: è una richiesta "semplice", quindi niente preflight CORS verso Apps Script.
@@ -58,8 +59,44 @@ var Diario=(function(){
    out.sort(function(a,b){return a.at<b.at?-1:1});N=out;save();render()})}
  function status(t){var e=$("dsync");if(!e)return;
   if(t){e.textContent=t;return}
-  if(!linked()){e.textContent="Solo su questo dispositivo. Collega il tuo Google Sheet nella scheda «Google ed esporta».";return}
+  if(!linked()){e.textContent="";return}
   var l=store("diario-last");e.textContent=(Q.length?Q.length+" modifiche in attesa · ":"Sincronizzato con Google Sheet · ")+(l?"ultimo controllo "+new Date(l).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"mai")}
+
+ // --- Documento Google «BOTO – Diario e idee» ---
+ // Il documento si rigenera da capo a ogni modifica: è una copia da leggere, i dati veri restano in BOTO.
+ var DK="diario-doc-locale",dTimer=null,dBusy=false;
+ function docHtml(){
+  var by={},h='<h1>BOTO – Diario e idee</h1><p><i>Aggiornato il '+new Date().toLocaleString("it-IT",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})+". Questo documento lo riscrive BOTO: le modifiche fatte qui verrebbero sovrascritte, scrivi nell'app.</i></p>";
+  N.forEach(function(n){var d=day(n.at),m=d.slice(0,7);(by[m]=by[m]||{})[d]=(by[m][d]||[]).concat(n)});
+  h+="<h1>Diario</h1>";
+  var ms=Object.keys(by).sort().reverse();
+  if(!ms.length)h+="<p>Ancora nessun appunto.</p>";
+  ms.forEach(function(m){h+="<h2>"+new Date(m+"-15T12:00").toLocaleDateString("it-IT",{month:"long",year:"numeric"}).replace(/^./,function(c){return c.toUpperCase()})+"</h2>";
+   Object.keys(by[m]).sort().reverse().forEach(function(d){h+="<h3>"+dlabel(d).replace(/^./,function(c){return c.toUpperCase()})+(dlabel(d).length<6?" ("+new Date(d+"T12:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"})+")":"")+"</h3><ul>"+
+    by[m][d].map(function(n){return "<li><b>"+hm(n.at)+"</b> · <i>"+esc(n.cat)+"</i> · "+esc(n.text)+"</li>"}).join("")+"</ul>"})});
+  var cc={};N.forEach(function(n){cc[n.cat]=(cc[n.cat]||0)+1});
+  if(N.length)h+="<h2>Per categoria</h2><ul>"+catNames().filter(function(c){return cc[c]}).map(function(c){return "<li>"+esc(c)+": "+cc[c]+"</li>"}).join("")+"</ul>";
+  var I=lget("ideas");
+  h+="<h1>Idee</h1>"+(I.length?"<ul>"+I.map(function(x){return "<li>"+esc(x.t)+(x.tag?" <i>#"+esc(x.tag)+"</i>":"")+(x.d?" <small>("+esc(x.d)+")</small>":"")+"</li>"}).join("")+"</ul>":"<p>Ancora nessuna idea.</p>");
+  return '<html><head><meta charset="utf-8"></head><body>'+h+"</body></html>"}
+ function sig(){var s=JSON.stringify([N.map(function(n){return [n.id,n.cat,n.text]}),lget("ideas")]),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
+ function docOn(){return !!window.GDrive&&!!window.Accesso&&Accesso.on()}
+ // tap=true: chiamato da un tocco, può aprire la finestra di Google se il permesso manca o è scaduto
+ function toDoc(tap){
+  if(!docOn()||dBusy||!navigator.onLine)return Promise.resolve();
+  if(!tap&&!GDrive.ready()){docStatus();return Promise.resolve()}
+  load();var s=sig();if(!tap&&store(DK)===s){docStatus();return Promise.resolve()}
+  dBusy=true;docStatus("Aggiorno il Documento nel Drive…");
+  return GDrive.save("diario","BOTO – Diario e idee",docHtml(),{as:"doc"}).then(function(f){dBusy=false;if(f&&f.webViewLink)store("diario-doc-url",f.webViewLink);store(DK,s);store("diario-doc-t-locale",new Date().toISOString());docStatus()},
+   function(e){dBusy=false;docStatus("Documento non aggiornato: "+e.message)})}
+ function later(){if(!dTimer)dTimer=setTimeout(function(){dTimer=null;toDoc()},8000)}
+ function docStatus(t){var e=$("ddoc");if(!e)return;var u=store("diario-doc-url"),a=$("ddopen");if(a){a.hidden=!u;if(u)a.href=u}
+  if(t){e.textContent=t;return}
+  if(!docOn()){e.textContent="Per avere diario e idee in un Documento Google nel tuo Drive, accedi con Google (Impostazioni → Account e dati).";$("ddgo").hidden=true;return}
+  $("ddgo").hidden=false;
+  if(!GDrive.ready()){e.textContent=u?"Tocca «Aggiorna il Documento» per riprendere gli aggiornamenti (Google chiede di nuovo il permesso ogni tanto).":"Tocca «Crea il Documento»: Google ti chiede il permesso di creare file nella cartella BOTO del tuo Drive.";$("ddgo").textContent=u?"Aggiorna il Documento":"Crea il Documento";return}
+  $("ddgo").textContent="Aggiorna il Documento";var l=store("diario-doc-t-locale");
+  e.textContent=store(DK)===sig()?"Documento aggiornato"+(l?" il "+new Date(l).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"")+".":"Modifiche in arrivo nel Documento…"}
 
  // --- vista organizzata ---
  function filtered(){
@@ -91,7 +128,7 @@ var Diario=(function(){
  // --- interfaccia ---
  function tab(t){document.querySelectorAll("#diario [data-dtab]").forEach(function(b){var on=b.dataset.dtab===t;b.setAttribute("aria-selected",on);$("dt-"+b.dataset.dtab).hidden=!on})}
  function open(){seq([[523,0,.1]]);var i=segs.findIndex(function(s){return s.id==="diario"});if(window.Disc)Disc.choose(i);openSec(segs[i])}
- function show(){load();tab("list");render();sync()}
+ function show(){load();tab("list");render();sync();docStatus();toDoc()}
  function init(){
   load();
   document.addEventListener("hub:view",function(e){if(e.detail==="diario")show()});
@@ -118,6 +155,11 @@ var Diario=(function(){
   window.addEventListener("online",function(){sync()});
   if(linked()&&Q.length)setTimeout(sync,3000);
   aiTools();
+  $("ddgo").onclick=function(){toDoc(true)};
+  // anche le idee (app.js) e i dati arrivati da altri dispositivi: si controlla ogni tanto se il Documento è indietro
+  document.addEventListener("boto:sync",later);document.addEventListener("boto:accesso",function(){setTimeout(toDoc,1500)});
+  document.addEventListener("visibilitychange",function(){if(document.hidden)toDoc()});
+  setInterval(function(){if(!document.hidden)toDoc()},6e4);setTimeout(toDoc,5000);
   // pulsanti nella chat: dettatura nel diario e, se il browser lo consente, microfono
   var f=$("cform"),sb=f.querySelector("button[type=submit]");
   var bd=document.createElement("button");bd.type="button";bd.id="ddict";bd.textContent="📝";bd.setAttribute("aria-label","Dettatura nel diario");bd.setAttribute("aria-pressed","false");
@@ -137,7 +179,7 @@ var Diario=(function(){
  // --- dalla chat di BOTO ---
  var dict=false;
  var PRE=/^(nota|appunto|appunta|annota|diario|scrivi( nel diario)?|segna|ricorda(ti)?( che)?|memo)\s*[:,-]?\s+/i;
- function reply(n){var r=["Annotato in "+n.cat+".","Scritto. Categoria: "+n.cat+".","Fatto, è nel diario sotto "+n.cat+"."];return r[Math.floor(Math.random()*r.length)]+(linked()?"":" Per ora resta su questo dispositivo.")}
+ function reply(n){var r=["Annotato in "+n.cat+".","Scritto. Categoria: "+n.cat+".","Fatto, è nel diario sotto "+n.cat+"."];return r[Math.floor(Math.random()*r.length)]+(linked()||docOn()?"":" Per ora resta su questo dispositivo.")}
  function chat(raw){
   var t=norm(raw.trim());
   if(/^(fine|stop|chiudi|basta)( (diario|dettatura|appunti))?\.?$/.test(t)&&dict){dict=false;mode();return "Dettatura chiusa. Trovi tutto nella scheda Diario."}
@@ -156,7 +198,7 @@ var Diario=(function(){
  function aiTools(){if(!window.BotoAI||!BotoAI.addTool||aiTools.done)return;aiTools.done=1;
   BotoAI.addTool({name:"salva_appunto",description:"Salva nel diario personale dell'utente un fatto, pensiero o idea che ha raccontato. Usalo quando chiede di prendere nota, annotare, ricordare, o racconta qualcosa della sua giornata da conservare. Testo in prima persona come l'ha detto lui; aggiungi #tag utili.",
    input_schema:{type:"object",properties:{testo:{type:"string"},categoria:{type:"string",enum:catNames()}},required:["testo"]},
-   run:function(i){var n=add(i.testo,"boto");if(!n)return "Testo vuoto, nulla salvato.";if(i.categoria&&i.categoria!==n.cat)update(n.id,{cat:i.categoria});return "Salvato nel diario, categoria "+(i.categoria||n.cat)+"."+(linked()?"":" Solo su questo dispositivo.")}});
+   run:function(i){var n=add(i.testo,"boto");if(!n)return "Testo vuoto, nulla salvato.";if(i.categoria&&i.categoria!==n.cat)update(n.id,{cat:i.categoria});return "Salvato nel diario, categoria "+(i.categoria||n.cat)+"."+(linked()||docOn()?"":" Solo su questo dispositivo.")}});
   BotoAI.addTool({name:"leggi_appunti",description:"Legge gli appunti del diario dell'utente degli ultimi N giorni, eventualmente di una categoria.",
    input_schema:{type:"object",properties:{giorni:{type:"integer"},categoria:{type:"string"}}},
    run:function(i){var lim=day(new Date(Date.now()-((i.giorni||7)-1)*864e5).toISOString());var l=N.filter(function(n){return day(n.at)>=lim&&(!i.categoria||n.cat===i.categoria)});return l.length?l.map(function(n){return day(n.at)+" "+hm(n.at)+" ["+n.cat+"] "+n.text}).join("\n"):"Nessun appunto nel periodo."}})}

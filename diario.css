@@ -10,3 +10,4 @@
 #dlist .log li{align-items:center}#dlist select{width:auto;max-width:9.5em;padding:4px 6px;font-size:.78rem}
 .dtag{font-style:normal;color:var(--neon2,#ff3fd8)}
 #cform #ddict,#cform #dmic{padding:10px}#cform [aria-pressed="true"]{border-color:var(--neon2,#ff3fd8);box-shadow:0 0 12px color-mix(in srgb,var(--neon2,#ff3fd8) 60%,transparent)}
+#diario .btnlink{display:inline-block;font-weight:700;border-radius:10px;border:1px solid var(--line);padding:10px 14px;color:var(--ink);text-decoration:none;background:rgba(8,18,36,.6)}#diario .btnlink[hidden]{display:none}
