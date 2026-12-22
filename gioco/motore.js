@@ -1,5 +1,6 @@
 // Motore del videogioco di BOTO: ciclo, comandi, regole e schermate.
-// Tre modalità: la battaglia (qui), il jetpack (jet.js) e la corsa (corsa.js).
+// Quattro modalità: la battaglia (qui), il jetpack (jet.js), la corsa (corsa.js)
+// e il giardino zen (giardino.js, caricato solo quando serve: ha una scena sua).
 // Il mondo è alto 540 unità; la larghezza segue lo schermo. La simulazione
 // avanza a passetti di circa 1/120 s che riempiono esattamente il fotogramma: la
 // velocità non dipende dagli FPS e il moto resta liscio con qualunque schermo.
@@ -24,7 +25,7 @@ export function avvia(box,casa){
  const cv=document.createElement("canvas"),c=cv.getContext("2d");box.appendChild(cv);
  let modo=salvati.modo,daT=null,sprB=null,sprE="",sprN=0,scheda=null,W=0,H=0,S=1,oy=0,dens=1,chiuso=false;
  const M=window.Mascot,sf=new Sfondo();
- let stato="entra",tS=0,g=null,ultimo=0,lenti=0,attesa=false,velo=0,intro=null,ruotato=false,prova=false;
+ let Zen=null,adesso=null,stato="entra",tS=0,g=null,ultimo=0,lenti=0,attesa=false,velo=0,intro=null,ruotato=false,prova=false;
  if(tocco.matches)Q.meta=true;
  const tasti={},leva={id:null,x:0,y:0},puls={};
  // posizione di BOTO sullo schermo, in pixel: usata fuori dalla partita
@@ -39,12 +40,14 @@ export function avvia(box,casa){
   if(stato==="gioco"&&verticale())pausa();
   // girato in orizzontale: l'invito se ne va da solo
   if(scheda&&scheda.nome==="gira"&&!verticale())stato==="gioco"?mostra("pausa"):(togli(),partenza())}
- const verticale=()=>modo!=="corsa"&&tocco.matches&&!ruotato&&innerHeight>innerWidth;
+ const libera=()=>modo==="corsa"||modo==="zen"; // giochi che vanno bene anche in verticale
+ const verticale=()=>!libera()&&tocco.matches&&!ruotato&&innerHeight>innerWidth;
  const ro=new ResizeObserver(misura);ro.observe(box);
 
  // ------------------------------------------------------------ partita
  const LIBERE={jet:Jet,corsa:Corsa};
  function nuovaPartita(){
+  if(modo==="zen"){g=new Zen(box,{n1:C.n1,n2:C.n2,fermo,tocco:tocco.matches,adesso:()=>adesso||new Date(),fermato:()=>attesa,foto:si=>{pBtn.hidden=aBtn.hidden=si}});return}
   if(LIBERE[modo]){g=new LIBERE[modo]({boto,fermo,tocco:tocco.matches,rec:salvati[modo]});g.VW=W/S;if(g.misura)g.misura(W,H);return}
   g={VW:W/S,t:0,p:{x:-80,y:270,vx:0,vy:0,vita:3,inv:0,sc:0,ric:0,cad:0,sq:1,vs:0,rinc:0,scia:[],dir:[1,0],ko:false,mira:0},
    nemici:[],spari:[],colpi:[],fruste:[],bonus:[],fx:new Effetti(),boss:null,punti:0,uccisi:0,rosa:0,colpiti:0,usati:0,energia:0,raggio:0,
@@ -158,7 +161,7 @@ export function avvia(box,casa){
  // posizioni di BOTO fuori dalla partita
  function posCasa(){const r=casa.stage.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2-r.height*.09,l:r.height}}
  function posTitolo(t){const v=H>W*1.05,l=v?Math.min(W*1.05,H*.44):Math.min(H*.92,W*.5);return {x:v?W/2:W*.26,y:(v?H*.27:H*.5)+Math.sin(t*1.6)*l*.02,l}}
- function posGioco(){return modo==="corsa"&&g?g.posto():modo==="jet"?{x:190*S,y:(448+oy)*S,l:124*S,yaw:.92}:{x:180*S,y:(270+oy)*S,l:158*S,yaw:.92}}
+ function posGioco(){return modo==="zen"?{x:W/2,y:H*.5,l:H*.34,yaw:.2}:modo==="corsa"&&g?g.posto():modo==="jet"?{x:190*S,y:(448+oy)*S,l:124*S,yaw:.92}:{x:180*S,y:(270+oy)*S,l:158*S,yaw:.92}}
  function disegna(){
   if(chiuso)return;
   c.setTransform(dens,0,0,dens,0,0);
@@ -172,20 +175,21 @@ export function avvia(box,casa){
   if(stato==="titolo"){sf.disegna(c,W,H);let p=posTitolo(tS+1.5),y=.45;if(daT){const q=liscio(clamp(tS/.7,0,1));p={x:lerp(daT.x,p.x,q),y:lerp(daT.y,p.y,q),l:lerp(daT.l,p.l,q)};y=lerp(daT.yaw,.45,q);if(q>=1)daT=null}
    boto(p.x,p.y,p.l,{yaw:y+Math.sin(tS*.8)*.12,rot:Math.sin(tS*1.1)*.03,sq:1+Math.sin(tS*3.2)*.012,espr:tS%7>5.4?"happy":""});return}
   if(stato==="lancio"){const k=clamp(tS/1,0,1),q=liscio(k),A=posTitolo(1.5),B=posGioco();sf.disegna(c,W,H,Math.sin(k*PI));boto(lerp(A.x,B.x,q)+Math.sin(k*PI)*W*.06,lerp(A.y,B.y,q),lerp(A.l,B.l,q),{yaw:lerp(.45,B.yaw||PI,q),rot:Math.sin(k*PI)*.3,sq:1+Math.sin(k*PI)*.18,espr:"grinta",mira:modo==="boss"?q*.55:0});return}
-  if(!g)return;sf.disegna(c,W,H);g.libero?disegnaLibera():disegnaPartita(1)}
+  if(!g)return;if(g.zen){g.disegna();return}sf.disegna(c,W,H);g.libero?disegnaLibera():disegnaPartita(1)}
 
  function ciclo(t){
   if(chiuso)return;requestAnimationFrame(ciclo);if(prova)return;let dt=ultimo?(t-ultimo)/1000:.016;ultimo=t;
   if(document.hidden)return;
   // se per circa un secondo non regge: boss a fotogrammi alterni, poi risoluzione, poi aloni
-  if(stato==="gioco"&&!attesa){lenti=dt>.0215?lenti+1:Math.max(0,lenti-.5);if(lenti>50){lenti=0;if(!Q.meta)Q.meta=true;else if(qual>.55){qual-=.2;misura()}else Q.alone=false}}
+  if(stato==="gioco"&&!attesa){lenti=dt>.0215?lenti+1:Math.max(0,lenti-.5);if(lenti>50){lenti=0;if(g.zen)g.rallentato();else if(!Q.meta)Q.meta=true;else if(qual>.55){qual-=.2;misura()}else Q.alone=false}}
   avanza(Math.min(dt,.05));disegna()}
  function avanza(dt){
   if(attesa)return;tS+=dt;
   if(stato==="entra"){sf.passo(dt,90);if(tS>1.05&&!intro.coperto){intro.coperto=true;casa.coperto()}if(tS>=1.5){vai("titolo");mostra("titolo")}}
   else if(stato==="esce"){if(tS>=RIENTRO)fine()}
   else if(stato==="titolo")sf.passo(dt,60);
-  else if(stato==="lancio"){sf.passo(dt,60+Math.sin(clamp(tS,0,1)*PI)*900);if(tS>=1){vai("gioco");if(!g.libero)g.p.x=180;comandi(true)}}
+  else if(stato==="lancio"){sf.passo(dt,60+Math.sin(clamp(tS,0,1)*PI)*900);if(tS>=1){vai("gioco");if(!g.libero)g.p.x=180;if(g.zen)g.el.classList.add("on");comandi(true)}}
+  else if(stato==="gioco"&&g.zen)g.passo(dt,tasti);
   else if(stato==="gioco"){let k=dt;if(g.lento>0){g.lento-=dt;k*=.3}g.scossaV*=Math.exp(-dt*7);g.lampo=Math.max(0,g.lampo-dt*2.6);g.rosso=Math.max(0,g.rosso-dt*1.6);
    const n=Math.max(1,Math.round(k/PASSO));for(let i=0;i<n&&stato==="gioco"&&!attesa;i++)g.libero?passoLibero(k/n):passo(k/n)}}
  function passoLibero(dt){sf.passo(dt,modo==="jet"?g.v*.35:26);g.passo(dt,tasti);if(g.finito>2.1)esito(false)}
@@ -218,6 +222,9 @@ export function avvia(box,casa){
    rec:()=>salvati.corsa?salvati.corsa+" m":"",
    istr:()=>tocco.matches?[["DESTRA, SINISTRA","Scorri per cambiare corsia"],["SU","Scorri per saltare le transenne gialle"],["GIÙ","Scorri per passare sotto i portali rosa"]]:[["DESTRA, SINISTRA","Frecce o A e D: cambi corsia"],["SU","Freccia, W o spazio: salti le transenne gialle"],["GIÙ","Freccia o S: passi sotto i portali rosa"]],
    nota:"I vagoni si evitano cambiando corsia. Se ne urti uno di lato barcolli: due urti ravvicinati e la corsa finisce."}};
+ GIOCHI.zen={nome:"Giardino zen",sotto:"Rastrella, pianta, respira",ico:'<path d="M6 38q18-9 36 0M10 43q14-6 28 0M24 34V20M24 24q-9 0-11-7q9-1 11 7M24 20q0-9 9-11q2 10-9 11"/><circle cx="37" cy="29" r="3.500"/>',rec:()=>"",
+  istr:()=>[["RASTRELLO","Trascina sulla ghiaia: linee, onde, cerchi"],["TERRENO","Dipingi laghetti, ruscelli e muschio"],["OGGETTI","Scegli e tocca dove posare. Con «Guarda» li tocchi per spostarli o toglierli"],["VISTA",tocco.matches?"Con due dita sposti e ingrandisci":"Trascina con «Guarda» o col tasto destro; rotellina per ingrandire"]],
+  nota:"Niente punti né scadenze. Giorno, notte e stagioni sono quelli veri, le piante non appassiscono e tutto si salva da solo."};
  const ISTR=m=>`<div class="g-tab" role="group" aria-label="Gioco">${Object.keys(GIOCHI).map(k=>`<button type="button" data-a="istr" data-m="${k}" aria-pressed="${k===m}">${GIOCHI[k].nome}</button>`).join("")}</div><dl class="g-istr">${GIOCHI[m].istr().map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl><p>${GIOCHI[m].nota}</p>`;
  const tempo=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
  const FRASI=[["Il vuoto non ti ha nemmeno notato.","Neanche i miei dischi si sono scaldati."],["Bel volo. Peccato per l'atterraggio.","I miei tentacoli dormivano ancora."],["Più ti agiti, più ti trovo.","Ti guardo con un occhio solo. Basta."],["Le mie ventose ricordano il tuo nome.","Non eri il primo. Non sei stato l'ultimo."],["Quasi perfetto. Io lo sono già.","Eri a un soffio. Un soffio cosmico."]];
@@ -227,6 +234,8 @@ export function avvia(box,casa){
    istr:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Istruzioni</h2>${ISTR(d||modo)}<div class="g-bott"><button type="button" class="main" data-a="titolo">Ho capito</button></div></div></div>`,
    audio:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Volume</h2>${VOL()}<div class="g-bott">${MUTO()}<button type="button" class="main" data-a="titolo">Fatto</button></div></div></div>`,
    fine:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>${GIOCHI[modo].nome}</h2><div class="g-voto">${d.m} m</div>${d.rec?'<p class="g-nuovo">Nuovo record!</p>':`<p class="g-rec">Record ${d.r} m</p>`}<p>${d.cr===1?"1 cristallo raccolto":d.cr+" cristalli raccolti"}</p><div class="g-bott"><button type="button" class="main" data-a="rifai">Rigioca</button><button type="button" data-a="menu">Altri giochi</button><button type="button" data-a="esci">Esci</button></div></div></div>`,
+  zen:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Giardino zen</h2>${VOL()}<div class="g-bott"><button type="button" class="main" data-a="riprendi">Riprendi</button>${MUTO()}<button type="button" data-a="svuota">Svuota il giardino</button><button type="button" data-a="menu">Altri giochi</button><button type="button" data-a="esci">Esci</button></div><p class="g-rec">Si salva da solo: puoi uscire quando vuoi.</p></div></div>`,
+   errore:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Giardino zen</h2><p>Il giardino non si è aperto. Riprova: la prima volta serve la rete.</p><div class="g-bott"><button type="button" class="main" data-a="menu">Altri giochi</button><button type="button" data-a="esci">Esci</button></div></div></div>`,
    pausa:()=>`<div class="g-velo scuro"><div class="g-scheda"><h2>Pausa</h2>${VOL()}<div class="g-bott"><button type="button" class="main" data-a="riprendi">Riprendi</button><button type="button" data-a="rifai">Ricomincia</button>${MUTO()}<button type="button" data-a="menu">Altri giochi</button><button type="button" data-a="esci">Esci</button></div></div></div>`,
    gira:()=>`<div class="g-velo scuro"><div class="g-scheda g-gira"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="4"/><path d="M22 37h4"/></svg><h2>Gira il telefono</h2><p>Si gioca in orizzontale.</p><div class="g-bott"><button type="button" class="main" data-a="ruota">Lo schermo non gira</button><button type="button" data-a="esci">Esci</button></div></div></div>`,
    perso:()=>{const f=FRASI[clamp(d.k*5|0,0,4)];return `<div class="g-velo scuro"><div class="g-scheda"><h2>Sconfitta</h2><p>«${f[Math.random()*f.length|0]}»<br><small>Ctatototot</small></p><div class="g-via" role="img" aria-label="Sei arrivato al ${Math.round(d.k*100)} per cento"><i style="left:55%"></i><i style="left:70%"></i><i style="left:85%"></i><i style="left:100%"></i><span style="left:0%"></span></div><p>${d.punti} punti${d.rec?" · nuovo record!":" · record "+salvati.rec}</p><div class="g-bott"><button type="button" class="main" data-a="rifai">Riprova</button><button type="button" data-a="menu">Altri giochi</button><button type="button" data-a="esci">Esci</button></div></div></div>`},
@@ -239,6 +248,7 @@ export function avvia(box,casa){
   gioca(b){modo=b.dataset.m;if(salvati.modo!==modo){salvati.modo=modo;salva()}lancia()},istr:b=>mostra("istr",b.dataset.m),audio:()=>mostra("audio"),menu,titolo:()=>mostra("titolo"),riprendi,esci,
   rifai(){togli();Au.sospendi(false);attesa=false;sf.tinta=0;partenza()},
   muto:cambiaAudio,
+  svuota(){riprendi();g.svuota()},
   ruota(){ruotato=true;box.classList.add("ruota");misura();togli();if(stato==="gioco")riprendi();else partenza()}};
  box.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;Au.sblocca();suona("clic");AZ[b.dataset.a](b)});
  box.addEventListener("input",e=>{if(e.target.id==="g-mus")salvati.mus=+e.target.value;else if(e.target.id==="g-eff")salvati.eff=+e.target.value;else return;Au.volumi({musica:salvati.mus/100,effetti:salvati.eff/100})});
@@ -249,17 +259,18 @@ export function avvia(box,casa){
  // su telefono prova a mettersi da solo a schermo intero e in orizzontale
  async function lancia(){
   togli();attesa=true;
-  if(modo==="corsa"){if(ruotato){ruotato=false;box.classList.remove("ruota")}try{screen.orientation.unlock()}catch(e){}}
-  if(tocco.matches){const f=(async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:"hide"});if(modo!=="corsa")await screen.orientation.lock("landscape")}catch(e){}})();
+  if(libera()){if(ruotato){ruotato=false;box.classList.remove("ruota")}try{screen.orientation.unlock()}catch(e){}}
+  if(tocco.matches){const f=(async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:"hide"});if(!libera())await screen.orientation.lock("landscape")}catch(e){}})();
    await Promise.race([f,new Promise(r=>setTimeout(r,900))]);await new Promise(r=>setTimeout(r,250))}
+  if(modo==="zen"&&!Zen)try{Zen=(await import("./giardino.js")).Giardino}catch(e){console.error(e)}
   if(chiuso||stato==="esce")return;attesa=false;misura();if(verticale()){mostra("gira");return}partenza()}
- function partenza(){nuovaPartita();vai("lancio");margini();comandi(false);Au.musica(modo==="jet"?"outrun":"livello")}
+ function partenza(){try{nuovaPartita()}catch(e){console.error(e);g=null;mostra("errore");return}vai("lancio");margini();comandi(false);Au.musica(modo==="zen"?"giardino":modo==="jet"?"outrun":"livello")}
  // dalla partita alla scelta dei giochi: BOTO torna al suo posto accanto al menu
- function menu(){togli();daT=doveBoto();g=null;sf.tinta=0;comandi(false);Au.ferma();Au.sospendi(false);attesa=false;Au.musica("titolo");vai("titolo");mostra("titolo")}
- function doveBoto(){return modo==="corsa"?{...g.posto(),yaw:PI}:{x:g.p.x*S,y:(g.p.y+oy)*S,l:(modo==="jet"?124:158)*S,yaw:.92}}
- function comandi(si){pBtn.hidden=!si;cmd.hidden=!(si&&tocco.matches&&modo==="boss");zonaL.hidden=!(si&&modo!=="boss");if(!si){rilascia()}}
+ function menu(){togli();daT=g?doveBoto():null;if(g&&g.zen)g.chiudi();g=null;sf.tinta=0;comandi(false);Au.ferma();Au.sospendi(false);attesa=false;Au.musica("titolo");vai("titolo");mostra("titolo")}
+ function doveBoto(){return modo==="zen"?{...g.posto(),yaw:.2}:modo==="corsa"?{...g.posto(),yaw:PI}:{x:g.p.x*S,y:(g.p.y+oy)*S,l:(modo==="jet"?124:158)*S,yaw:.92}}
+ function comandi(si){pBtn.hidden=!si;cmd.hidden=!(si&&tocco.matches&&modo==="boss");zonaL.hidden=!(si&&modo!=="boss"&&modo!=="zen");if(!si){rilascia()}}
  function rilascia(){for(const k in tasti)tasti[k]=false;dito=null;leva.id=null;leva.x=leva.y=0;pomo.style.transform="";cmd.querySelectorAll(".giu").forEach(b=>b.classList.remove("giu"))}
- function pausa(){if(stato!=="gioco"||attesa||chiuso)return;if(g.finito){return}attesa=true;comandi(false);Au.sospendi(true);mostra(verticale()?"gira":"pausa")}
+ function pausa(){if(stato!=="gioco"||attesa||chiuso)return;if(g.finito){return}attesa=true;comandi(false);Au.sospendi(true);if(g.zen)g.salva();mostra(verticale()?"gira":g.zen?"zen":"pausa")}
  function riprendi(){if(verticale()){mostra("gira");return}togli();Au.sospendi(false);attesa=false;ultimo=0;margini();comandi(true)}
  function esito(vinto){comandi(false);attesa=true;if(g.libero){const m=g.metri,rec=m>salvati[modo];if(rec)salvati[modo]=m;salva();suona("sconfitta");mostra("fine",{m,rec,r:salvati[modo],cr:g.cristalli});return}
   const b=g.boss;
@@ -272,7 +283,7 @@ export function avvia(box,casa){
  function esci(){
   if(stato==="esce"||chiuso)return;togli();comandi(false);aBtn.hidden=true;Au.ferma();Au.sospendi(false);
   // punto da cui BOTO rientra, in coordinate dello schermo non ruotato
-  let da=stato==="titolo"?posTitolo(tS):g?doveBoto():posGioco();
+  let da=stato==="titolo"?posTitolo(tS):g?doveBoto():posGioco();if(g&&g.zen){g.chiudi();g=null}
   if(ruotato){da={x:W?H-da.y:0,y:da.x,l:da.l};ruotato=false;box.classList.remove("ruota")}
   da.x=clamp(da.x,20,innerWidth-20);da.y=clamp(da.y,40,innerHeight-40);
   const via=()=>{if(chiuso)return;misura();bs.da=da;attesa=false;vai("esce");casa.torna()};
@@ -284,7 +295,7 @@ export function avvia(box,casa){
  const MAPPA={ArrowLeft:"sx",KeyA:"sx",ArrowRight:"dx",KeyD:"dx",ArrowUp:"su",KeyW:"su",ArrowDown:"giu",KeyS:"giu",Space:"spara",ShiftLeft:"scatto",ShiftRight:"scatto",KeyE:"super"};
  // in cattura: mentre si gioca, le scorciatoie della home non devono reagire
  addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;e.stopPropagation();
-  if(e.code==="Escape"){e.preventDefault();if(e.repeat)return;if(stato==="gioco")attesa?scheda&&scheda.nome==="pausa"&&riprendi():pausa();else if(scheda&&/istr|audio/.test(scheda.nome))mostra("titolo");return}
+  if(e.code==="Escape"){e.preventDefault();if(e.repeat)return;if(stato==="gioco")attesa?scheda&&/^(pausa|zen)$/.test(scheda.nome)&&riprendi():g.zen&&g.esci()||pausa();else if(scheda&&/istr|audio/.test(scheda.nome))mostra("titolo");return}
   const k=MAPPA[e.code];if(!k||stato!=="gioco"&&stato!=="lancio"||attesa)return;e.preventDefault();if((k==="scatto"||k==="super")&&e.repeat)return;tasti[k]=true;if(g&&g.premi&&stato==="gioco"&&!e.repeat)g.premi(k)},{capture:true,signal:ac.signal});
  addEventListener("keyup",e=>{e.stopPropagation();const k=MAPPA[e.code];if(k&&k!=="scatto"&&k!=="super")tasti[k]=false},{capture:true,signal:ac.signal});
  const pomo=cmd.querySelector("b"),base=cmd.querySelector("i"),zona=cmd.querySelector(".g-leva");
@@ -302,17 +313,17 @@ export function avvia(box,casa){
  const spr=cmd.querySelector(".g-super");
  [[".g-spara","spara",1],[".g-scatto","scatto"],[".g-super","super"]].forEach(([s,k,tieni])=>{const b=cmd.querySelector(s);b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add("giu");tasti[k]=true});const su=()=>{b.classList.remove("giu");if(tieni)tasti[k]=false};b.addEventListener("pointerup",su);b.addEventListener("pointercancel",su)});
  const tm=setInterval(()=>{if(chiuso)return clearInterval(tm);if(g)spr.classList.toggle("pronto",g.energia>=5)},150);
- box.addEventListener("contextmenu",e=>e.preventDefault(),op);box.addEventListener("wheel",e=>e.preventDefault(),{passive:false});
- const nascosto=()=>{if(stato==="gioco"&&!g.finito)pausa();else Au.sospendi(document.hidden)};
+ box.addEventListener("contextmenu",e=>e.preventDefault(),op);box.addEventListener("wheel",e=>e.preventDefault(),{passive:false}); // il giardino legge la rotellina prima, sulla sua tela
+ const nascosto=()=>{if(g&&g.zen){if(document.hidden)g.salva();Au.sospendi(document.hidden||attesa)}else if(stato==="gioco"&&!g.finito)pausa();else Au.sospendi(document.hidden)};
  document.addEventListener("visibilitychange",()=>{ultimo=0;nascosto()},op);
- addEventListener("blur",()=>{if(stato==="gioco")pausa()},op);
- document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)pausa()},op);
+ addEventListener("blur",()=>{if(stato==="gioco"&&!g.zen)pausa()},op);
+ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&!(g&&g.zen))pausa()},op);
  // tasto Indietro di Android: in partita mette in pausa, nei menu esce dal gioco
  history.pushState({gioco:1},"");
- addEventListener("popstate",()=>{if(chiuso)return;if(stato==="gioco"&&!attesa){history.pushState({gioco:1},"");pausa()}else esci()},op);
+ addEventListener("popstate",()=>{if(chiuso)return;if(stato==="gioco"&&!attesa){history.pushState({gioco:1},"");if(!(g.zen&&g.esci()))pausa()}else esci()},op);
 
  // ------------------------------------------------------------ via
  Au.volumi({musica:salvati.mus/100,effetti:salvati.eff/100,muto:localStorage.getItem("gioco-muto")==="1"});Au.sblocca();Au.musica("titolo");segnaAudio();
  misura();intro=posCasa();if(M)M.gioca(true);sf.prepara();disegna();requestAnimationFrame(ciclo);
  // appigli per le prove automatiche
- return {get g(){return g},get stato(){return stato},get attesa(){return attesa},tasti,leva,avanza,disegna,set prova(v){prova=v}}}
+ return {get g(){return g},get stato(){return stato},get attesa(){return attesa},tasti,leva,avanza,disegna,set prova(v){prova=v},set adesso(v){adesso=v}}}
