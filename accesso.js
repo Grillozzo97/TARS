@@ -12,7 +12,7 @@ window.Accesso=(function(){
  var KM="boto-accesso",KS="boto-sync",FILE="boto-dati.json",root=document.documentElement;
  // Chiavi che restano sul dispositivo: accesso, code d'invio, stato della vista. Anche i fumetti (chatlog): i saluti
  // li cambiano a ogni apertura e due dispositivi si farebbero ricaricare a vicenda. La memoria dell'IA invece viaggia.
- var LOCAL=/^(boto-accesso|chatlog|boto-aggiorna|tars-google.*|tars-tab|tars-briefing|diario-q|diario-last|fin-q|fin-last|muted|abit-ask|abit-recap)$/;
+ var LOCAL=/^(boto-accesso|chatlog|boto-aggiorna|tars-google.*|tars-tab|tars-briefing|diario-q|diario-last|fin-q|fin-last|muted|gioco-muto|abit-ask|abit-recap)$/;
  // Chiavi API e collegamenti segreti: si sincronizzano solo se l'utente lo sceglie
  var SECRET={"diario-cfg":1,"fin-cfg":1},SECF={"boto-ai":["key","gkey","pass"]};
  // Del calendario viaggiano solo le preferenze: gli eventi stanno su Google Calendar

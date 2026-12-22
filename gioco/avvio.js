@@ -19,7 +19,7 @@
    chiudiHome();
    box=document.createElement("div");box.id="gioco";box.setAttribute("role","application");box.setAttribute("aria-label","Videogioco di BOTO");document.body.appendChild(box);
    var main=document.querySelector("main");
-   G.motore=m.avvia(box,{colori:cols(),muto:muted,stage:$("stage"),
+   G.motore=m.avvia(box,{colori:cols(),stage:$("stage"),
     coperto:function(){G.coperto=true;main.inert=true;root.classList.add("gioco-su")},
     // il motore chiama "torna" quando BOTO comincia a rientrare e "fine" quando è al suo posto
     torna:function(){G.coperto=false;root.classList.remove("gioco-su");void main.offsetWidth;root.classList.remove("gioco-via")},
