@@ -21,3 +21,14 @@ div.fbar{border-color:var(--line);margin-bottom:6px}
 #finlist h3{margin:16px 0 0;font-size:.9rem;color:var(--neon)}#finlist .log{margin-top:0}#finlist .log li{align-items:center}#finlist .log li>b{white-space:nowrap}
 #finlist .fed{display:block}#finlist .fed .row button{padding:8px 12px}
 .fb{display:flex;align-items:center;gap:10px;font-weight:600;margin:8px 0}.fb span{flex:1}.fb small{display:block;font-weight:400;color:var(--muted)}.fb input{width:8em;text-align:right}
+.fcard{margin-top:12px;padding:12px;border:1px solid var(--neon);border-radius:12px;background:color-mix(in srgb,var(--neon) 8%,transparent);line-height:1.4}.fcard[hidden]{display:none}.fcard p{margin:0}.fcard button{margin-top:10px;width:100%}.fcard a{color:var(--neon)}
+#finmsg:empty{display:none}#finmsg button{margin-left:8px;padding:3px 10px;font-size:.85rem}
+.fseg{display:flex;gap:6px;margin-top:12px}.fseg button{flex:1;padding:8px}.fseg button[aria-pressed="true"],.fday button[aria-pressed="true"]{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 22%,transparent)}
+.famt{position:relative;display:flex;align-items:baseline;justify-content:center;gap:8px;margin:8px 0;font-size:1.6rem;color:var(--muted)}.famt input{width:4.6em;text-align:center;font-size:2.4rem;font-weight:700;background:none;border:0;padding:0;font-variant-numeric:tabular-nums}.famt input:focus{outline:none}
+.fpad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fpad button{padding:10px 0;font-size:1.25rem;touch-action:manipulation}
+.fday{display:flex;gap:6px;margin:10px 0 8px}.fday button{padding:8px 14px}.fday input{flex:1;min-width:0;color-scheme:dark}
+.fhint{margin:10px 0 6px;font-size:.9rem;color:var(--ink);text-align:center}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.fgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;font-size:.7rem;letter-spacing:-.01em;font-weight:600;line-height:1.15;min-height:64px;touch-action:manipulation}.fgrid i{font-style:normal;font-size:1.35rem;line-height:1.1}.fgrid .off{opacity:.55}
+#finrip span{align-self:center}#finrip[hidden]{display:none}
+.ffoot .btn{display:inline-block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:700;text-decoration:none;background:rgba(8,18,36,.6)}.ffoot [hidden]{display:none}
+#finsync:empty{display:none}.famt span{position:absolute;right:12%}

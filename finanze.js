@@ -1,7 +1,7 @@
 // TARS: finanze personali. Spese ed entrate dettate a BOTO («12 € benzina»), categorie, grafico, budget.
-// Tutto sta in localStorage (fin-mov, fin-bud, fin-rules). Se configurato, i movimenti vengono copiati nel
-// Google Sheet dell'utente tramite la stessa app web del Diario (google/Codice.gs, foglio "Movimenti").
-// Importi in centesimi interi. Usa $, store, seq, OK, openSec, segs di app.js: va caricato dopo.
+// Tutto sta in localStorage (fin-mov, fin-bud, fin-rules) e, con l'accesso Google, viaggia tra i dispositivi (accesso.js).
+// I movimenti stanno anche in un Foglio Google che BOTO crea già pronto nel Drive dell'utente (foglio.js): si può scrivere da entrambe le parti.
+// Importi in centesimi interi. Usa $, store, seq, OK, openSec, segs di app.js: va caricato dopo, e dopo foglio.js.
 var Finanze=(function(){
  var OUT=[
   ["Trasporti","⛽",/benzin|gasolio|diesel|metano|carburant|rifornimento|parchegg|autostrad|pedaggi|telepass|treno|trenitalia|italo\b|\bbus\b|autobus|metro\b|taxi|uber|aereo|\bvolo\b|traghetto|gomme|meccanic|tagliando|revisione|bollo|assicurazione (auto|moto)|\bauto\b|macchina/],
@@ -20,7 +20,7 @@ var Finanze=(function(){
   ["Libera professione","✚",/fattur|onorari|\bguardi[ae]\b|visit[ae]|consulenz|sostituzion|gettone|ambulatori/],
   ["Rimborsi","↩",/rimbors|restitui|\breso\b|cashback/]];
  var OTHER="Altro",OTHERIN="Altre entrate";
- var L=[],Q=[],BUD={tot:0,cat:{}},RULES={},C={url:"",token:""},busy=false,mon="",tabNow="sum",fcat="",editing="";
+ var L=[],BUD={tot:0,cat:{}},RULES={},FG=null,busy=null,again=false,rev=0,timer=null,err=null,mon="",tabNow="add",fcat="",editing="",P={k:"out",v:"",d:""};
 
  // --- utilità ---
  function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/’/g,"'")}
@@ -37,8 +37,8 @@ var Finanze=(function(){
  function names(k){return (k==="in"?INC:OUT).map(function(c){return c[0]}).concat(k==="in"?OTHERIN:OTHER)}
  function icon(c){var x=OUT.concat(INC).find(function(k){return k[0]===c});return x?x[1]:"•"}
  function read(k,d){try{return JSON.parse(store(k))||d}catch(e){return d}}
- function load(){L=read("fin-mov",[]);Q=read("fin-q",[]);RULES=read("fin-rules",{});C=Object.assign({url:"",token:""},read("fin-cfg",{}));var b=read("fin-bud",{});BUD={tot:b.tot||0,cat:b.cat||{}}}
- function save(){store("fin-mov",JSON.stringify(L));store("fin-q",JSON.stringify(Q))}
+ function load(){L=read("fin-mov",[]);RULES=read("fin-rules",{});FG=read("fin-foglio",null);var b=read("fin-bud",{});BUD={tot:b.tot||0,cat:b.cat||{}}}
+ function save(){store("fin-mov",JSON.stringify(L))}
  function sum(l){return l.reduce(function(s,x){return s+x.amt},0)}
  function sel(o){return L.filter(function(x){return (!o.k||x.k===o.k)&&(!o.m||x.date.slice(0,7)===o.m)&&(!o.from||x.date>=o.from)&&(!o.to||x.date<=o.to)&&(!o.cat||x.cat===o.cat)})}
 
@@ -97,14 +97,14 @@ var Finanze=(function(){
   return out}
 
  // --- movimenti ---
- function push(op){op.q=uid();Q=Q.filter(function(o){return o.id!==op.id});Q.push(op);save()}
- function put(x){push({op:"put",id:x.id,mov:x})}
+ // ogni modifica fatta qui parte verso il Foglio poco dopo
+ function changed(){rev++;save();render();clearTimeout(timer);timer=setTimeout(function(){timer=null;sync()},1200)}
  function add(m,src){var x={id:uid(),date:m.date||today(),k:m.k==="in"?"in":"out",amt:Math.round(m.amt),cat:m.cat,desc:String(m.desc||"").slice(0,200),src:src||"app",at:new Date().toISOString()};
-  if(names(x.k).indexOf(x.cat)<0)x.cat=guess(x.desc,x.k);L.push(x);put(x);mon=x.date.slice(0,7);render();sync();return x}
- function del(id){L=L.filter(function(x){return x.id!==id});push({op:"del",id:id});render();sync()}
+  if(names(x.k).indexOf(x.cat)<0)x.cat=guess(x.desc,x.k);L.push(x);mon=x.date.slice(0,7);changed();return x}
+ function del(id){L=L.filter(function(x){return x.id!==id});changed()}
  function last(k){return L.filter(function(x){return !k||x.k===k}).sort(function(a,b){return a.at<b.at?1:-1})[0]}
  function learn(x){var w=norm(x.desc);if(w&&w!=="spesa varia"&&w!=="entrata"){RULES[x.k+":"+w]=x.cat;store("fin-rules",JSON.stringify(RULES))}}
- function saveBud(){store("fin-bud",JSON.stringify(BUD))}
+ function saveBud(){store("fin-bud",JSON.stringify(BUD));changed()}
  // stato di un budget: frazione usata ed etichetta
  function level(used,b){var f=b?used/b:0;return {f:f,c:f>1?"over":f>=.8?"warn":"ok",t:f>1?"⚠ superato di "+eur(used-b):f>=.8?"⚠ restano "+eur(b-used):"restano "+eur(b-used)}}
  function budNote(cat,m){var r=[],b=BUD.cat[cat],u;
@@ -112,33 +112,87 @@ var Finanze=(function(){
   if(BUD.tot){u=sum(sel({k:"out",m:m}));if(u>=BUD.tot*.8)r.push(u>BUD.tot?"Budget del mese superato di "+eur(u-BUD.tot)+".":"Del budget mensile restano "+eur(BUD.tot-u)+".")}
   return r.join(" ")}
 
- // --- Google Sheet: un solo POST manda le modifiche e riceve l'elenco aggiornato ---
- function okUrl(){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(C.url)&&!!C.token}
- function linked(){return okUrl()&&!!C.on}
- function sync(){
-  if(!linked()||busy||!navigator.onLine){status();return Promise.resolve(false)}
-  busy=true;status("Sincronizzo…");var ops=Q.slice(),sent={};ops.forEach(function(o){sent[o.q]=1});
-  return fetch(C.url,{method:"POST",body:JSON.stringify({token:C.token,fin:{ops:ops.map(function(o){return {op:o.op,id:o.id,mov:o.mov}})}})}).then(function(r){return r.json()}).then(function(r){
-   if(!r.ok)throw new Error(r.error||"errore");
-   if(!Array.isArray(r.fin))throw new Error("lo script del foglio è la versione vecchia: aggiorna Codice.gs e pubblica una nuova versione");
-   Q=Q.filter(function(o){return !sent[o.q]});merge(r.fin);store("fin-last",new Date().toISOString());busy=false;status();if(Q.length)setTimeout(sync,500);return true
-  }).catch(function(e){busy=false;status("Sincronizzazione non riuscita: "+e.message+". I movimenti restano al sicuro qui.");return false})}
- function merge(rem){
-  var pend={},R={};Q.forEach(function(o){pend[o.id]=1});
-  rem.forEach(function(x){if(x&&x.id&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.amt>0)R[x.id]={id:String(x.id),date:x.date,k:x.k==="in"?"in":"out",amt:Math.round(x.amt),cat:String(x.cat||""),desc:String(x.desc||""),src:String(x.src||""),at:String(x.at||x.date)}});
-  // Foglio svuotato o rifatto: non cancella i dati del telefono, li rimanda
-  if(!Object.keys(R).length&&L.some(function(x){return !pend[x.id]})){L.forEach(function(x){if(!pend[x.id])Q.push({op:"put",id:x.id,mov:x,q:uid()})});save();return}
-  // il foglio vince, tranne che sulle modifiche locali non ancora inviate
-  var have={};L=L.filter(function(x){return pend[x.id]||R[x.id]}).map(function(x){have[x.id]=1;return pend[x.id]?x:R[x.id]});
-  Object.keys(R).forEach(function(i){if(!have[i]&&!pend[i])L.push(R[i])});
-  L.forEach(function(x){if(names(x.k).indexOf(x.cat)<0)x.cat=guess(x.desc,x.k)});save();render()}
- function status(t){var e=$("finsync");if(!e)return;if(t){e.textContent=t;return}
-  if(!linked()){e.textContent="Movimenti salvati solo su questo dispositivo.";return}
-  var l=store("fin-last");e.textContent=(Q.length?Q.length+" modifiche in attesa · ":"Sincronizzato col tuo foglio · ")+(l?new Date(l).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"mai")}
+ // --- Foglio Google: unione a tre vie tra app, Foglio e base (com'erano all'ultimo allineamento di questo dispositivo) ---
+ var KB="fin-locale",TOT="Totale del mese";
+ function sig(x){return [x.date,x.k,x.amt,x.cat,x.desc].join("|")}
+ function dal(v){if(typeof v==="number"&&v>1)return FoglioSpese.isoDate(v);var m=String(v||"").trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2):""}
+ function imp(v){return typeof v==="number"?Math.round(Math.abs(v)*100):cents(String(v||"").replace(/[-−]/g,""))||0}
+ function plan(f,base){
+  var c={agg:[],via:[],nuovi:[],bud:[],fine:1,tot:f.tot},R={},skip={},loc={},out=[],B=base.m||{},n=0;
+  f.righe.forEach(function(w){
+   var vuota=(w.data===""||w.data==null)&&(w.imp===""||w.imp==null)&&!w.desc;
+   if(!vuota||w.id||w.tipo||w.cat)c.fine=w.r+1;
+   if(vuota){if(w.id)c.via.push(w.r);return}
+   var a=imp(w.imp),d=dal(w.data);
+   // riga scritta a metà o illeggibile: non si tocca e non conta come cancellata
+   if(!a||(!d&&(w.data||!w.desc))){if(w.id)skip[w.id]=1;return}
+   n++;var k=/entrat/i.test(w.tipo)?"in":"out",ct=names(k).indexOf(w.cat)>=0?w.cat:guess(w.desc||w.cat,k),
+    x={id:w.id||uid(),date:d||today(),k:k,amt:a,cat:ct,desc:w.desc,src:w.da==="BOTO"?"boto":w.da==="App"?"app":"foglio"};
+   if(R[x.id]){if(sig(R[x.id].x)===sig(x)){c.via.push(w.r);return}x.id=uid()} // riga copiata: se è cambiata è un movimento nuovo
+   R[x.id]={x:x,r:w.r,fix:!w.id||!d||w.cat!==ct||!w.tipo||typeof w.imp!=="number"||typeof w.data!=="number"}});
+  // Foglio svuotato del tutto: meglio riscriverlo che cancellare i dati dell'app
+  if(!n&&Object.keys(B).length>4)B={};
+  L.forEach(function(x){loc[x.id]=1;var e=R[x.id],b=B[x.id];
+   if(skip[x.id]){out.push(x);return}
+   if(!e){if(b===undefined){c.nuovi.push(x);out.push(x)}return} // era nel Foglio e non c'è più: cancellato là
+   var sl=sig(x),sr=sig(e.x);
+   if(sl!==sr&&b!==undefined&&sr===b){c.agg.push({r:e.r,x:x});out.push(x);return} // cambiato qui
+   e.x.at=x.at;if(sl===sr)e.x.src=x.src;out.push(e.x);if(e.fix)c.agg.push({r:e.r,x:e.x})});
+  Object.keys(R).forEach(function(i){if(loc[i])return;var e=R[i];
+   if(B[i]!==undefined&&B[i]===sig(e.x)){c.via.push(e.r);return} // cancellato qui
+   e.x.at=e.x.date+"T12:00";out.push(e.x);if(e.fix)c.agg.push({r:e.r,x:e.x})});
+  var bud={tot:BUD.tot,cat:Object.assign({},BUD.cat)},BB=base.bud||{},nb={};
+  (f.budget||[]).forEach(function(w){var t=w.cat===TOT;if(!t&&names("out").indexOf(w.cat)<0)return;
+   var sv=imp(w.v),lv=t?BUD.tot:BUD.cat[w.cat]||0,b=BB[w.cat],v=sv===lv?lv:b===undefined?sv||lv:lv===b?sv:lv;
+   if(v!==sv)c.bud.push({r:w.r,v:v});nb[w.cat]=v;if(t)bud.tot=v;else if(v)bud.cat[w.cat]=v;else delete bud.cat[w.cat]});
+  var m={};out.forEach(function(x){m[x.id]=skip[x.id]&&B[x.id]!==undefined?B[x.id]:sig(x)});
+  return {c:c,L:out,bud:bud,base:{m:m,bud:nb}}}
+
+ // by = l'utente ha toccato un pulsante: si può aprire la finestra di Google
+ function sync(by){
+  if(!navigator.onLine||(!by&&!GDrive.ready())){status();return Promise.resolve(false)}
+  if(busy){again=true;return busy}
+  err=null;var r0;
+  busy=GAuth.get([GDrive.SCOPE]).then(function(){status(FG?"":"new");return FoglioSpese.trova(FG,names("out"),names("in"))}).then(function(f){
+   if(!FG||FG.id!==f.id||FG.url!==f.url){FG=f;store("fin-foglio",JSON.stringify(f))}
+   return FoglioSpese.leggi(f.id)}).then(function(f){
+   var base=read(KB,{});if(base.sid!==FG.id)base={};
+   r0=rev;var p=plan(f,base),a=JSON.stringify(L),b=JSON.stringify(p.L);
+   if(a!==b){L=p.L;save()}
+   if(JSON.stringify(p.bud)!==JSON.stringify(BUD)){BUD=p.bud;store("fin-bud",JSON.stringify(BUD))}
+   if(!editing&&!$("finbud").contains(document.activeElement))render();
+   return FoglioSpese.scrivi(FG.id,p.c).then(function(){p.base.sid=FG.id;store(KB,JSON.stringify(p.base));store("fin-last",new Date().toISOString())})});
+  status();
+  return busy=busy.then(function(){return true},function(e){err=e;return false}).then(function(ok){busy=null;var g=again||ok&&rev!==r0;again=false;status();if(g&&ok)sync();return ok})}
+ function attesa(){var B=read(KB,{}).m||{},n=0,s={};L.forEach(function(x){s[x.id]=1;if(B[x.id]!==sig(x))n++});for(var i in B)if(!s[i])n++;return n}
+ function status(nuovo){var e=$("finsync"),on=!!FG,a=$("finopen");if(!e)return;
+  $("fincard").hidden=on&&!(err&&err.api);$("finnow").hidden=!on;a.hidden=!on;if(on)a.href=FG.url;
+  $("finapi").hidden=!(err&&err.api);if(err&&err.api)$("finapilink").href=err.api;$("fincardtx").hidden=!!(err&&err.api);
+  $("finmake").disabled=!!busy;$("finmake").textContent=busy?"Preparo il Foglio…":err&&err.api?"Fatto, riprova":"Crea il mio Foglio";
+  if(busy){e.textContent=nuovo==="new"||!on?"Preparo il Foglio, qualche secondo…":"Allineo col Foglio…";return}
+  if(err&&!err.api){e.textContent=err.message+(err.net?"":" I movimenti restano al sicuro nell'app.");return}
+  if(!on){e.textContent="";return}
+  var n=attesa(),l=store("fin-last");
+  e.textContent=n&&!GDrive.ready()?n+(n>1?" modifiche":" modifica")+" da mandare al Foglio: tocca «Aggiorna».":n?"Invio al Foglio…":"Foglio aggiornato"+(l?" · "+new Date(l).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"")}
 
  // --- vista ---
  function msg(t){$("finmsg").textContent=t||""}
- function tab(t){tabNow=t;document.querySelectorAll("#fin [data-ftab]").forEach(function(b){var on=b.dataset.ftab===t;b.setAttribute("aria-selected",on);$("ft-"+b.dataset.ftab).hidden=!on});$("finmon").hidden=t==="set";render()}
+ function tab(t){tabNow=t;document.querySelectorAll("#fin [data-ftab]").forEach(function(b){var on=b.dataset.ftab===t;b.setAttribute("aria-selected",on);$("ft-"+b.dataset.ftab).hidden=!on});$("finmon").hidden=t==="add";render()}
+ // --- inserimento a tocchi: importo, poi la categoria registra ---
+ function pv(){return cents(P.v.replace(/,$/,""))||0}
+ function rAdd(){
+  document.querySelectorAll("#finseg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k===P.k)});
+  $("finamt").value=P.v;$("finday").value=P.d||today();$("finday").max=today();
+  [["fd0",0],["fd1",1]].forEach(function(x){$(x[0]).setAttribute("aria-pressed",(P.d||today())===back(x[1]))});
+  $("finhint").textContent=pv()?"Tocca la categoria e segno "+eur(pv())+".":"Scrivi l'importo, poi tocca la categoria.";
+  $("fingrid").innerHTML=names(P.k).map(function(c){return '<button type="button" data-cat="'+esc(c)+'"'+(pv()?"":' class="off"')+"><i>"+icon(c)+"</i>"+esc(c)+"</button>"}).join("");
+  // spese che si ripetono: un tocco solo
+  var g={},lim=back(60);L.forEach(function(x){if(x.k!=="out"||x.date<lim||!x.desc)return;var k=norm(x.desc)+x.amt;(g[k]=g[k]||{n:0}).n++;g[k].x=x});
+  var top=Object.keys(g).filter(function(k){return g[k].n>1}).sort(function(a,b){return g[b].n-g[a].n}).slice(0,3);
+  $("finrip").hidden=P.k!=="out"||!top.length;$("finrip").innerHTML="<span>Di nuovo:</span>"+top.map(function(k){var x=g[k].x;return '<button type="button" data-id="'+esc(x.id)+'">'+icon(x.cat)+" "+esc(x.desc)+" "+eur(x.amt)+"</button>"}).join("")}
+ function key(k){if(k==="del")P.v=P.v.slice(0,-1);else type(P.v+k);rAdd()}
+ function type(v){v=v.replace(/[^\d,.]/g,"").replace(".",",").replace(/^,/,"0,").replace(/^0+(?=\d)/,"");if(v===""||/^\d{1,6}(,\d{0,2})?$/.test(v))P.v=v}
+ function added(l){seq(OK);msg(done(l));var b=document.createElement("button");b.type="button";b.textContent="Annulla";b.onclick=function(){l.forEach(function(x){del(x.id)});msg("Annullato.")};$("finmsg").appendChild(b)}
  function chart(){
   var ms=[],W=520,H=190,b=24,top=20,i;for(i=5;i>=0;i--)ms.push(month(mon,-i));
   // la finestra di sei mesi non va oltre il mese scelto
@@ -161,7 +215,7 @@ var Finanze=(function(){
   if(BUD.tot){var v=level(so,BUD.tot);h+='<div class="fbar '+v.c+'"><span>Budget del mese</span><b>'+eur(so)+" di "+eur(BUD.tot)+'</b><i><u style="width:'+Math.min(100,v.f*100)+'%"></u></i><small>'+v.t+"</small></div>"}
   var k=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),mx=k.length?by[k[0]]:1;
   h+=k.map(function(c){var b=BUD.cat[c],v=b?level(by[c],b):null;return '<button type="button" class="fbar '+(v?v.c:"")+'" data-cat="'+esc(c)+'"><span>'+icon(c)+" "+esc(c)+"</span><b>"+eur(by[c])+'</b><i><u style="width:'+Math.max(1,by[c]/mx*100)+'%"></u></i>'+(v?"<small>budget "+eur(b)+", "+v.t+"</small>":"")+"</button>"}).join("");
-  $("fincats").innerHTML=h||'<p class="lmsg">Nessuna spesa in questo mese. Scrivi qui sopra «12 € benzina» oppure dillo a BOTO.</p>'}
+  $("fincats").innerHTML=h||'<p class="lmsg">Nessuna spesa in questo mese. Segnala dalla scheda «Segna» oppure dilla a BOTO: «12 € benzina».</p>'}
  function opts(k,c){return names(k).map(function(n){return "<option"+(n===c?" selected":"")+">"+esc(n)+"</option>"}).join("")}
  function rList(){
   var all=sel({m:mon}),cs={},g="",h="";all.forEach(function(x){cs[x.cat]=1});if(fcat&&!cs[fcat])fcat="";
@@ -174,14 +228,14 @@ var Finanze=(function(){
  function rBud(){function f(c){return c?eur(c).replace(/[ €.]/g,""):""}
   $("finbud").innerHTML='<label class="fb"><span>Totale del mese</span><input data-b="" inputmode="decimal" placeholder="nessuno" value="'+f(BUD.tot)+'"></label>'+names("out").map(function(c){return '<label class="fb"><span>'+icon(c)+" "+esc(c)+"<small>speso "+eur(sum(sel({k:"out",m:mon,cat:c})))+'</small></span><input data-b="'+esc(c)+'" inputmode="decimal" placeholder="nessuno" value="'+f(BUD.cat[c])+'"></label>'}).join("")}
  function render(){if(!$("fin")||$("fin").hidden)return;if(!mon)mon=today().slice(0,7);$("finm").textContent=mname(mon);$("finnext").disabled=mon>=today().slice(0,7);
-  if(tabNow==="sum")rSum();if(tabNow==="list")rList();if(tabNow==="bud")rBud();status()}
+  if(tabNow==="add")rAdd();  if(tabNow==="sum")rSum();if(tabNow==="list")rList();if(tabNow==="bud")rBud();status()}
  function csv(){var q=function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};if(!L.length){msg("Non ci sono ancora movimenti.");return}
   var r=L.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(x){return [q(x.date),q(x.k==="in"?"entrata":"spesa"),(x.amt/100).toFixed(2).replace(".",","),q(x.cat),q(x.desc)].join(";")});
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeffdata;tipo;importo;categoria;descrizione\r\n"+r.join("\r\n")],{type:"text/csv"}));a.download="finanze-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);seq(OK)}
- function done(l){var s=l.map(function(x){return eur(x.amt)+" "+(x.k==="in"?"in entrata, ":"")+"in "+x.cat+(x.desc!=="Spesa varia"&&x.desc!=="Entrata"?" ("+x.desc.toLowerCase()+")":"")+(x.date!==today()?", "+dlabel(x.date).toLowerCase():"")}).join("; "),n=[];
+ function done(l){var s=l.map(function(x){return eur(x.amt)+" "+(x.k==="in"?"in entrata, ":"")+"in "+x.cat+(x.desc&&x.desc!==x.cat&&x.desc!=="Spesa varia"&&x.desc!=="Entrata"?" ("+x.desc.toLowerCase()+")":"")+(x.date!==today()?", "+dlabel(x.date).toLowerCase():"")}).join("; "),n=[];
   l.forEach(function(x){if(x.k==="out"){var b=budNote(x.cat,x.date.slice(0,7));if(b&&n.indexOf(b)<0)n=[b]}});return "Segnato: "+s+"."+(n.length?" "+n[0]:"")}
  function quick(){var v=$("fintxt").value.trim();if(!v)return;if(!amounts(v).a.length)v=v.replace(new RegExp("(^|\\s)("+NUM+")(?=\\s|$)"),"$1$2 €");
-  var p=parse(v);if(!p.length){msg("Non trovo l'importo. Prova con «12 € benzina».");return}var l=p.map(function(x){return add(x,"app")});$("fintxt").value="";seq(OK);msg(done(l))}
+  var p=parse(v);if(!p.length){msg("Non trovo l'importo. Prova con «12 € benzina».");return}var l=p.map(function(x){return add(x,"app")});$("fintxt").value="";added(l)}
  function mic(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$("finmic"),rec=null;if(!SR){b.hidden=true;return}
   b.onclick=function(){if(rec){rec.stop();return}rec=new SR();rec.lang="it-IT";rec.interimResults=true;
    rec.onresult=function(e){var t="";for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$("fintxt").value=t};
@@ -260,21 +314,26 @@ var Finanze=(function(){
   if(a==="edit"){editing=x.id;render();return}if(a==="no"){editing="";render();return}
   if(a==="del"){if(confirm("Eliminare «"+(x.desc||x.cat)+"», "+eur(x.amt)+"?")){editing="";del(x.id);msg("Eliminato.")}return}
   var c=cents(v("amt"));if(!c||!v("date")){msg("Controlla importo e data.");return}
-  var old=x.cat;x.amt=c;x.date=v("date");x.desc=v("desc").trim();x.k=v("k");x.cat=v("cat");if(x.cat!==old)learn(x);editing="";put(x);render();sync();seq(OK);msg("Modificato."+(x.cat!==old&&x.desc?" La prossima volta «"+x.desc+"» andrà in "+x.cat+".":""))};
+  var old=x.cat;x.amt=c;x.date=v("date");x.desc=v("desc").trim();x.k=v("k");x.cat=v("cat");if(x.cat!==old)learn(x);editing="";changed();seq(OK);msg("Modificato."+(x.cat!==old&&x.desc?" La prossima volta «"+x.desc+"» andrà in "+x.cat+".":""))};
  $("finbud").onchange=function(e){var i=e.target,c=i.dataset.b,v=i.value.trim()?cents(i.value.trim()):0;if(v==null){msg("Importo non valido.");return}if(c){if(v)BUD.cat[c]=v;else delete BUD.cat[c]}else BUD.tot=v;saveBud();msg("Budget salvato.")};
  $("fincsv").onclick=csv;
- // precompila con link e chiave del Diario, ma non invia nulla finché non si preme Collega
- var dc=read("diario-cfg",{});$("finurl").value=C.url||dc.url||"";$("fintok").value=C.token||dc.token||"";
- $("finlink").onclick=function(){C={url:$("finurl").value.trim(),token:$("fintok").value.trim(),on:0};if(!okUrl()){msg("Il link deve iniziare con https://script.google.com/macros/s/ e finire con /exec, e serve la chiave.");return}
-  C.on=1;store("fin-cfg",JSON.stringify(C));var q={};Q.forEach(function(o){q[o.id]=1});L.forEach(function(x){if(!q[x.id])Q.push({op:"put",id:x.id,mov:x,q:uid()})});save();msg("Provo il collegamento…");
-  sync().then(function(ok){msg(ok?"Collegato: i movimenti ora finiscono anche nel tuo foglio.":"Collegamento non riuscito, vedi il messaggio in fondo.");if(ok)seq(OK)})};
- $("finunlink").onclick=function(){C={url:"",token:"",on:0};store("fin-cfg",JSON.stringify(C));$("finurl").value=$("fintok").value="";msg("Scollegato. I movimenti restano su questo dispositivo.");status()};
- $("finnow").onclick=function(){if(!linked()){msg("Prima collega il foglio.");return}sync()};
- window.addEventListener("online",sync);
- document.addEventListener("hub:view",function(e){if(e.detail!=="fin")return;load();mon=today().slice(0,7);msg("");editing="";tab("sum");sync()});
- document.addEventListener("hub:shortcut",function(e){if(!e.detail||e.detail.azione!=="spesa")return;e.preventDefault();openSec(segs.find(function(s){return s.id==="fin"}));setTimeout(function(){$("fintxt").focus()},50)});
+ $("finseg").onclick=function(e){var b=e.target.closest("[data-k]");if(b){P.k=b.dataset.k;rAdd()}};
+ $("finpad").onclick=function(e){var b=e.target.closest("[data-n]");if(b)key(b.dataset.n)};
+ $("finamt").oninput=function(){type(this.value);rAdd()};
+ $("fd0").onclick=function(){P.d="";rAdd()};$("fd1").onclick=function(){P.d=back(1);rAdd()};$("finday").onchange=function(){P.d=this.value===today()?"":this.value;rAdd()};
+ $("fingrid").onclick=function(e){var b=e.target.closest("[data-cat]"),v=pv();if(!b)return;if(!v){msg("Prima scrivi l'importo.");return}
+  var n=$("finnote").value.trim(),x=add({k:P.k,amt:v,cat:b.dataset.cat,desc:n,date:P.d||today()},"app");if(n&&guess(n,x.k)!==x.cat)learn(x);
+  P={k:"out",v:"",d:""};$("finnote").value="";rAdd();added([x])};
+ $("finrip").onclick=function(e){var b=e.target.closest("[data-id]"),x=b&&L.find(function(k){return k.id===b.dataset.id});if(x)added([add({k:x.k,amt:x.amt,cat:x.cat,desc:x.desc,date:P.d||today()},"app")])};
+ $("finmake").onclick=$("finnow").onclick=function(){sync(true)};
+ // residui del vecchio collegamento con Apps Script
+ ["fin-q","fin-cfg"].forEach(function(k){if(store(k)!=null)localStorage.removeItem(k)});
+ window.addEventListener("online",function(){if(FG)sync()});
+ document.addEventListener("boto:accesso",function(){sync()});
+ document.addEventListener("hub:view",function(e){if(e.detail!=="fin")return;load();mon=today().slice(0,7);msg("");editing="";tab("add");sync()});
+ document.addEventListener("hub:shortcut",function(e){if(!e.detail||e.detail.azione!=="spesa")return;e.preventDefault();openSec(segs.find(function(s){return s.id==="fin"}))});
  aiTools();document.addEventListener("botoai:ready",aiTools);
  (window.BotoCmd=window.BotoCmd||[]).push(chat);
- if(linked()&&Q.length)setTimeout(sync,3000);
- return {chat:chat,parse:parse,add:add,totale:function(m){m=m||today().slice(0,7);return {spese:sum(sel({k:"out",m:m})),entrate:sum(sel({k:"in",m:m})),budget:BUD.tot}}};
+ if(FG&&attesa())setTimeout(sync,3000);
+ return {chat:chat,parse:parse,add:add,sync:sync,plan:plan,totale:function(m){m=m||today().slice(0,7);return {spese:sum(sel({k:"out",m:m})),entrate:sum(sel({k:"in",m:m})),budget:BUD.tot}}};
 })();
